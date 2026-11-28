@@ -1,0 +1,9 @@
+=== DIAGNOSIS ===
+Format errors:
+- TEXT AFTER TOOL CALL: You have 1 line(s) of text AFTER the tool call block. After the tool name and its arguments, you MUST STOP. Do NOT write anything else. Extra text found:
+git commit -m "Обновлён .gitignore: игнорирование логов и временных файлов"
+
+=== CONTENT ===
+Shell
+git add .gitignore
+git commit -m "Обновлён .gitignore: игнорирование логов и временных файлов"

@@ -37,17 +37,6 @@ public class KnopkaNasazhdeniya : MonoBehaviour
         ObnovitMetku();
     }
 
-    void OnDisable()
-    {
-        bool eto_vybrannoe = prefabNasazhdeniya != null && VyborInstrumenta.TekushiyPrefab == prefabNasazhdeniya;
-
-        if (sbrasyvatPriSkrytii && eto_vybrannoe)
-        {
-            VyborInstrumenta.TekushiyPrefab = null;
-            Debug.Log("ֲûבמנ סבנמרום: " + prefabNasazhdeniya.name);
-        }
-    }
-
     private void Vybrat()
     {
         if (prefabNasazhdeniya == null)

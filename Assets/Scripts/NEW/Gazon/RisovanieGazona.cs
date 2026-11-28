@@ -91,6 +91,7 @@ public class RisovanieGazona : MonoBehaviour
 
     void LateUpdate()
     {
+        if (SostoyanieMenyu.AnyMenuOpen) { luch.enabled = false; SpryatatPrizrak(); return; }
         GameObject prefab = VyborInstrumenta.TekushiyPrefab;
         bool etoGazon = prefab != null && prefab.GetComponent<GazonTile>() != null;
 
@@ -175,7 +176,11 @@ public class RisovanieGazona : MonoBehaviour
         luch.SetPosition(1, konets);
     }
 
-    private void NachatRisovanie(InputAction.CallbackContext context) { risuem = true; }
+    private void NachatRisovanie(InputAction.CallbackContext context)
+    {
+        if (SostoyanieMenyu.AnyMenuOpen) return;
+        risuem = true;
+    }
     private void ZakonchitRisovanie(InputAction.CallbackContext context) { risuem = false; }
 
     private void SozdatYacheyku(int x, int z, Vector3 tochka)

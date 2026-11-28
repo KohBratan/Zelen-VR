@@ -1,0 +1,9 @@
+=== DIAGNOSIS ===
+MULTIPLE TOOL CALLS DETECTED: You output 2 tool calls in one response (Grep, Shell). You MUST output EXACTLY ONE tool call per response, then STOP and WAIT for the Observation.
+
+=== CONTENT ===
+Grep
+.cs
+Assets
+
+Shell

@@ -1,62 +1,65 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Вешается на каждую кнопку-картинку в панели "Заменить вид".
-// У кнопки должен быть дочерний объект-галочка (MetkaVybrano), который
-// показывает, какой вид у текущего дерева.
+// Один вариант замены: имя, префаб растения, картинка для кнопки.
+[System.Serializable]
+public class VariantZameny
+{
+    public string imya;
+    public GameObject prefabNasazhdeniya;
+    public Sprite kartinka;
+}
+
+// Группа вариантов для одной категории ("Деревья", "Кусты", "Цветы"...).
+[System.Serializable]
+public class KategoriyaZameny
+{
+    [Tooltip("Должно точно совпадать с Nasazhdenie.kategoriya")]
+    public string kategoriya;
+    [Tooltip("0 = количество колонок берётся из GridLayoutGroup")]
+    public int kolonok = 0;
+    public VariantZameny[] varianty;
+}
+
+// Префаб кнопки варианта. Навигатор сам создаёт копии,
+// заполняет картинку/подпись и подписывается на клик.
 public class KnopkaZamenyVida : MonoBehaviour
 {
-    [Header("Префаб этого вида (тот же, что у кнопки в меню инструментов)")]
-    public GameObject prefabNasazhdeniya;
+    [Header("Картинка вида (если пусто — возьмётся Image на этом объекте)")]
+    public Image kartinka;
 
-    [Header("Метка 'текущий вид' (галочка или рамка), необязательно")]
+    [Header("Подпись имени, необязательно")]
+    public Text podpis;
+
+    [Header("Метка 'текущий вид' (галочка/рамка), необязательно")]
     public GameObject metkaVybrano;
 
-    [Header("Навигатор инвентаря - он применит замену к дереву")]
-    public DzhoystikNavigatsiyaInventarya navigator;
-
     private Button knopka;
-
-    void Awake()
+    public Button Knopka
     {
-        knopka = GetComponent<Button>();
-    }
-
-    void Start()
-    {
-        if (knopka != null)
+        get
         {
-            knopka.onClick.AddListener(Vybrat);
+            if (knopka == null) knopka = GetComponent<Button>();
+            return knopka;
         }
     }
 
-    // Показать/спрятать галочку "текущий вид"
+    public void Nastroit(VariantZameny variant, bool etoTekushiy)
+    {
+        if (kartinka == null) kartinka = GetComponent<Image>();
+        if (kartinka != null && variant.kartinka != null) kartinka.sprite = variant.kartinka;
+        if (podpis != null) podpis.text = variant.imya;
+        gameObject.name = "KnopkaZameny_" + variant.imya;
+        UstanovitMetku(etoTekushiy);
+    }
+
     public void UstanovitMetku(bool vklyucheno)
     {
-        if (metkaVybrano != null)
-        {
-            metkaVybrano.SetActive(vklyucheno);
-        }
+        if (metkaVybrano != null) metkaVybrano.SetActive(vklyucheno);
     }
 
-    // Нажать на кнопку из кода (используется навигатором)
     public void Nazhat()
     {
-        if (knopka != null && knopka.interactable)
-        {
-            knopka.onClick.Invoke();
-        }
-    }
-
-    private void Vybrat()
-    {
-        if (navigator != null)
-        {
-            navigator.PrimenitZamenu(this);
-        }
-        else
-        {
-            Debug.LogWarning("KnopkaZamenyVida: navigator не назначен на '" + gameObject.name + "'.");
-        }
+        if (Knopka != null && Knopka.interactable) Knopka.onClick.Invoke();
     }
 }

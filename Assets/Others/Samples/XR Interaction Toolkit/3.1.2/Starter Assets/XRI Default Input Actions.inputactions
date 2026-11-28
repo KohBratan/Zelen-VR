@@ -1428,30 +1428,8 @@
                 },
                 {
                     "name": "",
-                    "id": "79b602ce-affe-4685-a925-9757baae2449",
-                    "path": "<XRSimulatedController>{LeftHand}/triggerButton",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "PlaceTool",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "4c14e966-eb01-4451-94dd-8258b3f1fcec",
-                    "path": "<XRController>{LeftHand}/{TriggerButton}",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "PlaceTool",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "15ab9363-1bed-4cf7-8277-2e2a1691b663",
-                    "path": "<XRController>{LeftHand}/{TriggerButton}",
+                    "id": "f5fedd13-3fd7-44b3-8581-6e895f16c175",
+                    "path": "<XRController>{RightHand}/{TriggerButton}",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -1461,30 +1439,8 @@
                 },
                 {
                     "name": "",
-                    "id": "18320053-5494-4f68-8ff6-02e10a84cd83",
-                    "path": "<XRSimulatedController>{LeftHand}/{TriggerButton}",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "PaintGazon",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "e01d444c-e518-46e6-a547-8d22b1365ef6",
-                    "path": "<XRController>{LeftHand}/{TriggerButton}",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "PlaceFlower",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "86c7c6ae-3689-4325-819b-c795bd071b8c",
-                    "path": "<XRSimulatedController>{LeftHand}/{TriggerButton}",
+                    "id": "fe81920b-a179-4a34-a4ff-c305e8a49665",
+                    "path": "<XRController>{RightHand}/{TriggerButton}",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -1533,6 +1489,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "ToggleHelp",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "46adb384-02fc-4ee3-9010-ece9bb3e5979",
+                    "path": "<XRController>{RightHand}/{TriggerButton}",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PlaceTool",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
@@ -2372,6 +2339,24 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "ModeInventory",
+                    "type": "Button",
+                    "id": "f3ff15f4-8998-477f-b179-267c03c852b2",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "ModeTools",
+                    "type": "Button",
+                    "id": "94a0d771-4d96-4c78-9a4b-dd0a8f7820ce",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -2707,28 +2692,6 @@
                 },
                 {
                     "name": "",
-                    "id": "6dc6f02d-629e-4e4a-b0b8-d0be582e1138",
-                    "path": "<XRSimulatedController>{RightHand}/primary2DAxisClick",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "MenuConfirm",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "a8121fec-b50f-462b-935a-ed3cf55de8aa",
-                    "path": "<XRController>{RightHand}/{Primary2DAxisClick}",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "MenuConfirm",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "b52738c2-0145-4b57-b54c-103ef80ac4f9",
                     "path": "<XRController>{RightHand}/{Primary2DAxis}",
                     "interactions": "",
@@ -2790,6 +2753,39 @@
                     "processors": "",
                     "groups": "",
                     "action": "MoveTool",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "50d39841-3cb1-424e-8690-bab8f4f6333f",
+                    "path": "<XRController>{RightHand}/{PrimaryButton}",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ModeInventory",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "9d3c9add-ce05-4797-b6aa-a895be86b599",
+                    "path": "<XRController>{RightHand}/{SecondaryButton}",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ModeTools",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "0203b264-ee64-4318-b5b1-26f259c5e6ff",
+                    "path": "<XRController>{RightHand}/{TriggerButton}",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "MenuConfirm",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

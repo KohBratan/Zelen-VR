@@ -352,6 +352,9 @@ public class DzhoystikNavigatsiyaMenu : MonoBehaviour
 
     private void NazhatieKlika(InputAction.CallbackContext context)
     {
+        Debug.Log("[NavMenu] NazhatieKlika fired. panel active=" +
+    (panelMenu != null ? panelMenu.activeInHierarchy.ToString() : "NULL"));
+
         bool menyuOtkryto = panelMenu != null && panelMenu.activeInHierarchy;
         if (!menyuOtkryto)
         {

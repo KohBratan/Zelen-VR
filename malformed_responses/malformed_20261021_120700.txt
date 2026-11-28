@@ -1,0 +1,7 @@
+=== DIAGNOSIS ===
+Invalid format (generic). Please review the RESPONSE FORMAT section.
+
+=== CONTENT ===
+Да, можно — но нужно выбрать, какие именно и как.
+
+

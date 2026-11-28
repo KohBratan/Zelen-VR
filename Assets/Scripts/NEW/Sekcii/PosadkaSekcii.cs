@@ -118,16 +118,19 @@ public class PosadkaSekcii : MonoBehaviour
         return true;
     }
 
+    [Header("—брасывать инструмент после успешной установки?")]
+    public bool sbrositPoslePostavki = false;
+
     private void Postavit(InputAction.CallbackContext ctx)
     {
-        if (prefabSekcii != null && prefabSekcii.GetComponent<UniversalSekciya>() != null)
+        if (SostoyanieMenyu.AnyMenuOpen) return;
+        if (prefabSekcii == null || prefabSekcii.GetComponent<UniversalSekciya>() == null) return;
+
+        if (luch.enabled && prizrak != null && mozhnoPostavit)
         {
-            if (luch.enabled && prizrak != null && mozhnoPostavit)
-            {
-                GameObject novaya = Instantiate(prefabSekcii, tochkaPopadaniya, Quaternion.identity);
-                novaya.name = "Universalnaya_Sekciya";
-            }
-            VyborInstrumenta.TekushiyPrefab = null;
+            GameObject novaya = Instantiate(prefabSekcii, tochkaPopadaniya, Quaternion.identity);
+            novaya.name = "Universalnaya_Sekciya";
+            if (sbrositPoslePostavki) VyborInstrumenta.TekushiyPrefab = null;
         }
     }
 

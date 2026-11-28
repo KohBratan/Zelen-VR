@@ -1,0 +1,11 @@
+=== DIAGNOSIS ===
+Format errors:
+- FREE-TEXT NARRATION: You wrote a summary/analysis/article instead of calling a tool. Detected signs: ['XML/HTML tag: <tool_call>']. You MUST use a tool call in EVERY response. To deliver results to the user, use:
+  
+  Final Answer
+  Your conclusion here.
+If you're not done working, call ReadFile/Edit/Shell/etc. to continue. Plain text without a tool call is ALWAYS invalid.
+
+=== CONTENT ===
+<tool_call>
+

@@ -1,0 +1,1574 @@
+
+
+===== NEW\Interfeis\VyborInstrumenta.cs =====
+
+using UnityEngine;
+
+// ����� �����, ��� ��������, ����� ���������� ������ ������� � ����.
+// ����� ������ ����������� ����� ����� ������ ������.
+public static class VyborInstrumenta
+{
+    public static GameObject TekushiyPrefab;
+
+    // ���������� ����� ��� ������ ���� (�� ������ ������������ Domain Reload)
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void Sbrosit()
+    {
+        TekushiyPrefab = null;
+    }
+}
+
+===== NEW\inventar\Nasazhdenie.cs =====
+
+using UnityEngine;
+
+// "�������" ���������� � �������� �� ������ ���������� ������
+// (������, ����, ������ ������, ������), ������ ��� ������.
+public class Nasazhdenie : MonoBehaviour
+{
+    [Header("�������� ����, �������� '���' ��� '����� �������'")]
+    public string vidNasazhdeniya;
+
+    [Header("���������: ������ / ����� / ������� / �����")]
+    public string kategoriya;
+
+    [Header("������������ �� ������")]
+    public bool zafiksirovano = false;
+
+    // ������ ������� � ������ ��������� �� �����. ������� ������� � ���������
+    // ������ ������ ������������ ���� (1 = ��� ��� �������)
+    [HideInInspector]
+    public Vector3 ishodnyiRazmer = Vector3.one;
+
+    // ������, �� �������� ��� ������ ���� ������. ����� ��� ������
+    // "�������� ���" - ����� ������, ����� ��� ������ � ������.
+    [HideInInspector]
+    public GameObject sourcePrefab;
+
+    void Awake()
+    {
+        ishodnyiRazmer = transform.localScale;
+    }
+}
+
+===== NEW\Sekcii\UniversalSekciya.cs =====
+
+using UnityEngine;
+using System.Collections.Generic;
+
+[RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(BoxCollider))]
+public class UniversalSekciya : MonoBehaviour
+{
+    public enum GranRastyagivaniya { Net, Pered, Zad, Levo, Pravo }
+
+    [Header("������� ������")]
+    public float shirina = 20f;
+    public float dlina = 20f;
+    public float minRazmer = 5f;
+    public float maxRazmer = 100f;
+
+    [Header("����������� ���������� ����� ����������")]
+    public float shagDerevya = 3f;
+    public float shagKusty = 1f;
+
+    [Header("���� ��������")]
+    public LayerMask maskaTerreina;
+
+    public bool etoPrizrak = false;
+
+    private Mesh mesh;
+    private BoxCollider boxCollider;
+
+    private List<GameObject> derevya = new List<GameObject>();
+    private List<GameObject> kusty = new List<GameObject>();
+
+    private bool rastyagivaem = false;
+    private GranRastyagivaniya gran = GranRastyagivaniya.Net;
+    private Vector3 ishodnayaPozitsiya;
+    private Quaternion ishodnyyRotation;
+    private float yakorLokalnyyX;
+    private float yakorLokalnyyZ;
+
+    void Awake()
+    {
+        mesh = new Mesh();
+        mesh.name = "SekciyaMesh";
+        GetComponent<MeshFilter>().mesh = mesh;
+        boxCollider = GetComponent<BoxCollider>();
+    }
+
+    void Start()
+    {
+        PostroitPodlozhku();
+        ObnovitKollayder();
+        if (!etoPrizrak) ZapolnitPustotu();
+    }
+
+    // ����� �����: ���������� ��������, ����������� �������
+    public void DobavitRastenie(GameObject obj)
+    {
+        Nasazhdenie nas = obj.GetComponent<Nasazhdenie>();
+        if (nas != null)
+        {
+            if (nas.kategoriya == "�������") derevya.Add(obj);
+            else if (nas.kategoriya == "�����") kusty.Add(obj);
+
+            obj.transform.SetParent(transform);
+        }
+    }
+
+    private float PoluchitVisotuTerreina(Vector3 mirovaya)
+    {
+        if (Physics.Raycast(mirovaya + Vector3.up * 100f, Vector3.down, out RaycastHit hit, 200f, maskaTerreina))
+            return hit.point.y;
+        return mirovaya.y;
+    }
+
+    private void PostroitPodlozhku()
+    {
+        mesh.Clear();
+        int subdiv = Mathf.Max(1, Mathf.FloorToInt(shirina / 2f));
+        int subdivZ = Mathf.Max(1, Mathf.FloorToInt(dlina / 2f));
+
+        int vershinX = subdiv + 1;
+        int vershinZ = subdivZ + 1;
+        Vector3[] verts = new Vector3[vershinX * vershinZ];
+
+        for (int iz = 0; iz < vershinZ; iz++)
+        {
+            for (int ix = 0; ix < vershinX; ix++)
+            {
+                float tx = (float)ix / subdiv;
+                float tz = (float)iz / subdivZ;
+                float lx = Mathf.Lerp(-shirina / 2f, shirina / 2f, tx);
+                float lz = Mathf.Lerp(-dlina / 2f, dlina / 2f, tz);
+                Vector3 mestnaya = new Vector3(lx, 0, lz);
+                Vector3 mirovaya = transform.TransformPoint(mestnaya);
+                mirovaya.y = PoluchitVisotuTerreina(mirovaya);
+                verts[iz * vershinX + ix] = transform.InverseTransformPoint(mirovaya);
+            }
+        }
+
+        int[] triangles = new int[subdiv * subdivZ * 6];
+        int idx = 0;
+        for (int iz = 0; iz < subdivZ; iz++)
+        {
+            for (int ix = 0; ix < subdiv; ix++)
+            {
+                int v0 = iz * vershinX + ix;
+                int v1 = v0 + 1;
+                int v2 = v0 + vershinX;
+                int v3 = v2 + 1;
+                triangles[idx++] = v0; triangles[idx++] = v2; triangles[idx++] = v1;
+                triangles[idx++] = v1; triangles[idx++] = v2; triangles[idx++] = v3;
+            }
+        }
+        mesh.vertices = verts;
+        mesh.triangles = triangles;
+        mesh.RecalculateNormals();
+    }
+
+    private void ObnovitKollayder()
+    {
+        if (boxCollider == null) return;
+        Bounds b = mesh.bounds;
+        boxCollider.center = new Vector3(b.center.x, b.center.y + 0.05f, b.center.z);
+        boxCollider.size = new Vector3(Mathf.Max(b.size.x, 0.1f), Mathf.Max(b.size.y + 0.1f, 0.1f), Mathf.Max(b.size.z, 0.1f));
+    }
+
+    private void ZapolnitPustotu()
+    {
+        float area = shirina * dlina;
+        int maxTreesSlots = Mathf.FloorToInt(area / (shagDerevya * shagDerevya));
+        int maxBushesSlots = Mathf.FloorToInt(area / (shagKusty * shagKusty));
+
+        int targetTrees = Mathf.RoundToInt(maxTreesSlots * VyborSekcii.Plotnost);
+        int targetBushes = Mathf.RoundToInt(maxBushesSlots * VyborSekcii.Plotnost);
+
+        if (VyborSekcii.Derevya.Count > 0)
+        {
+            int treesToAdd = targetTrees - derevya.Count;
+            int attempts = 0;
+            while (treesToAdd > 0 && attempts < maxTreesSlots * 30)
+            {
+                attempts++;
+                float lx = Random.Range(-shirina / 2f, shirina / 2f);
+                float lz = Random.Range(-dlina / 2f, dlina / 2f);
+                Vector3 pos = transform.TransformPoint(new Vector3(lx, 0, lz));
+                pos.y = PoluchitVisotuTerreina(pos);
+
+                bool tooClose = false;
+                foreach (var d in derevya)
+                {
+                    if (d != null && Vector3.Distance(d.transform.position, pos) < shagDerevya) { tooClose = true; break; }
+                }
+
+                if (!tooClose)
+                {
+                    GameObject prefab = VyborSekcii.Derevya[Random.Range(0, VyborSekcii.Derevya.Count)];
+                    if (prefab != null)
+                    {
+                        GameObject obj = Instantiate(prefab, pos, Quaternion.Euler(0, Random.Range(0f, 360f), 0), transform);
+                        derevya.Add(obj);
+                        treesToAdd--;
+                    }
+                }
+            }
+        }
+
+        if (VyborSekcii.Kusty.Count > 0)
+        {
+            int bushesToAdd = targetBushes - kusty.Count;
+            int attempts = 0;
+            while (bushesToAdd > 0 && attempts < maxBushesSlots * 30)
+            {
+                attempts++;
+                float lx = Random.Range(-shirina / 2f, shirina / 2f);
+                float lz = Random.Range(-dlina / 2f, dlina / 2f);
+                Vector3 pos = transform.TransformPoint(new Vector3(lx, 0, lz));
+                pos.y = PoluchitVisotuTerreina(pos);
+
+                bool tooClose = false;
+                foreach (var b in kusty)
+                {
+                    if (b != null && Vector3.Distance(b.transform.position, pos) < shagKusty) { tooClose = true; break; }
+                }
+
+                if (!tooClose)
+                {
+                    foreach (var d in derevya)
+                    {
+                        if (d != null && Vector3.Distance(d.transform.position, pos) < 1.0f) { tooClose = true; break; }
+                    }
+                }
+
+                if (!tooClose)
+                {
+                    GameObject prefab = VyborSekcii.Kusty[Random.Range(0, VyborSekcii.Kusty.Count)];
+                    if (prefab != null)
+                    {
+                        GameObject obj = Instantiate(prefab, pos, Quaternion.Euler(0, Random.Range(0f, 360f), 0), transform);
+                        kusty.Add(obj);
+                        bushesToAdd--;
+                    }
+                }
+            }
+        }
+    }
+
+    private void UdalitZaGranitsami()
+    {
+        float halfX = shirina / 2f;
+        float halfZ = dlina / 2f;
+
+        for (int i = derevya.Count - 1; i >= 0; i--)
+        {
+            if (derevya[i] == null) { derevya.RemoveAt(i); continue; }
+            Vector3 lp = derevya[i].transform.localPosition;
+            if (Mathf.Abs(lp.x) > halfX || Mathf.Abs(lp.z) > halfZ) { Destroy(derevya[i]); derevya.RemoveAt(i); }
+        }
+
+        for (int i = kusty.Count - 1; i >= 0; i--)
+        {
+            if (kusty[i] == null) { kusty.RemoveAt(i); continue; }
+            Vector3 lp = kusty[i].transform.localPosition;
+            if (Mathf.Abs(lp.x) > halfX || Mathf.Abs(lp.z) > halfZ) { Destroy(kusty[i]); kusty.RemoveAt(i); }
+        }
+    }
+
+    public Vector3 ProektirovatLuchNaPloskost(Vector3 nachalo, Vector3 napravlenie)
+    {
+        if (Mathf.Abs(napravlenie.y) < 0.001f) return nachalo;
+        float t = (transform.position.y - nachalo.y) / napravlenie.y;
+        return (t < 0f) ? nachalo : nachalo + t * napravlenie;
+    }
+
+    public bool NachatRastyagivanie(Vector3 tochkaMirovaya)
+    {
+        Vector3 mestnaya = transform.InverseTransformPoint(tochkaMirovaya);
+        float doPravoy = shirina / 2f - mestnaya.x;
+        float doLevoy = mestnaya.x - (-shirina / 2f);
+        float doPeredney = mestnaya.z - (-dlina / 2f);
+        float doZadney = dlina / 2f - mestnaya.z;
+
+        float minDist = doLevoy; gran = GranRastyagivaniya.Levo;
+        if (doPravoy < minDist) { minDist = doPravoy; gran = GranRastyagivaniya.Pravo; }
+        if (doPeredney < minDist) { minDist = doPeredney; gran = GranRastyagivaniya.Pered; }
+        if (doZadney < minDist) { minDist = doZadney; gran = GranRastyagivaniya.Zad; }
+
+        ishodnayaPozitsiya = transform.position;
+        ishodnyyRotation = transform.rotation;
+
+        if (gran == GranRastyagivaniya.Pravo) yakorLokalnyyX = -shirina / 2f;
+        else if (gran == GranRastyagivaniya.Levo) yakorLokalnyyX = shirina / 2f;
+        else if (gran == GranRastyagivaniya.Pered) yakorLokalnyyZ = dlina / 2f;
+        else if (gran == GranRastyagivaniya.Zad) yakorLokalnyyZ = -dlina / 2f;
+
+        rastyagivaem = true;
+        return true;
+    }
+
+    public void ObnovitRastyagivanie(Vector3 nachaloLucha, Vector3 napravlenieLucha)
+    {
+        if (!rastyagivaem) return;
+
+        Vector3 toMirovaya = ProektirovatLuchNaPloskost(nachaloLucha, napravlenieLucha);
+        Vector3 smeshchenie = toMirovaya - ishodnayaPozitsiya;
+        Vector3 lokalnaya = Quaternion.Inverse(ishodnyyRotation) * smeshchenie;
+        Vector3 novyyLokalnyyCentr = Vector3.zero;
+
+        Vector3 starayaPozitsiya = transform.position;
+
+        float tmpShirina = shirina;
+        float tmpDlina = dlina;
+
+        switch (gran)
+        {
+            case GranRastyagivaniya.Pravo:
+                tmpShirina = Mathf.Clamp(lokalnaya.x - yakorLokalnyyX, minRazmer, maxRazmer);
+                novyyLokalnyyCentr = new Vector3(yakorLokalnyyX + tmpShirina / 2f, 0f, 0f);
+                break;
+            case GranRastyagivaniya.Levo:
+                tmpShirina = Mathf.Clamp(yakorLokalnyyX - lokalnaya.x, minRazmer, maxRazmer);
+                novyyLokalnyyCentr = new Vector3(yakorLokalnyyX - tmpShirina / 2f, 0f, 0f);
+                break;
+            case GranRastyagivaniya.Pered:
+                tmpDlina = Mathf.Clamp(yakorLokalnyyZ - lokalnaya.z, minRazmer, maxRazmer);
+                novyyLokalnyyCentr = new Vector3(0f, 0f, yakorLokalnyyZ - tmpDlina / 2f);
+                break;
+            case GranRastyagivaniya.Zad:
+                tmpDlina = Mathf.Clamp(lokalnaya.z - yakorLokalnyyZ, minRazmer, maxRazmer);
+                novyyLokalnyyCentr = new Vector3(0f, 0f, yakorLokalnyyZ + tmpDlina / 2f);
+                break;
+        }
+
+        Vector3 novayaMirovayaPozitsiya = ishodnayaPozitsiya + ishodnyyRotation * novyyLokalnyyCentr;
+        novayaMirovayaPozitsiya.y = PoluchitVisotuTerreina(novayaMirovayaPozitsiya);
+
+        // �������� �� ������� � ��������
+        if (tmpShirina > shirina || tmpDlina > dlina)
+        {
+            Vector3 halfSize = new Vector3(tmpShirina / 2f - 0.5f, 1f, tmpDlina / 2f - 0.5f);
+            Vector3[] corners = {
+                novayaMirovayaPozitsiya + ishodnyyRotation * new Vector3(halfSize.x, 0, halfSize.z),
+                novayaMirovayaPozitsiya + ishodnyyRotation * new Vector3(-halfSize.x, 0, halfSize.z),
+                novayaMirovayaPozitsiya + ishodnyyRotation * new Vector3(halfSize.x, 0, -halfSize.z),
+                novayaMirovayaPozitsiya + ishodnyyRotation * new Vector3(-halfSize.x, 0, -halfSize.z)
+            };
+            foreach (var corner in corners)
+            {
+                if (!Physics.Raycast(corner + Vector3.up * 10f, Vector3.down, out _, 20f, maskaTerreina)) return;
+            }
+
+            Collider[] hits = Physics.OverlapBox(novayaMirovayaPozitsiya + Vector3.up * 1f, new Vector3(tmpShirina / 2f - 0.5f, 1f, tmpDlina / 2f - 0.5f), ishodnyyRotation, ~0, QueryTriggerInteraction.Ignore);
+            foreach (var h in hits)
+            {
+                if (h.transform.IsChildOf(transform) || h.transform == transform) continue;
+                if (h.GetComponentInParent<UniversalSekciya>() != null || h.GetComponentInParent<KlumbaTile>() != null) return;
+            }
+        }
+
+        shirina = tmpShirina;
+        dlina = tmpDlina;
+        transform.position = novayaMirovayaPozitsiya;
+
+        Vector3 delta = novayaMirovayaPozitsiya - starayaPozitsiya;
+        if (delta.sqrMagnitude > 0.000001f)
+        {
+            Vector3 localDelta = Quaternion.Inverse(transform.rotation) * delta;
+            foreach (var d in derevya) if (d != null) d.transform.localPosition -= localDelta;
+            foreach (var k in kusty) if (k != null) k.transform.localPosition -= localDelta;
+        }
+
+        PostroitPodlozhku();
+        ObnovitKollayder();
+        UdalitZaGranitsami();
+        ZapolnitPustotu();
+    }
+
+    // ��������� ��� ������� � ����� ������ � ����������� �����.
+    // ����� ����� ��������������� ������ ��������� �������: ��� ����������
+    // �������� ��������� ���������� �������� ����������, � ��� ��������
+    // ������ � �������.
+    public void PrizhatRasteniyaKZemle()
+    {
+        PrizhatSpisokKZemle(derevya);
+        PrizhatSpisokKZemle(kusty);
+    }
+
+    private void PrizhatSpisokKZemle(List<GameObject> spisok)
+    {
+        foreach (var rastenie in spisok)
+        {
+            if (rastenie == null) continue;
+            Vector3 pos = rastenie.transform.position;
+            float zemlya = PoluchitVisotuZemli(pos);
+            rastenie.transform.position = new Vector3(pos.x, zemlya, pos.z);
+        }
+    }
+
+    // ������ ����� ��� ������: ��� ����, ��������� ����� ����������
+    // (����� �� ������ �� ����� ������, ����� ������ ��� �������� ������)
+    private float PoluchitVisotuZemli(Vector3 mirovaya)
+    {
+        RaycastHit[] hits = Physics.RaycastAll(mirovaya + Vector3.up * 100f, Vector3.down, 200f, ~0, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        foreach (var h in hits)
+        {
+            if (h.collider.GetComponentInParent<Nasazhdenie>() != null) continue;
+            if (h.collider.GetComponentInParent<UniversalSekciya>() != null) continue;
+            if (h.collider.GetComponentInParent<KlumbaTile>() != null) continue;
+            if (h.collider.GetComponentInParent<GazonTile>() != null) continue;
+            return h.point.y;
+        }
+        return mirovaya.y;
+    }
+
+    public void ZakonchitRastyagivanie()
+    {
+        if (!rastyagivaem) return;
+        rastyagivaem = false;
+        gran = GranRastyagivaniya.Net;
+
+        Vector3 centr = transform.position;
+        float vysotaCentra = PoluchitVisotuTerreina(centr);
+        transform.position = new Vector3(centr.x, vysotaCentra, centr.z);
+
+        PostroitPodlozhku();
+        ObnovitKollayder();
+        PrizhatRasteniyaKZemle();
+    }
+}
+
+
+===== NEW\Clumba\KlumbaTile.cs =====
+
+using UnityEngine;
+using System.Collections.Generic;
+
+[RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(BoxCollider))]
+public class KlumbaTile : MonoBehaviour
+{
+    public enum GranRastyagivaniya { Net, Pered, Zad, Levo, Pravo }
+
+    [Header("������� ������")]
+    public float shirina = 1f;
+    public float dlina = 1f;
+    public float minRazmer = 0.5f;
+    public float maxRazmer = 10f;
+
+    [Header("��������� ������")]
+    public GameObject prefabKub;
+    public float vysotaZabora = 0.3f;
+    public float tolshinaZabora = 0.05f;
+
+    [Header("��������� ��� ����� �����")]
+    public Material[] materialyZabora;
+    private int tekushiyTsvetIndex = 0;
+
+    [Header("��������� ��� ������ (�������� ���)")]
+    public Transform kontejnerCvetov;
+
+    [Header("���� ��������")]
+    public LayerMask maskaTerreina;
+
+    [Header("��������� ����")]
+    public int podrazbienie = 4;
+    public float vysotaKollaydera = 0.1f;
+
+    private Mesh mesh;
+    private BoxCollider boxCollider;
+    private bool rastyagivaem = false;
+    private GranRastyagivaniya gran = GranRastyagivaniya.Net;
+
+    private Vector3 ishodnayaPozitsiya;
+    private Quaternion ishodnyyRotation;
+    private float yakorLokalnyyX;
+    private float yakorLokalnyyZ;
+
+    private Transform[] steny = new Transform[4];
+
+    public bool Rastyagivaetsya => rastyagivaem;
+
+    void Awake()
+    {
+        mesh = new Mesh();
+        mesh.name = "KlumbaMesh";
+        GetComponent<MeshFilter>().mesh = mesh;
+        boxCollider = GetComponent<BoxCollider>();
+
+        if (kontejnerCvetov == null)
+        {
+            GameObject go = new GameObject("Cvety");
+            go.transform.SetParent(transform, false);
+            kontejnerCvetov = go.transform;
+        }
+
+        if (prefabKub != null)
+        {
+            GameObject kont = new GameObject("Zabor");
+            kont.transform.SetParent(transform, false);
+
+            for (int i = 0; i < 4; i++)
+            {
+                GameObject stena = Instantiate(prefabKub, kont.transform);
+                stena.name = "Stena_" + i;
+                steny[i] = stena.transform;
+
+                Collider col = stena.GetComponent<Collider>();
+                if (col != null) Destroy(col);
+            }
+        }
+    }
+
+    void Start()
+    {
+        Postroit();
+    }
+
+    void Update()
+    {
+        if (kontejnerCvetov != null)
+        {
+            for (int i = kontejnerCvetov.childCount - 1; i >= 0; i--)
+            {
+                Transform child = kontejnerCvetov.GetChild(i);
+                Nasazhdenie nas = child.GetComponent<Nasazhdenie>();
+                if (nas != null && nas.kategoriya != "�����")
+                {
+                    Debug.LogError($"[KlumbaTile] �������� ������ ����������� ������: {child.name}");
+                    Destroy(child.gameObject);
+                }
+            }
+        }
+    }
+
+    public void Postroit()
+    {
+        PostroitMesh();
+        ObnovitKollayder();
+        ObnovitZabor();
+    }
+
+    private float PoluchitVisotuTerreina(Vector3 mirovaya)
+    {
+        if (Physics.Raycast(mirovaya + Vector3.up * 100f, Vector3.down, out RaycastHit hit, 200f, maskaTerreina))
+            return hit.point.y;
+        return mirovaya.y;
+    }
+
+    private void PostroitMesh()
+    {
+        mesh.Clear();
+        int subdiv = Mathf.Max(1, podrazbienie);
+        int vershin = subdiv + 1;
+        Vector3[] verts = new Vector3[vershin * vershin];
+
+        for (int iz = 0; iz < vershin; iz++)
+        {
+            for (int ix = 0; ix < vershin; ix++)
+            {
+                float tx = (float)ix / subdiv;
+                float tz = (float)iz / subdiv;
+                float lx = Mathf.Lerp(-shirina / 2f, shirina / 2f, tx);
+                float lz = Mathf.Lerp(-dlina / 2f, dlina / 2f, tz);
+                Vector3 mestnaya = new Vector3(lx, 0, lz);
+                Vector3 mirovaya = transform.TransformPoint(mestnaya);
+                mirovaya.y = PoluchitVisotuTerreina(mirovaya);
+                verts[iz * vershin + ix] = transform.InverseTransformPoint(mirovaya);
+            }
+        }
+
+        int[] triangles = new int[subdiv * subdiv * 6];
+        int idx = 0;
+        for (int iz = 0; iz < subdiv; iz++)
+        {
+            for (int ix = 0; ix < subdiv; ix++)
+            {
+                int v0 = iz * vershin + ix;
+                int v1 = v0 + 1;
+                int v2 = v0 + vershin;
+                int v3 = v2 + 1;
+
+                triangles[idx++] = v0; triangles[idx++] = v2; triangles[idx++] = v1;
+                triangles[idx++] = v1; triangles[idx++] = v2; triangles[idx++] = v3;
+            }
+        }
+
+        mesh.vertices = verts;
+        mesh.triangles = triangles;
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+    }
+
+    private void ObnovitKollayder()
+    {
+        if (boxCollider == null) return;
+        Bounds b = mesh.bounds;
+        boxCollider.center = new Vector3(b.center.x, b.center.y + vysotaKollaydera / 2f, b.center.z);
+        boxCollider.size = new Vector3(Mathf.Max(b.size.x, 0.1f), Mathf.Max(b.size.y + vysotaKollaydera, vysotaKollaydera), Mathf.Max(b.size.z, 0.1f));
+    }
+
+    private void ObnovitZabor()
+    {
+        if (steny[0] == null) return;
+        float x = shirina / 2f;
+        float z = dlina / 2f;
+        float glubina = 100f;
+        float topY = vysotaZabora;
+        float totalHeight = topY + glubina;
+        float centerY = topY - totalHeight / 2f;
+
+        steny[0].localPosition = new Vector3(0, centerY, z);
+        steny[0].localScale = new Vector3(shirina, totalHeight, tolshinaZabora);
+        steny[1].localPosition = new Vector3(0, centerY, -z);
+        steny[1].localScale = new Vector3(shirina, totalHeight, tolshinaZabora);
+        steny[2].localPosition = new Vector3(x, centerY, 0);
+        steny[2].localScale = new Vector3(tolshinaZabora, totalHeight, dlina);
+        steny[3].localPosition = new Vector3(-x, centerY, 0);
+        steny[3].localScale = new Vector3(tolshinaZabora, totalHeight, dlina);
+    }
+
+    private void UdalitCvetyZaGranitsami()
+    {
+        if (kontejnerCvetov == null) return;
+        float halfX = shirina / 2f;
+        float halfZ = dlina / 2f;
+        List<GameObject> udalit = new List<GameObject>();
+
+        foreach (Transform child in kontejnerCvetov)
+        {
+            Vector3 localPos = child.localPosition;
+            if (Mathf.Abs(localPos.x) > halfX || Mathf.Abs(localPos.z) > halfZ) udalit.Add(child.gameObject);
+        }
+
+        foreach (var obj in udalit) Destroy(obj);
+    }
+
+    public void SmenitTsvet()
+    {
+        if (materialyZabora == null || materialyZabora.Length < 2) return;
+        tekushiyTsvetIndex = (tekushiyTsvetIndex + 1) % materialyZabora.Length;
+        Material noviyMat = materialyZabora[tekushiyTsvetIndex];
+
+        List<Renderer> rends = new List<Renderer>();
+        foreach (var s in steny)
+        {
+            if (s != null)
+            {
+                Renderer[] rs = s.GetComponentsInChildren<Renderer>();
+                foreach (var r in rs)
+                {
+                    r.SetPropertyBlock(null);
+                    r.material = noviyMat;
+                    rends.Add(r);
+                }
+            }
+        }
+
+        PodsvetkaNasazhdeniya podsvetka = GetComponent<PodsvetkaNasazhdeniya>();
+        if (podsvetka != null) podsvetka.ObnovitKesh(rends.ToArray(), noviyMat);
+    }
+
+    public Vector3 ProektirovatLuchNaPloskost(Vector3 nachalo, Vector3 napravlenie)
+    {
+        if (Mathf.Abs(napravlenie.y) < 0.001f) return nachalo;
+        float t = (transform.position.y - nachalo.y) / napravlenie.y;
+        return (t < 0f) ? nachalo : nachalo + t * napravlenie;
+    }
+
+    public bool NachatRastyagivanie(Vector3 tochkaMirovaya)
+    {
+        Vector3 mestnaya = transform.InverseTransformPoint(tochkaMirovaya);
+        float doPravoy = shirina / 2f - mestnaya.x;
+        float doLevoy = mestnaya.x - (-shirina / 2f);
+        float doPeredney = mestnaya.z - (-dlina / 2f);
+        float doZadney = dlina / 2f - mestnaya.z;
+
+        float minDist = doLevoy; gran = GranRastyagivaniya.Levo;
+        if (doPravoy < minDist) { minDist = doPravoy; gran = GranRastyagivaniya.Pravo; }
+        if (doPeredney < minDist) { minDist = doPeredney; gran = GranRastyagivaniya.Pered; }
+        if (doZadney < minDist) { minDist = doZadney; gran = GranRastyagivaniya.Zad; }
+
+        ishodnayaPozitsiya = transform.position;
+        ishodnyyRotation = transform.rotation;
+
+        if (gran == GranRastyagivaniya.Pravo) yakorLokalnyyX = -shirina / 2f;
+        else if (gran == GranRastyagivaniya.Levo) yakorLokalnyyX = shirina / 2f;
+        else if (gran == GranRastyagivaniya.Pered) yakorLokalnyyZ = dlina / 2f;
+        else if (gran == GranRastyagivaniya.Zad) yakorLokalnyyZ = -dlina / 2f;
+
+        rastyagivaem = true;
+        return true;
+    }
+
+    public void ObnovitRastyagivanie(Vector3 nachaloLucha, Vector3 napravlenieLucha)
+    {
+        if (!rastyagivaem) return;
+
+        Vector3 toMirovaya = ProektirovatLuchNaPloskost(nachaloLucha, napravlenieLucha);
+        Vector3 smeshchenie = toMirovaya - ishodnayaPozitsiya;
+        Vector3 lokalnaya = Quaternion.Inverse(ishodnyyRotation) * smeshchenie;
+        Vector3 novyyLokalnyyCentr = Vector3.zero;
+
+        Vector3 starayaPozitsiya = transform.position;
+
+        float tmpShirina = shirina;
+        float tmpDlina = dlina;
+
+        switch (gran)
+        {
+            case GranRastyagivaniya.Pravo:
+                tmpShirina = Mathf.Clamp(lokalnaya.x - yakorLokalnyyX, minRazmer, maxRazmer);
+                novyyLokalnyyCentr = new Vector3(yakorLokalnyyX + tmpShirina / 2f, 0f, 0f);
+                break;
+            case GranRastyagivaniya.Levo:
+                tmpShirina = Mathf.Clamp(yakorLokalnyyX - lokalnaya.x, minRazmer, maxRazmer);
+                novyyLokalnyyCentr = new Vector3(yakorLokalnyyX - tmpShirina / 2f, 0f, 0f);
+                break;
+            case GranRastyagivaniya.Pered:
+                tmpDlina = Mathf.Clamp(yakorLokalnyyZ - lokalnaya.z, minRazmer, maxRazmer);
+                novyyLokalnyyCentr = new Vector3(0f, 0f, yakorLokalnyyZ - tmpDlina / 2f);
+                break;
+            case GranRastyagivaniya.Zad:
+                tmpDlina = Mathf.Clamp(lokalnaya.z - yakorLokalnyyZ, minRazmer, maxRazmer);
+                novyyLokalnyyCentr = new Vector3(0f, 0f, yakorLokalnyyZ + tmpDlina / 2f);
+                break;
+        }
+
+        Vector3 novayaMirovayaPozitsiya = ishodnayaPozitsiya + ishodnyyRotation * novyyLokalnyyCentr;
+        novayaMirovayaPozitsiya.y = PoluchitVisotuTerreina(novayaMirovayaPozitsiya);
+
+        // �������� �� ������� (�������� � ����)
+        if (tmpShirina > shirina || tmpDlina > dlina)
+        {
+            Vector3 halfSize = new Vector3(tmpShirina / 2f - 0.1f, 1f, tmpDlina / 2f - 0.1f);
+            Vector3[] corners = {
+                novayaMirovayaPozitsiya + ishodnyyRotation * new Vector3(halfSize.x, 0, halfSize.z),
+                novayaMirovayaPozitsiya + ishodnyyRotation * new Vector3(-halfSize.x, 0, halfSize.z),
+                novayaMirovayaPozitsiya + ishodnyyRotation * new Vector3(halfSize.x, 0, -halfSize.z),
+                novayaMirovayaPozitsiya + ishodnyyRotation * new Vector3(-halfSize.x, 0, -halfSize.z)
+            };
+            foreach (var corner in corners)
+            {
+                if (!Physics.Raycast(corner + Vector3.up * 10f, Vector3.down, out _, 20f, maskaTerreina))
+                    return; // ���������, ���� ���� � �������
+            }
+
+            // �������� �� ����������� � ������� ���������
+            Collider[] hits = Physics.OverlapBox(novayaMirovayaPozitsiya + Vector3.up * 0.5f, new Vector3(tmpShirina / 2f, 0.5f, tmpDlina / 2f), ishodnyyRotation, ~0, QueryTriggerInteraction.Ignore);
+            foreach (var hit in hits)
+            {
+                if (hit.transform.IsChildOf(transform) || hit.transform == transform) continue;
+                if (hit.GetComponentInParent<KlumbaTile>() != null || hit.GetComponentInParent<UniversalSekciya>() != null) return;
+            }
+        }
+
+        shirina = tmpShirina;
+        dlina = tmpDlina;
+        transform.position = novayaMirovayaPozitsiya;
+
+        Vector3 delta = novayaMirovayaPozitsiya - starayaPozitsiya;
+        if (delta.sqrMagnitude > 0.000001f && kontejnerCvetov != null)
+        {
+            Vector3 localDelta = Quaternion.Inverse(transform.rotation) * delta;
+            foreach (Transform child in kontejnerCvetov)
+            {
+                if (child != null) child.localPosition -= localDelta;
+            }
+        }
+
+        UdalitCvetyZaGranitsami();
+        PostroitMesh();
+        ObnovitKollayder();
+        ObnovitZabor();
+    }
+
+    public void ZakonchitRastyagivanie()
+    {
+        if (!rastyagivaem) return;
+        rastyagivaem = false;
+        gran = GranRastyagivaniya.Net;
+
+        Vector3 centr = transform.position;
+        float vysotaCentra = PoluchitVisotuTerreina(centr);
+        transform.position = new Vector3(centr.x, vysotaCentra, centr.z);
+        Postroit();
+    }
+}
+
+===== NEW\Gazon\GazonTile.cs =====
+
+using UnityEngine;
+using System.Collections.Generic;
+
+// �������� �� ������ ������. ������ ��� �� ����� ������ (������ �����������
+// �� ��������, ������� ����� ������� �� �����), ����������� ��������
+// � �������� ����������. ����� ������������� �� �����.
+//
+// ����� ������������ �� �������� ����� ��������� ���� � BoxCollider
+// (��������� ����� � ��������� X/Z).
+//
+// �����: �� ����� ������������ �������� � ��������� ���� ������,
+// ������������ ��� ������� � rotation �� ������ ������. ��� ���������
+// ��������� ����������� ����� ����� ������ �������� ������ Y -
+// ������� �� ������ �� ������.
+//
+// �� ����� ������������:
+//   - transform.position.y ����������, ����� ��������� ������ �� "������"
+//     �� ������ � ����� ��� ����� �� �������;
+//   - ��� ������� ����� �����/������ ��� ������������� ������������
+//     � ���������� ������ (��� ��������������, �.�. ������� ������ �� Y);
+//   - ����� (��������������� �����) ���������� � ��������� �����������,
+//     ��������� ������ ����� ��� ������ �� ��� ���, �� ������� �����.
+//
+// ����� ���������� Grip:
+//   - transform.position.y ��������������� �� �������� ���� ���,
+//     ����� ������������.
+[RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(BoxCollider))]
+public class GazonTile : MonoBehaviour
+{
+    public enum GranRastyagivaniya { Net, Pered, Zad, Levo, Pravo }
+
+    [Header("������� ����� � ������")]
+    public float dlina = 1f;
+    public float shirina = 1f;
+
+    [Header("����������� � ������������ ������� (�����)")]
+    public float minRazmer = 0.3f;
+    public float maxRazmer = 10f;
+
+    [Header("��������� �������� �� ���������� ����")]
+    public float plotnost = 7f;
+
+    [Header("������ ��������")]
+    public GameObject prefabTravinki;
+
+    [Header("���� ��������")]
+    public LayerMask maskaTerreina;
+
+    [Header("��������� ��� �������� (�������� �������������)")]
+    public Transform kontejnerTravinok;
+
+    [Header("������� ������������ �� ������ ��� (4 = 4x4, ������ = ������)")]
+    public int podrazbienie = 4;
+
+    [Header("����� �� ������ ��� BoxCollider (��� �������� raycast)")]
+    public float vysotaKollaydera = 0.4f;
+
+    private Mesh mesh;
+    private BoxCollider boxCollider;
+    private List<GameObject> travinki = new List<GameObject>();
+
+    private bool rastyagivaem = false;
+    private GranRastyagivaniya gran = GranRastyagivaniya.Net;
+
+    // ���������, ��������������� �� ������ ������ ������������.
+    private Vector3 ishodnayaPozitsiya;
+    private Quaternion ishodnyyRotation;
+    private float shirinaSto;
+    private float dlinaSto;
+
+    // ����� - ���������� ����������� ����� � ��������� ���� ������.
+    private float yakorLokalnyyX;
+    private float yakorLokalnyyZ;
+
+    public bool Rastyagivaetsya
+    {
+        get { return rastyagivaem; }
+    }
+
+    void Awake()
+    {
+        mesh = new Mesh();
+        mesh.name = "GazonMesh";
+        GetComponent<MeshFilter>().mesh = mesh;
+        boxCollider = GetComponent<BoxCollider>();
+    }
+
+    void Start()
+    {
+        Postroit();
+    }
+
+    public void Rastyanut(float novayaDlina, float novayaShirina)
+    {
+        dlina = Mathf.Clamp(novayaDlina, minRazmer, maxRazmer);
+        shirina = Mathf.Clamp(novayaShirina, minRazmer, maxRazmer);
+        Postroit();
+    }
+
+    public void Postroit()
+    {
+        PostroitMesh();
+        ObnovitKollayder();
+        RassaditTravinki();
+    }
+
+    public void PerestroiMeshIKollayder()
+    {
+        PostroitMesh();
+        ObnovitKollayder();
+    }
+
+    // ����������� ���� � �������������� ���������� ������ �� ������ transform.position.y.
+    public Vector3 ProektirovatLuchNaPloskost(Vector3 nachalo, Vector3 napravlenie)
+    {
+        if (Mathf.Abs(napravlenie.y) < 0.001f)
+        {
+            return nachalo;
+        }
+
+        float t = (transform.position.y - nachalo.y) / napravlenie.y;
+        if (t < 0f)
+        {
+            return nachalo;
+        }
+
+        return nachalo + t * napravlenie;
+    }
+
+    // ===== ������������ =====
+
+    // tochkaPopadaniyaMirovaya - �������� ����� ��������� ���� � BoxCollider.
+    // �� ��� ������������ ����� (��������� � ����� � ��������� X/Z).
+    public bool NachatRastyagivanie(Vector3 tochkaPopadaniyaMirovaya)
+    {
+        Vector3 mestnaya = transform.InverseTransformPoint(tochkaPopadaniyaMirovaya);
+
+        float doLevoy = mestnaya.x - (-shirina / 2f);
+        float doPravoy = shirina / 2f - mestnaya.x;
+        float doPeredney = mestnaya.z - (-dlina / 2f);
+        float doZadney = dlina / 2f - mestnaya.z;
+
+        float minDist = doLevoy;
+        gran = GranRastyagivaniya.Levo;
+
+        if (doPravoy < minDist) { minDist = doPravoy; gran = GranRastyagivaniya.Pravo; }
+        if (doPeredney < minDist) { minDist = doPeredney; gran = GranRastyagivaniya.Pered; }
+        if (doZadney < minDist) { minDist = doZadney; gran = GranRastyagivaniya.Zad; }
+
+        // ��������� �������, rotation � ������� �� ������ ������.
+        ishodnayaPozitsiya = transform.position;
+        ishodnyyRotation = transform.rotation;
+        shirinaSto = shirina;
+        dlinaSto = dlina;
+
+        // ����� - ���������� ����������� (���������������) �����
+        // � ��������� ���� ������ �� ������ ������.
+        // ��������� ���: �������� = -dlinaSto/2, ������ = +dlinaSto/2,
+        // ����� = -shirinaSto/2, ������ = +shirinaSto/2.
+        if (gran == GranRastyagivaniya.Pravo)
+        {
+            yakorLokalnyyX = -shirinaSto / 2f; // ���������� �����
+        }
+        else if (gran == GranRastyagivaniya.Levo)
+        {
+            yakorLokalnyyX = shirinaSto / 2f; // ���������� ������
+        }
+        else if (gran == GranRastyagivaniya.Pered)
+        {
+            yakorLokalnyyZ = dlinaSto / 2f; // ���������� ������
+        }
+        else if (gran == GranRastyagivaniya.Zad)
+        {
+            yakorLokalnyyZ = -dlinaSto / 2f; // ���������� ��������
+        }
+
+        if (kontejnerTravinok != null)
+        {
+            kontejnerTravinok.gameObject.SetActive(false);
+        }
+
+        rastyagivaem = true;
+        return true;
+    }
+
+    public void ObnovitRastyagivanie(Vector3 nachaloLucha, Vector3 napravlenieLucha)
+    {
+        if (!rastyagivaem) return;
+
+        // ������� ����� ��� ����� �� �������������� ��������� ������.
+        Vector3 toMirovaya = ProektirovatLuchNaPloskost(nachaloLucha, napravlenieLucha);
+
+        // ��������� � ��������� ��� ������ ������������ �������� �������
+        // � ��������� rotation. ��� ����: �� ������� �� ��������� � ��
+        // �������� transform.position (�� ����� ��������� �� X/Z).
+        Vector3 smeshchenie = toMirovaya - ishodnayaPozitsiya;
+        Vector3 lokalnaya = Quaternion.Inverse(ishodnyyRotation) * smeshchenie;
+
+        // ����� ��������� ����� ������ (Y = 0, X/Z - �� �����).
+        Vector3 novyyLokalnyyCentr = Vector3.zero;
+
+        switch (gran)
+        {
+            case GranRastyagivaniya.Pravo:
+                shirina = Mathf.Clamp(lokalnaya.x - yakorLokalnyyX, minRazmer, maxRazmer);
+                novyyLokalnyyCentr = new Vector3(yakorLokalnyyX + shirina / 2f, 0f, 0f);
+                break;
+
+            case GranRastyagivaniya.Levo:
+                shirina = Mathf.Clamp(yakorLokalnyyX - lokalnaya.x, minRazmer, maxRazmer);
+                novyyLokalnyyCentr = new Vector3(yakorLokalnyyX - shirina / 2f, 0f, 0f);
+                break;
+
+            case GranRastyagivaniya.Pered:
+                dlina = Mathf.Clamp(yakorLokalnyyZ - lokalnaya.z, minRazmer, maxRazmer);
+                novyyLokalnyyCentr = new Vector3(0f, 0f, yakorLokalnyyZ - dlina / 2f);
+                break;
+
+            case GranRastyagivaniya.Zad:
+                dlina = Mathf.Clamp(lokalnaya.z - yakorLokalnyyZ, minRazmer, maxRazmer);
+                novyyLokalnyyCentr = new Vector3(0f, 0f, yakorLokalnyyZ + dlina / 2f);
+                break;
+        }
+
+        // ������� ������� ������ ������. Y ���������� (��������),
+        // ����� ����� �� "�����" �� ������ �� ����� ������������.
+        Vector3 novayaMirovayaPozitsiya = ishodnayaPozitsiya + ishodnyyRotation * novyyLokalnyyCentr;
+        novayaMirovayaPozitsiya.y = ishodnayaPozitsiya.y;
+
+        transform.position = novayaMirovayaPozitsiya;
+
+        PostroitMesh();
+        ObnovitKollayder();
+    }
+
+    public void ZakonchitRastyagivanie()
+    {
+        if (!rastyagivaem) return;
+
+        rastyagivaem = false;
+        gran = GranRastyagivaniya.Net;
+
+        // ��������� � �������� �� ������ ���� ���, ����� ����������.
+        Vector3 centr = transform.position;
+        float vysotaCentra = PoluchitVisotuTerreina(centr);
+        transform.position = new Vector3(centr.x, vysotaCentra, centr.z);
+
+        if (kontejnerTravinok != null)
+        {
+            kontejnerTravinok.gameObject.SetActive(true);
+        }
+
+        PostroitMesh();
+        ObnovitKollayder();
+        RassaditTravinki();
+    }
+
+    // ===== ���������� =====
+
+    private void PostroitMesh()
+    {
+        mesh.Clear();
+
+        int subdiv = Mathf.Max(1, podrazbienie);
+        int vershin = subdiv + 1;
+        Vector3[] verts = new Vector3[vershin * vershin];
+
+        for (int iz = 0; iz < vershin; iz++)
+        {
+            for (int ix = 0; ix < vershin; ix++)
+            {
+                float tx = (float)ix / subdiv;
+                float tz = (float)iz / subdiv;
+                float lx = Mathf.Lerp(-shirina / 2f, shirina / 2f, tx);
+                float lz = Mathf.Lerp(-dlina / 2f, dlina / 2f, tz);
+                Vector3 mestnaya = new Vector3(lx, 0, lz);
+                Vector3 mirovaya = transform.TransformPoint(mestnaya);
+                mirovaya.y = PoluchitVisotuTerreina(mirovaya);
+                verts[iz * vershin + ix] = transform.InverseTransformPoint(mirovaya);
+            }
+        }
+
+        int[] triangles = new int[subdiv * subdiv * 6];
+        int idx = 0;
+        for (int iz = 0; iz < subdiv; iz++)
+        {
+            for (int ix = 0; ix < subdiv; ix++)
+            {
+                int v0 = iz * vershin + ix;
+                int v1 = v0 + 1;
+                int v2 = v0 + vershin;
+                int v3 = v2 + 1;
+
+                triangles[idx++] = v0;
+                triangles[idx++] = v2;
+                triangles[idx++] = v1;
+                triangles[idx++] = v1;
+                triangles[idx++] = v2;
+                triangles[idx++] = v3;
+            }
+        }
+
+        mesh.vertices = verts;
+        mesh.triangles = triangles;
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+    }
+
+    private void ObnovitKollayder()
+    {
+        if (boxCollider == null) return;
+
+        Bounds b = mesh.bounds;
+
+        boxCollider.center = new Vector3(b.center.x, b.center.y + vysotaKollaydera / 2f, b.center.z);
+        boxCollider.size = new Vector3(
+            Mathf.Max(b.size.x, 0.1f),
+            Mathf.Max(b.size.y + vysotaKollaydera, vysotaKollaydera),
+            Mathf.Max(b.size.z, 0.1f)
+        );
+    }
+
+    private float PoluchitVisotuTerreina(Vector3 mirovaya)
+    {
+        RaycastHit hit;
+        if (Physics.Raycast(mirovaya + Vector3.up * 100f, Vector3.down, out hit, 200f, maskaTerreina))
+        {
+            return hit.point.y;
+        }
+        return mirovaya.y;
+    }
+
+    private void RassaditTravinki()
+    {
+        if (prefabTravinki == null) return;
+
+        if (kontejnerTravinok == null)
+        {
+            GameObject go = new GameObject("Travinki");
+            go.transform.SetParent(transform, false);
+            kontejnerTravinok = go.transform;
+        }
+
+        foreach (var t in travinki)
+        {
+            if (t != null) Destroy(t);
+        }
+        travinki.Clear();
+
+        int kolichestvo = Mathf.RoundToInt(plotnost * dlina * shirina);
+
+        for (int i = 0; i < kolichestvo; i++)
+        {
+            float x = Random.Range(-shirina / 2f, shirina / 2f);
+            float z = Random.Range(-dlina / 2f, dlina / 2f);
+            Vector3 mestnaya = new Vector3(x, 0, z);
+            Vector3 mirovaya = transform.TransformPoint(mestnaya);
+            mirovaya.y = PoluchitVisotuTerreina(mirovaya);
+            GameObject travinka = Instantiate(prefabTravinki, mirovaya, Quaternion.identity, kontejnerTravinok);
+            travinki.Add(travinka);
+        }
+
+        PodsvetkaNasazhdeniya podsvetka = GetComponent<PodsvetkaNasazhdeniya>();
+        if (podsvetka != null)
+        {
+            podsvetka.ObnovitPodsvetku();
+        }
+    }
+}
+
+===== NEW\Interfeis\DzhoystikNavigatsiyaInventarya.cs =====
+
+﻿using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+
+public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
+{
+    [Header("Основная панель инвентаря")]
+    public GameObject panelMenu;
+    public Selectable[] elementyMenu;
+    public float shagSlaidera = 0.1f;
+    public float porogNaklona = 0.5f;
+    public InputActionAsset naborDeistvii;
+    public string imyaKartyDzhoystika = "XRI Right Interaction";
+    public string imyaDeistviyaDzhoystika = "MenuJoystick";
+    public string imyaKartyKlika = "XRI Right Interaction";
+    public string imyaDeistviyaKlika = "MenuConfirm";
+    public Behaviour komponentPovorota;
+    public Behaviour komponentPeredvizheniya;
+    public bool pokazyvatSyrieZnacheniya = false;
+
+    [Header("=== 'Заменить вид': одна панель на все категории ===")]
+    public GameObject panelZameny;
+    [Tooltip("Контейнер с GridLayoutGroup. Если пусто — используется сама панель.")]
+    public RectTransform konteynerKnopok;
+    public KnopkaZamenyVida prefabKnopkiZameny;
+    public KategoriyaZameny[] kategoriiZameny;
+
+    [Header("Кнопка 'Заменить вид' в основном меню")]
+    public Button knopkaZamenitVid;
+    public InventarDeystviy inventar;
+
+    private InputAction deistvieDzhoystika;
+    private InputAction deistvieKlika;
+    private int tekushiyIndeks = 0;
+    private bool zhdyomNeytral = false;
+    private bool panelByloOtkrytoProshlyiKadr = false;
+    private bool rezhimZameny = false;
+    private Nasazhdenie zamenyaemyiObyekt = null;
+    private int tekushiyIndeksZameny = 0;
+    private KnopkaZamenyVida[] tekushieKnopkiZameny;
+    private int tekushieKolonkiZameny = 2;
+
+    void OnEnable()
+    {
+        if (deistvieDzhoystika != null)
+        {
+            deistvieDzhoystika.performed += SobytieDzhoystika;
+            deistvieDzhoystika.canceled += SobytieDzhoystikaSbros;
+            deistvieDzhoystika.Enable();
+        }
+        if (deistvieKlika != null)
+        {
+            deistvieKlika.performed += NazhatieKlika;
+            deistvieKlika.Enable();
+        }
+    }
+
+    void OnDisable()
+    {
+        if (deistvieDzhoystika != null)
+        {
+            deistvieDzhoystika.performed -= SobytieDzhoystika;
+            deistvieDzhoystika.canceled -= SobytieDzhoystikaSbros;
+        }
+        if (deistvieKlika != null) deistvieKlika.performed -= NazhatieKlika;
+    }
+
+    void Awake()
+    {
+        if (naborDeistvii == null)
+        {
+            Debug.LogWarning("DzhoystikNavigatsiyaInventarya: naborDeistvii не назначен!");
+            return;
+        }
+        var kartaDzhoystika = naborDeistvii.FindActionMap(imyaKartyDzhoystika);
+        if (kartaDzhoystika != null) deistvieDzhoystika = kartaDzhoystika.FindAction(imyaDeistviyaDzhoystika);
+        var kartaKlika = naborDeistvii.FindActionMap(imyaKartyKlika);
+        if (kartaKlika != null) deistvieKlika = kartaKlika.FindAction(imyaDeistviyaKlika);
+    }
+
+    void Update()
+    {
+        bool menyuOtkryto = panelMenu != null && panelMenu.activeInHierarchy;
+        SostoyanieMenyu.InventoryOpen = menyuOtkryto;
+
+        // ВРЕМЕННЫЙ ЛОГ — удалить после диагностики
+        if (!menyuOtkryto)
+        {
+            zhdyomNeytral = false;
+            panelByloOtkrytoProshlyiKadr = false;
+            if (rezhimZameny) ZakrytPanelZameny();
+            return;
+        }
+        if (rezhimZameny)
+        {
+            if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null)
+            {
+                if (tekushieKnopkiZameny != null && tekushiyIndeksZameny >= 0 && tekushiyIndeksZameny < tekushieKnopkiZameny.Length && tekushieKnopkiZameny[tekushiyIndeksZameny] != null)
+                    EventSystem.current.SetSelectedGameObject(tekushieKnopkiZameny[tekushiyIndeksZameny].gameObject);
+            }
+            return;
+        }
+        if (!panelByloOtkrytoProshlyiKadr) VybratElementPoIndeksu(NaytiPervyiDostupniyIndeks());
+        else if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null)
+            VybratElementPoIndeksu(tekushiyIndeks);
+        panelByloOtkrytoProshlyiKadr = menyuOtkryto;
+    }
+
+    void LateUpdate()
+    {
+        bool blokirovat = SostoyanieMenyu.AnyMenuOpen;
+        if (komponentPovorota != null) komponentPovorota.enabled = !blokirovat;
+        if (komponentPeredvizheniya != null) komponentPeredvizheniya.enabled = !blokirovat;
+    }
+
+    private void SobytieDzhoystikaSbros(InputAction.CallbackContext context) { zhdyomNeytral = false; }
+
+    private void SobytieDzhoystika(InputAction.CallbackContext context)
+    {
+        bool menyuOtkryto = panelMenu != null && panelMenu.activeInHierarchy;
+        Vector2 znachenie = context.ReadValue<Vector2>();
+        if (pokazyvatSyrieZnacheniya)
+            Debug.Log("Джойстик: значение = " + znachenie + " (меню открыто: " + menyuOtkryto + ")");
+        if (!menyuOtkryto) return;
+        if (!zhdyomNeytral && znachenie.magnitude > porogNaklona)
+        {
+            ObrabotatNaklon(znachenie);
+            zhdyomNeytral = true;
+        }
+    }
+
+    private void ObrabotatNaklon(Vector2 napravlenie)
+    {
+        if (rezhimZameny) { ObrabotatNaklonZameny(napravlenie); return; }
+        bool gorizontal = Mathf.Abs(napravlenie.x) > Mathf.Abs(napravlenie.y);
+        if (gorizontal) IzmenitSlaiderEsliVybran(napravlenie.x > 0 ? shagSlaidera : -shagSlaidera);
+        else PereklyuchitElement(napravlenie.y > 0 ? -1 : 1);
+    }
+
+    private void ObrabotatNaklonZameny(Vector2 napravlenie)
+    {
+        bool gorizontal = Mathf.Abs(napravlenie.x) > Mathf.Abs(napravlenie.y);
+        bool setka = tekushieKolonkiZameny > 1;
+        if (gorizontal)
+        {
+            if (setka)
+            {
+                if (!ShagPoRyaduZameny(napravlenie.x > 0 ? 1 : -1)) ZakrytPanelZameny();
+            }
+            else ZakrytPanelZameny();
+            return;
+        }
+        int shag = napravlenie.y > 0 ? -1 : 1;
+        if (setka) ShagPoKolonkeZameny(shag);
+        else PereklyuchitElementZameny(shag);
+    }
+
+    private void PereklyuchitElement(int napravlenie)
+    {
+        if (elementyMenu == null || elementyMenu.Length == 0) return;
+        if (inventar != null) inventar.ZakonchitRezhimy();
+        int noviyIndeks = tekushiyIndeks;
+        for (int popytka = 0; popytka < elementyMenu.Length; popytka++)
+        {
+            noviyIndeks = (noviyIndeks + napravlenie + elementyMenu.Length) % elementyMenu.Length;
+            if (ElementDostupen(noviyIndeks)) { VybratElementPoIndeksu(noviyIndeks); return; }
+        }
+    }
+
+    private void PereklyuchitElementZameny(int napravlenie)
+    {
+        if (tekushieKnopkiZameny == null || tekushieKnopkiZameny.Length == 0) return;
+        int noviy = (tekushiyIndeksZameny + napravlenie + tekushieKnopkiZameny.Length) % tekushieKnopkiZameny.Length;
+        VybratElementZameny(noviy);
+    }
+
+    private void ShagPoKolonkeZameny(int napravlenie)
+    {
+        int vsego = tekushieKnopkiZameny.Length;
+        if (vsego == 0) return;
+        int kolonka = tekushiyIndeksZameny % tekushieKolonkiZameny;
+        int stroka = tekushiyIndeksZameny / tekushieKolonkiZameny;
+        int strokVsego = (vsego + tekushieKolonkiZameny - 1) / tekushieKolonkiZameny;
+        int noviy = tekushiyIndeksZameny;
+        for (int popytka = 0; popytka < strokVsego; popytka++)
+        {
+            stroka = (stroka + napravlenie + strokVsego) % strokVsego;
+            int kandidat = stroka * tekushieKolonkiZameny + kolonka;
+            if (kandidat < vsego) { noviy = kandidat; break; }
+        }
+        VybratElementZameny(noviy);
+    }
+
+    private bool ShagPoRyaduZameny(int napravlenie)
+    {
+        int vsego = tekushieKnopkiZameny.Length;
+        if (vsego == 0) return false;
+        int kolonka = tekushiyIndeksZameny % tekushieKolonkiZameny;
+        int kandidat = tekushiyIndeksZameny + napravlenie;
+        if (kandidat < 0 || kandidat >= vsego) return false;
+        int kandidatKolonka = kandidat % tekushieKolonkiZameny;
+        if (kandidatKolonka == 0 && napravlenie > 0) return false;
+        if (kandidatKolonka == tekushieKolonkiZameny - 1 && napravlenie < 0) return false;
+        if (Mathf.Abs(kandidatKolonka - kolonka) != 1) return false;
+        VybratElementZameny(kandidat);
+        return true;
+    }
+
+    private void VybratElementZameny(int indeks)
+    {
+        tekushiyIndeksZameny = indeks;
+        if (tekushieKnopkiZameny[indeks] != null && EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(tekushieKnopkiZameny[indeks].gameObject);
+    }
+
+    private bool ElementDostupen(int indeks)
+    {
+        Selectable element = elementyMenu[indeks];
+        return element != null && element.gameObject.activeInHierarchy && element.interactable;
+    }
+
+    private int NaytiPervyiDostupniyIndeks()
+    {
+        for (int i = 0; i < elementyMenu.Length; i++)
+            if (ElementDostupen(i)) return i;
+        return 0;
+    }
+
+    private void VybratElementPoIndeksu(int indeks)
+    {
+        tekushiyIndeks = indeks;
+        if (elementyMenu[indeks] != null && EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(elementyMenu[indeks].gameObject);
+    }
+
+    private void IzmenitSlaiderEsliVybran(float izmenenie)
+    {
+        if (elementyMenu == null || tekushiyIndeks >= elementyMenu.Length) return;
+        Slider slaider = elementyMenu[tekushiyIndeks] as Slider;
+        if (slaider != null) slaider.value += izmenenie;
+    }
+
+    private void NazhatieKlika(InputAction.CallbackContext context)
+    {
+        bool menyuOtkryto = panelMenu != null && panelMenu.activeInHierarchy;
+        if (!menyuOtkryto) return;
+        if (rezhimZameny)
+        {
+            if (tekushieKnopkiZameny != null && tekushiyIndeksZameny >= 0 && tekushiyIndeksZameny < tekushieKnopkiZameny.Length && tekushieKnopkiZameny[tekushiyIndeksZameny] != null)
+                tekushieKnopkiZameny[tekushiyIndeksZameny].Nazhat();
+            return;
+        }
+        if (elementyMenu == null || tekushiyIndeks >= elementyMenu.Length) return;
+        Button knopka = elementyMenu[tekushiyIndeks] as Button;
+        if (knopka != null && knopka.interactable) knopka.onClick.Invoke();
+    }
+
+    // ===== Публичный API панели замены =====
+
+    public void OtkrytPanelZameny(Nasazhdenie tekushiy)
+    {
+        if (tekushiy == null) return;
+        if (panelZameny == null || prefabKnopkiZameny == null)
+        {
+            Debug.LogWarning("DzhoystikNavigatsiyaInventarya: не назначены panelZameny / prefabKnopkiZameny.");
+            return;
+        }
+
+        KategoriyaZameny gruppa = NaytiKategoriyu(tekushiy.kategoriya);
+        if (gruppa == null || gruppa.varianty == null || gruppa.varianty.Length == 0)
+        {
+            Debug.LogWarning("DzhoystikNavigatsiyaInventarya: нет вариантов для категории '" + tekushiy.kategoriya + "'.");
+            return;
+        }
+
+        RectTransform konteyner = konteynerKnopok != null ? konteynerKnopok : panelZameny.transform as RectTransform;
+
+        // Убираем кнопки прошлого открытия (деактивация сразу, чтобы сетка их не учитывала).
+        for (int i = konteyner.childCount - 1; i >= 0; i--)
+        {
+            GameObject staraya = konteyner.GetChild(i).gameObject;
+            staraya.SetActive(false);
+            Destroy(staraya);
+        }
+
+        // Колонки: необязательное переопределение на категорию, иначе настройка сетки.
+        GridLayoutGroup setka = konteyner.GetComponent<GridLayoutGroup>();
+        if (setka != null && gruppa.kolonok > 0)
+        {
+            setka.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            setka.constraintCount = gruppa.kolonok;
+        }
+
+        zamenyaemyiObyekt = tekushiy;
+        rezhimZameny = true;
+        panelZameny.SetActive(true);
+
+        int indeksTekushchego = 0;
+        tekushieKnopkiZameny = new KnopkaZamenyVida[gruppa.varianty.Length];
+        for (int i = 0; i < gruppa.varianty.Length; i++)
+        {
+            VariantZameny variant = gruppa.varianty[i];
+            KnopkaZamenyVida knopka = Instantiate(prefabKnopkiZameny, konteyner);
+            bool etoTekushiy = tekushiy.sourcePrefab != null && variant.prefabNasazhdeniya == tekushiy.sourcePrefab;
+            if (etoTekushiy) indeksTekushchego = i;
+            knopka.Nastroit(variant, etoTekushiy);
+            GameObject prefab = variant.prefabNasazhdeniya; // захват для замыкания
+            if (knopka.Knopka != null)
+            {
+                knopka.Knopka.interactable = prefab != null;
+                knopka.Knopka.onClick.AddListener(() => PrimenitZamenu(prefab));
+            }
+            tekushieKnopkiZameny[i] = knopka;
+        }
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(konteyner);
+        tekushieKolonkiZameny = PoluchitKolonkiSetki(konteyner, tekushieKnopkiZameny.Length);
+        tekushiyIndeksZameny = indeksTekushchego;
+        VybratElementZameny(indeksTekushchego);
+        Debug.Log("Замена вида (" + tekushiy.kategoriya + ") открыта для: " + tekushiy.vidNasazhdeniya);
+    }
+
+    public void ZakrytPanelZameny()
+    {
+        rezhimZameny = false;
+        zamenyaemyiObyekt = null;
+        tekushieKnopkiZameny = null;
+        if (panelZameny != null) panelZameny.SetActive(false);
+
+        bool menyuOtkryto = panelMenu != null && panelMenu.activeInHierarchy;
+        if (menyuOtkryto && knopkaZamenitVid != null && elementyMenu != null)
+        {
+            for (int i = 0; i < elementyMenu.Length; i++)
+            {
+                if (elementyMenu[i] == knopkaZamenitVid) { VybratElementPoIndeksu(i); return; }
+            }
+        }
+    }
+
+    public void PrimenitZamenu(GameObject prefabNovogoVida)
+    {
+        if (prefabNovogoVida == null) return;
+        if (zamenyaemyiObyekt != null)
+        {
+            Transform t = zamenyaemyiObyekt.transform;
+            Vector3 pos = t.position;
+            Quaternion rot = t.rotation;
+            Vector3 scale = t.localScale;
+            bool zafiks = zamenyaemyiObyekt.zafiksirovano;
+            Transform parent = t.parent;
+
+            GameObject novoe = Instantiate(prefabNovogoVida, pos, rot, parent);
+            novoe.transform.localScale = scale;
+            Nasazhdenie nas = novoe.GetComponent<Nasazhdenie>();
+            if (nas != null)
+            {
+                nas.sourcePrefab = prefabNovogoVida;
+                nas.zafiksirovano = zafiks;
+            }
+            Destroy(zamenyaemyiObyekt.gameObject);
+            if (inventar != null && nas != null) inventar.UstanovitTekushiyObyekt(nas);
+            Debug.Log("Заменено на вид: " + (nas != null ? nas.vidNasazhdeniya : novoe.name));
+        }
+        ZakrytPanelZameny();
+    }
+
+    private KategoriyaZameny NaytiKategoriyu(string kategoriya)
+    {
+        if (kategoriiZameny == null) return null;
+        foreach (KategoriyaZameny k in kategoriiZameny)
+            if (k != null && k.kategoriya == kategoriya) return k;
+        return null;
+    }
+
+    private int PoluchitKolonkiSetki(RectTransform konteyner, int kolichestvo)
+    {
+        GridLayoutGroup setka = konteyner.GetComponent<GridLayoutGroup>();
+        if (setka == null) return 1;
+        if (setka.constraint == GridLayoutGroup.Constraint.FixedColumnCount)
+            return Mathf.Max(1, setka.constraintCount);
+        if (setka.constraint == GridLayoutGroup.Constraint.FixedRowCount)
+            return Mathf.Max(1, Mathf.CeilToInt(kolichestvo / (float)Mathf.Max(1, setka.constraintCount)));
+        float shirina = konteyner.rect.width - setka.padding.horizontal;
+        return Mathf.Max(1, Mathf.FloorToInt((shirina + setka.spacing.x) / (setka.cellSize.x + setka.spacing.x)));
+    }
+}
+
+public static class SostoyanieMenyu
+{
+    public static bool InventoryOpen;
+    public static bool ToolsMenuOpen;
+    public static bool AnyMenuOpen => InventoryOpen || ToolsMenuOpen;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void Sbrosit()
+    {
+        InventoryOpen = false;
+        ToolsMenuOpen = false;
+    }
+}

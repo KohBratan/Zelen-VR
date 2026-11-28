@@ -59,6 +59,13 @@ public class Cveti : MonoBehaviour
 
     void LateUpdate()
     {
+        if (SostoyanieMenyu.AnyMenuOpen)
+        {
+            luch.enabled = false;
+            SpryatatPrizrak();
+            if (indikatorKisti != null) indikatorKisti.SetActive(false);
+            return;
+        }
         GameObject prefab = VyborInstrumenta.TekushiyPrefab;
         if (prefab == null) { luch.enabled = false; SpryatatPrizrak(); indikatorKisti.SetActive(false); return; }
         Nasazhdenie nas = prefab.GetComponent<Nasazhdenie>();
@@ -153,6 +160,7 @@ public class Cveti : MonoBehaviour
 
     private void NachatPosadku(InputAction.CallbackContext ctx)
     {
+        if (SostoyanieMenyu.AnyMenuOpen) return;
         risuem = true;
         if (VyborInstrumenta.TekushiyPrefab != null && popalNaPoverhnost)
         {

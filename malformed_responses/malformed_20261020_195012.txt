@@ -1,0 +1,5 @@
+=== DIAGNOSIS ===
+Invalid format (generic). Please review the RESPONSE FORMAT section.
+
+=== CONTENT ===
+Tool usage confirmed — Shell ran successfully and listed the workspace. It's a Unity project (Assets, ProjectSettings, Packages) with some debug logs and chat artifacts. What would you like to do?
