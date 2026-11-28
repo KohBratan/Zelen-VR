@@ -388,14 +388,45 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
 
 public static class SostoyanieMenyu
 {
-    public static bool InventoryOpen;
-    public static bool ToolsMenuOpen;
-    public static bool AnyMenuOpen => InventoryOpen || ToolsMenuOpen;
+    // Вызывается в момент перехода: все меню закрыты -> любое меню открылось
+    public static event System.Action MenyuOtkrylos;
+
+    private static bool inventoryOpen;
+    private static bool toolsMenuOpen;
+
+    public static bool InventoryOpen
+    {
+        get { return inventoryOpen; }
+        set { Ustanovit(ref inventoryOpen, value); }
+    }
+
+    public static bool ToolsMenuOpen
+    {
+        get { return toolsMenuOpen; }
+        set { Ustanovit(ref toolsMenuOpen, value); }
+    }
+
+    public static bool AnyMenuOpen
+    {
+        get { return inventoryOpen || toolsMenuOpen; }
+    }
+
+    private static void Ustanovit(ref bool pole, bool znachenie)
+    {
+        if (pole == znachenie) return;
+
+        bool byloOtkryto = AnyMenuOpen;
+        pole = znachenie;
+
+        if (!byloOtkryto && AnyMenuOpen && MenyuOtkrylos != null)
+            MenyuOtkrylos();
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Sbrosit()
     {
-        InventoryOpen = false;
-        ToolsMenuOpen = false;
+        inventoryOpen = false;
+        toolsMenuOpen = false;
+        MenyuOtkrylos = null;
     }
 }
