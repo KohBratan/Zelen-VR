@@ -1,0 +1,1357 @@
+===== NEW/Interfeis/KnopkaNasazhdeniya.cs =====
+using UnityEngine;
+using UnityEngine.UI;
+
+// Вешается на каждую кнопку-картинку в списке (дерево, куст, газон и т.д.).
+// Клик по кнопке выбирает префаб. Повторный клик по уже выбранной кнопке
+// снимает выбор (инструмент убирается из руки).
+public class KnopkaNasazhdeniya : MonoBehaviour
+{
+    [Header("Префаб, который будет ставиться на сцену, когда выбрана эта кнопка")]
+    public GameObject prefabNasazhdeniya;
+
+    [Header("Метка 'выбрано' (галочка или рамка), необязательно")]
+    public GameObject metkaVybrano;
+
+    [Header("Забывать выбор, когда панель скрывается (смена категории или закрытие меню)")]
+    public bool sbrasyvatPriSkrytii = true;
+
+    private Button knopka;
+
+    void Awake()
+    {
+        knopka = GetComponent<Button>();
+    }
+
+    void Start()
+    {
+        if (knopka != null)
+        {
+            knopka.onClick.AddListener(Vybrat);
+        }
+
+        ObnovitMetku();
+    }
+
+    void Update()
+    {
+        ObnovitMetku();
+    }
+
+    private void Vybrat()
+    {
+        if (prefabNasazhdeniya == null)
+        {
+            Debug.LogWarning("У кнопки '" + gameObject.name + "' не назначен prefabNasazhdeniya!");
+            return;
+        }
+
+        if (VyborInstrumenta.TekushiyPrefab == prefabNasazhdeniya)
+        {
+            // Уже выбрано - снимаем выбор
+            VyborInstrumenta.TekushiyPrefab = null;
+            Debug.Log("Выбор сброшен (повторный клик): " + prefabNasazhdeniya.name);
+        }
+        else
+        {
+            // Не выбрано - выбираем
+            VyborInstrumenta.TekushiyPrefab = prefabNasazhdeniya;
+            Debug.Log("Выбрано насаждение: " + prefabNasazhdeniya.name);
+        }
+    }
+
+    private void ObnovitMetku()
+    {
+        if (metkaVybrano != null)
+        {
+            bool eto_vybrannoe = prefabNasazhdeniya != null && VyborInstrumenta.TekushiyPrefab == prefabNasazhdeniya;
+            metkaVybrano.SetActive(eto_vybrannoe);
+        }
+    }
+}
+
+===== NEW/Interfeis/GlavnoeMenu.cs =====
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+// Управляет стартовой VR-сценой. Игровые механики в ней отключены,
+// но XR-камера и лучи контроллеров продолжают работать с UI.
+public class GlavnoeMenu : MonoBehaviour
+{
+    [Header("Игровая сцена")]
+    public string imyaIgrovoiSceny = "BrightDay";
+
+    [Header("Кнопки")]
+    public Button knopkaIgrat;
+    public Button knopkaVyyti;
+
+    [Header("Игровые компоненты и панели, которые не нужны в главном меню")]
+    public Behaviour[] otklyuchaemyeKomponenty;
+    public GameObject[] skryvaemyePaneli;
+
+    [Header("Размещение меню перед VR-камерой")]
+    public Transform kamera;
+    public Transform panel;
+    public float rasstoyanieDoPaneli = 2.4f;
+
+    void Awake()
+    {
+        if (otklyuchaemyeKomponenty != null)
+        {
+            for (int i = 0; i < otklyuchaemyeKomponenty.Length; i++)
+            {
+                if (otklyuchaemyeKomponenty[i] != null)
+                {
+                    otklyuchaemyeKomponenty[i].enabled = false;
+                }
+            }
+        }
+
+        if (skryvaemyePaneli != null)
+        {
+            for (int i = 0; i < skryvaemyePaneli.Length; i++)
+            {
+                if (skryvaemyePaneli[i] != null)
+                {
+                    skryvaemyePaneli[i].SetActive(false);
+                }
+            }
+        }
+    }
+
+    void OnEnable()
+    {
+        if (knopkaIgrat != null)
+        {
+            knopkaIgrat.onClick.AddListener(Igrat);
+        }
+        if (knopkaVyyti != null)
+        {
+            knopkaVyyti.onClick.AddListener(Vyyti);
+        }
+    }
+
+    void OnDisable()
+    {
+        if (knopkaIgrat != null)
+        {
+            knopkaIgrat.onClick.RemoveListener(Igrat);
+        }
+        if (knopkaVyyti != null)
+        {
+            knopkaVyyti.onClick.RemoveListener(Vyyti);
+        }
+    }
+
+    void Start()
+    {
+        RazmestitPanel();
+    }
+
+    public void RazmestitPanel()
+    {
+        if (kamera == null || panel == null)
+        {
+            return;
+        }
+
+        Vector3 vperyod = kamera.forward;
+        vperyod.y = 0f;
+        if (vperyod.sqrMagnitude < 0.001f)
+        {
+            vperyod = Vector3.forward;
+        }
+        vperyod.Normalize();
+
+        panel.position = kamera.position + vperyod * rasstoyanieDoPaneli;
+        panel.rotation = Quaternion.LookRotation(vperyod, Vector3.up);
+    }
+
+    public void Igrat()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(imyaIgrovoiSceny);
+    }
+
+    public void Vyyti()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+}
+
+
+===== NEW/Sekcii/VyborSekcii.cs =====
+using System.Collections.Generic;
+using UnityEngine;
+
+public static class VyborSekcii
+{
+    public static List<GameObject> Derevya = new List<GameObject>();
+    public static List<GameObject> Kusty = new List<GameObject>();
+
+    // Плотность (0 - пусто, 0.5 - стандарт, 1 - густо)
+    public static float Plotnost = 0.5f;
+
+    public static bool EstVybor()
+    {
+        return Derevya.Count > 0 || Kusty.Count > 0;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void Sbrosit()
+    {
+        Derevya.Clear();
+        Kusty.Clear();
+        Plotnost = 0.5f;
+    }
+}
+
+===== NEW/Sekcii/PosadkaSekcii.cs =====
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactors.Visuals;
+
+[RequireComponent(typeof(LineRenderer))]
+public class PosadkaSekcii : MonoBehaviour
+{
+    public Transform tochkaStarta;
+    public LayerMask maskaTerreina;
+    public float dlinaLucha = 50f;
+
+    public Material materialLucha;
+    public Material materialPrizraka;
+
+    public XRInteractorLineVisual[] standartnyeLuchi;
+
+    public InputActionAsset naborDeistvii;
+    public string imyaKarty = "XRI Left Interaction";
+    public string imyaDeistviya = "PlaceTool";
+
+    private LineRenderer luch;
+    private InputAction deistvie;
+    private GameObject prizrak;
+    private Vector3 tochkaPopadaniya;
+    private GameObject prefabSekcii;
+    private bool mozhnoPostavit = false;
+
+    void Awake()
+    {
+        luch = GetComponent<LineRenderer>();
+        luch.positionCount = 2; luch.useWorldSpace = true; luch.startWidth = 0.05f; luch.endWidth = 0.05f;
+        luch.enabled = false;
+
+        if (materialLucha != null) luch.material = materialLucha;
+        else { Shader s = Shader.Find("Universal Render Pipeline/Unlit"); if (s != null) luch.material = new Material(s); }
+
+        if (naborDeistvii != null)
+        {
+            var k = naborDeistvii.FindActionMap(imyaKarty);
+            if (k != null) deistvie = k.FindAction(imyaDeistviya);
+        }
+    }
+
+    void OnEnable() { if (deistvie != null) { deistvie.performed += Postavit; deistvie.Enable(); } }
+    void OnDisable() { if (deistvie != null) deistvie.performed -= Postavit; if (luch != null) luch.enabled = false; UnichtozhitPrizrak(); }
+
+    void LateUpdate()
+    {
+        prefabSekcii = VyborInstrumenta.TekushiyPrefab;
+        bool etoSekciya = prefabSekcii != null && prefabSekcii.GetComponent<UniversalSekciya>() != null;
+
+        if (!etoSekciya || SostoyanieMenyu.AnyMenuOpen)
+        {
+            luch.enabled = false;
+            UnichtozhitPrizrak();
+            VklyuchitStandartnyeLuchi(true);
+            return;
+        }
+
+        VklyuchitStandartnyeLuchi(false);
+
+        Transform start = tochkaStarta != null ? tochkaStarta : transform;
+        Vector3 nachalo = start.position, napravlenie = start.forward;
+
+        if (maskaTerreina == 0) { luch.enabled = true; luch.SetPosition(0, nachalo); luch.SetPosition(1, nachalo + napravlenie * dlinaLucha); UstanovitTsvet(luch.material, Color.red); return; }
+
+        // Стреляем в землю
+        if (Physics.Raycast(nachalo, napravlenie, out RaycastHit hit, dlinaLucha, maskaTerreina, QueryTriggerInteraction.Ignore))
+        {
+            tochkaPopadaniya = hit.point;
+            mozhnoPostavit = ProveritMesto(tochkaPopadaniya, prefabSekcii.GetComponent<UniversalSekciya>());
+
+            luch.enabled = true;
+            luch.SetPosition(0, nachalo);
+            luch.SetPosition(1, hit.point);
+
+            if (mozhnoPostavit)
+            {
+                UstanovitTsvet(luch.material, Color.green);
+            }
+            else
+            {
+                UstanovitTsvet(luch.material, Color.red);
+            }
+            PokazatPrizrak(prefabSekcii, tochkaPopadaniya); // Показываем призрак в любом случае, но он будет красным
+        }
+        else
+        {
+            mozhnoPostavit = false;
+            luch.enabled = true; luch.SetPosition(0, nachalo); luch.SetPosition(1, nachalo + napravlenie * dlinaLucha); UstanovitTsvet(luch.material, Color.red);
+            UnichtozhitPrizrak();
+        }
+    }
+
+    private bool ProveritMesto(Vector3 centr, UniversalSekciya sek)
+    {
+        // 1. Проверка на пустоту (свисание с края) - 4 луча по углам
+        Vector3 halfSize = new Vector3(sek.shirina / 2f - 0.5f, 1f, sek.dlina / 2f - 0.5f);
+        Vector3[] corners = {
+            centr + new Vector3(halfSize.x, 0, halfSize.z), centr + new Vector3(-halfSize.x, 0, halfSize.z),
+            centr + new Vector3(halfSize.x, 0, -halfSize.z), centr + new Vector3(-halfSize.x, 0, -halfSize.z)
+        };
+        foreach (var corner in corners)
+        {
+            if (!Physics.Raycast(corner + Vector3.up * 10f, Vector3.down, out _, 20f, maskaTerreina))
+                return false; // Угол висит в воздухе
+        }
+
+        // 2. Проверка на пересечение с другими секциями/клумбами
+        Collider[] hits = Physics.OverlapBox(centr + Vector3.up * 1f, new Vector3(sek.shirina / 2f - 0.5f, 1f, sek.dlina / 2f - 0.5f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+        foreach (var h in hits)
+        {
+            if (h.GetComponentInParent<UniversalSekciya>() != null || h.GetComponentInParent<KlumbaTile>() != null)
+                return false;
+        }
+
+        return true;
+    }
+
+    [Header("Сбрасывать инструмент после успешной установки?")]
+    public bool sbrositPoslePostavki = false;
+
+    private void Postavit(InputAction.CallbackContext ctx)
+    {
+        if (SostoyanieMenyu.AnyMenuOpen) return;
+        if (prefabSekcii == null || prefabSekcii.GetComponent<UniversalSekciya>() == null) return;
+
+        if (luch.enabled && prizrak != null && mozhnoPostavit)
+        {
+            GameObject novaya = Instantiate(prefabSekcii, tochkaPopadaniya, Quaternion.identity);
+            novaya.name = "Universalnaya_Sekciya";
+            if (sbrositPoslePostavki) VyborInstrumenta.TekushiyPrefab = null;
+        }
+    }
+
+    private void PokazatPrizrak(GameObject prefab, Vector3 pos)
+    {
+        if (prizrak == null)
+        {
+            prizrak = Instantiate(prefab);
+            prizrak.name = "Prizrak_Sekcii";
+            UniversalSekciya sek = prizrak.GetComponent<UniversalSekciya>();
+            if (sek != null) sek.etoPrizrak = true;
+
+            // ОТКЛЮЧАЕМ КОЛЛАЙДЕРЫ ПРИЗРАКА (Чтобы он сам себя не блокировал)
+            Collider[] cols = prizrak.GetComponentsInChildren<Collider>(true);
+            foreach (var c in cols) c.enabled = false;
+
+            foreach (var r in prizrak.GetComponentsInChildren<Renderer>()) r.material = materialPrizraka;
+        }
+        prizrak.SetActive(true);
+        prizrak.transform.position = pos;
+    }
+
+    private void UnichtozhitPrizrak() { if (prizrak != null) { Destroy(prizrak); prizrak = null; } }
+    private void UstanovitTsvet(Material mat, Color c) { if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", c); }
+    private void VklyuchitStandartnyeLuchi(bool vklyuchit) { if (standartnyeLuchi != null) foreach (var line in standartnyeLuchi) if (line != null) line.enabled = vklyuchit; }
+}
+
+===== NEW/Sekcii/PanelSekcii.cs =====
+using UnityEngine;
+using UnityEngine.UI;
+
+public class PanelSekcii : MonoBehaviour
+{
+    [System.Serializable]
+    public class KnopkaSekcii
+    {
+        public Button knopka;
+        public GameObject prefab;
+        public string tip;
+        [HideInInspector] public bool aktívna = false;
+    }
+
+    [Header("Массив из 8 кнопок")]
+    public KnopkaSekcii[] knopki;
+
+    [Header("Кнопка 'Поставить'")]
+    public Button knopkaPostavit;
+    public GameObject prefabUniversalnoySekcii;
+
+    [Header("Слайдер плотности (вертикальный)")]
+    public Slider slaiderPlotnosti;
+
+    [Header("Ссылка на скрипт закрытия меню (PanelPereklyuchatel)")]
+    public PanelPereklyuchatel pereklyuchatelMenyu; // <-- ВАЖНО: Перетащи сюда PanelPereklyuchatel с левой руки
+
+    void Start()
+    {
+        foreach (var k in knopki)
+        {
+            if (k.knopka != null)
+            {
+                k.knopka.onClick.AddListener(() => PerekluchitKnopku(k));
+            }
+        }
+
+        if (knopkaPostavit != null)
+        {
+            knopkaPostavit.onClick.AddListener(PostavitSekciyu);
+        }
+
+        if (slaiderPlotnosti != null)
+        {
+            slaiderPlotnosti.value = 0.5f;
+            VyborSekcii.Plotnost = 0.5f;
+            slaiderPlotnosti.onValueChanged.AddListener(IzmenitPlotnost);
+        }
+    }
+
+    private void IzmenitPlotnost(float val)
+    {
+        VyborSekcii.Plotnost = val;
+    }
+
+    private void PerekluchitKnopku(KnopkaSekcii k)
+    {
+        k.aktívna = !k.aktívna;
+
+        ColorBlock colors = k.knopka.colors;
+        colors.normalColor = k.aktívna ? Color.green : Color.white;
+        k.knopka.colors = colors;
+
+        if (k.aktívna)
+        {
+            if (k.tip == "Дерево") VyborSekcii.Derevya.Add(k.prefab);
+            if (k.tip == "Куст") VyborSekcii.Kusty.Add(k.prefab);
+        }
+        else
+        {
+            if (k.tip == "Дерево") VyborSekcii.Derevya.Remove(k.prefab);
+            if (k.tip == "Куст") VyborSekcii.Kusty.Remove(k.prefab);
+        }
+    }
+
+    private void PostavitSekciyu()
+    {
+        if (!VyborSekcii.EstVybor())
+        {
+            Debug.LogWarning("Выберите хотя бы одно растение!");
+            return;
+        }
+
+        // Записываем префаб секции в глобальную переменную
+        VyborInstrumenta.TekushiyPrefab = prefabUniversalnoySekcii;
+
+        // ИСПРАВЛЕНИЕ: Принудительно закрываем меню, чтобы заработал луч секции
+        if (pereklyuchatelMenyu != null)
+        {
+            pereklyuchatelMenyu.Zakryt();
+        }
+        else
+        {
+            Debug.LogError("PanelSekcii: Не назначен pereklyuchatelMenyu! Меню не закроется, луч не появится.");
+        }
+    }
+}
+
+===== NEW/Clumba/PosadkaCvetov.cs =====
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+[RequireComponent(typeof(LineRenderer))]
+public class PosadkaCvetov : MonoBehaviour
+{
+    [Header("Параметры луча")]
+    public Transform tochkaStarta;
+    public float dlinaLucha = 30f;
+    public Material materialLucha;
+    public Material materialPrizraka;
+    public Color tsvetPopal = Color.green;
+    public Color tsvetNePopal = Color.red;
+
+    [Header("Параметры кисти (рисование точками)")]
+    [Range(0.1f, 3f)]
+    public float diametrKisti = 0.5f; // диаметр = ширина / 2
+    public float minimalnoeRasstoyanie = 0.15f; // между точками при рисовании
+    public float skorostPosadki = 0.05f; // скорость «рисования» кистью
+
+    [Header("Индикатор кисти")]
+    public GameObject prefabIndikatoraKisti; // Cylinder / Quad с прозрачным материалом
+    private GameObject indikatorKisti;
+
+    [Header("Ввод")]
+    public InputActionAsset naborDeistvii;
+    public string imyaKarty = "XRI Left Interaction";
+    public string imyaDeistviya = "PlaceFlower";
+
+    private LineRenderer luch;
+    private Material matLuchKopiya;
+    private InputAction deistvie;
+    private GameObject prizrak;
+    private GameObject prefabPrizrak;
+    private KlumbaTile tekushayaKlumba;
+    private Vector3 tochkaPopadaniya;
+
+    private bool risuem = false;
+    private float vremyaSleduyuscheyPosadki = 0f;
+
+    void Awake()
+    {
+        luch = GetComponent<LineRenderer>();
+        luch.positionCount = 2; luch.useWorldSpace = true; luch.startWidth = 0.01f; luch.endWidth = 0.01f;
+        luch.enabled = false;
+
+        if (materialLucha != null) luch.material = materialLucha;
+        else { Shader s = Shader.Find("Universal Render Pipeline/Unlit"); if (s != null) luch.material = new Material(s); }
+        matLuchKopiya = luch.material;
+
+        if (naborDeistvii != null)
+        {
+            var k = naborDeistvii.FindActionMap(imyaKarty);
+            if (k != null)
+            {
+                deistvie = k.FindAction(imyaDeistviya);
+            }
+        }
+
+        // Создаём индикатор кисти, если он задан
+        if (prefabIndikatoraKisti != null)
+        {
+            indikatorKisti = Instantiate(prefabIndikatoraKisti);
+            indikatorKisti.SetActive(false);
+        }
+    }
+
+    void OnEnable()
+    {
+        if (deistvie != null)
+        {
+            deistvie.performed += NachatPosadku;
+            deistvie.canceled += ZakonchitPosadku;
+            deistvie.Enable();
+        }
+    }
+
+    void OnDisable()
+    {
+        if (deistvie != null)
+        {
+            deistvie.performed -= NachatPosadku;
+            deistvie.canceled -= ZakonchitPosadku;
+        }
+        if (luch != null) luch.enabled = false;
+        SpryatatPrizrak();
+        if (indikatorKisti != null) indikatorKisti.SetActive(false);
+    }
+
+    void LateUpdate()
+    {
+        GameObject prefab = VyborInstrumenta.TekushiyPrefab;
+
+        if (prefab == null)
+        {
+            if (luch.enabled) luch.enabled = false;
+            SpryatatPrizrak();
+            if (indikatorKisti != null) indikatorKisti.SetActive(false);
+            tekushayaKlumba = null;
+            return;
+        }
+
+        Nasazhdenie nas = prefab.GetComponent<Nasazhdenie>();
+
+        // Разрешаем посадку любых насаждений (деревья, кусты, газоны, цветы),
+        // запрещаем только секции.
+        if (nas == null || nas.kategoriya == "Секции")
+        {
+            if (luch.enabled) luch.enabled = false;
+            SpryatatPrizrak();
+            if (indikatorKisti != null) indikatorKisti.SetActive(false);
+            tekushayaKlumba = null;
+            return;
+        }
+
+        if (!luch.enabled) luch.enabled = true;
+
+        Transform start = tochkaStarta != null ? tochkaStarta : transform;
+        Vector3 nachalo = start.position, napravlenie = start.forward, konets = nachalo + napravlenie * dlinaLucha;
+        bool popal = false;
+
+        if (Physics.Raycast(nachalo, napravlenie, out RaycastHit hit, dlinaLucha, ~0, QueryTriggerInteraction.Ignore))
+        {
+            KlumbaTile klumba = hit.collider.GetComponentInParent<KlumbaTile>();
+            if (klumba != null)
+            {
+                Vector3 localHit = klumba.transform.InverseTransformPoint(hit.point);
+
+                float otstup = klumba.tolshinaZabora + 0.02f;
+                float maxX = (klumba.shirina / 2f) - otstup;
+                float maxZ = (klumba.dlina / 2f) - otstup;
+
+                if (Mathf.Abs(localHit.x) <= maxX && Mathf.Abs(localHit.z) <= maxZ)
+                {
+                    popal = true;
+                    tekushayaKlumba = klumba;
+
+                    if (Physics.Raycast(hit.point + Vector3.up * 2f, Vector3.down, out RaycastHit groundHit, 5f, klumba.maskaTerreina))
+                    {
+                        tochkaPopadaniya = groundHit.point;
+                        konets = groundHit.point;
+                    }
+                    else
+                    {
+                        tochkaPopadaniya = hit.point;
+                        konets = hit.point;
+                    }
+
+                    PokazatPrizrak(prefab, tochkaPopadaniya);
+
+                    // Обновляем индикатор кисти на земле
+                    if (indikatorKisti != null)
+                    {
+                        indikatorKisti.SetActive(true);
+                        indikatorKisti.transform.position = tochkaPopadaniya + Vector3.up * 0.02f;
+                        // Масштабируем префаб-цилиндр под диаметр кисти (предполагается, что базовый диаметр = 1)
+                        indikatorKisti.transform.localScale = new Vector3(diametrKisti, 0.01f, diametrKisti);
+                    }
+
+                    // Если зажата кнопка и прошёл интервал - рисуем точку
+                    if (risuem && Time.time >= vremyaSleduyuscheyPosadki)
+                    {
+                        PosaditKistyu(prefab, tekushayaKlumba);
+                        vremyaSleduyuscheyPosadki = Time.time + skorostPosadki;
+                    }
+                }
+                else
+                {
+                    SpryatatPrizrak();
+                    if (indikatorKisti != null) indikatorKisti.SetActive(false);
+                }
+            }
+            else
+            {
+                SpryatatPrizrak();
+                if (indikatorKisti != null) indikatorKisti.SetActive(false);
+            }
+        }
+        else
+        {
+            SpryatatPrizrak();
+            if (indikatorKisti != null) indikatorKisti.SetActive(false);
+        }
+
+        luch.SetPosition(0, nachalo);
+        luch.SetPosition(1, konets);
+        UstanovitTsvetLucha(popal ? tsvetPopal : tsvetNePopal);
+    }
+
+    private void NachatPosadku(InputAction.CallbackContext ctx)
+    {
+        risuem = true;
+        // Первая точка ставится сразу при нажатии
+        if (VyborInstrumenta.TekushiyPrefab != null && tekushayaKlumba != null)
+        {
+            Nasazhdenie nas = VyborInstrumenta.TekushiyPrefab.GetComponent<Nasazhdenie>();
+            // Секции не сажаем, всё остальное (деревья/кусты/газоны/цветы) - можно.
+            if (nas != null && nas.kategoriya != "Секции")
+            {
+                PosaditOdinochno(VyborInstrumenta.TekushiyPrefab, tekushayaKlumba, tochkaPopadaniya);
+            }
+        }
+    }
+
+    private void ZakonchitPosadku(InputAction.CallbackContext ctx)
+    {
+        risuem = false;
+    }
+
+    // Одиночная посадка (для одиночного клика)
+    private void PosaditOdinochno(GameObject prefab, KlumbaTile klumba, Vector3 pos)
+    {
+        GameObject novoe = Instantiate(prefab, pos, Quaternion.Euler(0, Random.Range(0, 360), 0), klumba.kontejnerCvetov);
+        Nasazhdenie nas = novoe.GetComponent<Nasazhdenie>();
+        if (nas != null) nas.sourcePrefab = prefab;
+    }
+
+    // Кистевая посадка (несколько точек в радиусе с проверкой, чтобы не ставить друг на друга)
+    private void PosaditKistyu(GameObject prefab, KlumbaTile klumba)
+    {
+        int popytki = 0;
+        float radius = diametrKisti / 2f;
+
+        while (popytki < 10) // несколько попыток найти свободную точку в пятне кисти
+        {
+            popytki++;
+
+            // Берём случайную точку внутри круга кисти
+            Vector2 sluchaynayaTochka = Random.insideUnitCircle * radius;
+            Vector3 mirovayaTochka = tochkaPopadaniya + new Vector3(sluchaynayaTochka.x, 0, sluchaynayaTochka.y);
+
+            // Проверяем, не вышли ли мы за стенки клумбы
+            Vector3 localPos = klumba.transform.InverseTransformPoint(mirovayaTochka);
+            float otstup = klumba.tolshinaZabora + 0.02f;
+            if (Mathf.Abs(localPos.x) > (klumba.shirina / 2f) - otstup || Mathf.Abs(localPos.z) > (klumba.dlina / 2f) - otstup)
+                continue; // точка за бортом — пропускаем
+
+            // Ставим точку на землю
+            if (Physics.Raycast(mirovayaTochka + Vector3.up * 2f, Vector3.down, out RaycastHit groundHit, 5f, klumba.maskaTerreina))
+            {
+                mirovayaTochka = groundHit.point;
+            }
+
+            // Проверяем, что рядом нет других цветов
+            bool mestoSvobodno = true;
+            foreach (Transform child in klumba.kontejnerCvetov)
+            {
+                if (Vector3.Distance(child.position, mirovayaTochka) < minimalnoeRasstoyanie)
+                {
+                    mestoSvobodno = false;
+                    break;
+                }
+            }
+
+            if (mestoSvobodno)
+            {
+                PosaditOdinochno(prefab, klumba, mirovayaTochka);
+                break; // точку поставили — выходим
+            }
+        }
+    }
+
+    private void UstanovitTsvetLucha(Color c)
+    {
+        if (matLuchKopiya == null) return;
+        if (matLuchKopiya.HasProperty("_BaseColor")) matLuchKopiya.SetColor("_BaseColor", c);
+        else if (matLuchKopiya.HasProperty("_Color")) matLuchKopiya.SetColor("_Color", c);
+    }
+
+    private void PokazatPrizrak(GameObject prefab, Vector3 pos)
+    {
+        if (prefabPrizrak != prefab) { UnichtozhitPrizrak(); SozdatPrizrak(prefab); }
+        if (prizrak != null) { prizrak.SetActive(true); prizrak.transform.position = pos; }
+    }
+
+    private void SpryatatPrizrak() { if (prizrak != null) prizrak.SetActive(false); }
+
+    private void SozdatPrizrak(GameObject prefab)
+    {
+        prefabPrizrak = prefab;
+        prizrak = Instantiate(prefab);
+        Collider[] cols = prizrak.GetComponentsInChildren<Collider>(true);
+        foreach (var c in cols) c.enabled = false;
+
+        if (materialPrizraka != null)
+        {
+            Renderer[] rends = prizrak.GetComponentsInChildren<Renderer>(true);
+            foreach (var r in rends)
+            {
+                Material[] mats = new Material[r.sharedMaterials.Length];
+                for (int i = 0; i < mats.Length; i++) mats[i] = materialPrizraka;
+                r.sharedMaterials = mats;
+            }
+        }
+    }
+
+    private void UnichtozhitPrizrak() { if (prizrak != null) Destroy(prizrak); prizrak = null; prefabPrizrak = null; }
+}
+
+
+===== NEW/Clumba/Cveti.cs =====
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+[RequireComponent(typeof(LineRenderer))]
+public class Cveti : MonoBehaviour
+{
+    public Transform tochkaStarta;
+    public float dlinaLucha = 30f;
+    public Material materialLucha;
+    public Material materialPrizraka;
+    public Color tsvetPopal = Color.green;
+    public Color tsvetNePopal = Color.red;
+    public Transform kontejnerCvetovVnezony;
+
+    [Header("Настройки кисти")]
+    [Range(0.1f, 3f)] public float diametrKisti = 0.5f;
+    public float minimalnoeRasstoyanie = 0.3f;
+    public float skorostPosadki = 0.05f;
+    public GameObject prefabIndikatoraKisti;
+    private GameObject indikatorKisti;
+
+    public InputActionAsset naborDeistvii;
+    public string imyaKarty = "XRI Left Interaction";
+    public string imyaDeistviya = "PlaceFlower";
+
+    private LineRenderer luch;
+    private Material matLuchKopiya;
+    private InputAction deistvie;
+    private GameObject prizrak;
+    private GameObject prefabPrizrak;
+    private KlumbaTile tekushayaKlumba;
+    private Vector3 tochkaPopadaniya;
+    private bool popalNaPoverhnost = false;
+    private bool risuem = false;
+    private float vremyaSleduyuscheyPosadki = 0f;
+
+    void Awake()
+    {
+        luch = GetComponent<LineRenderer>();
+        luch.positionCount = 2; luch.useWorldSpace = true; luch.startWidth = 0.01f; luch.endWidth = 0.01f;
+        luch.enabled = false;
+        if (materialLucha != null) luch.material = materialLucha;
+        else { Shader s = Shader.Find("Universal Render Pipeline/Unlit"); if (s != null) luch.material = new Material(s); }
+        matLuchKopiya = luch.material;
+        if (naborDeistvii != null)
+        {
+            var k = naborDeistvii.FindActionMap(imyaKarty);
+            if (k != null) deistvie = k.FindAction(imyaDeistviya);
+        }
+        if (prefabIndikatoraKisti != null)
+        {
+            indikatorKisti = Instantiate(prefabIndikatoraKisti);
+            indikatorKisti.SetActive(false);
+        }
+    }
+
+    void OnEnable() { if (deistvie != null) { deistvie.performed += NachatPosadku; deistvie.canceled += ZakonchitPosadku; deistvie.Enable(); } }
+    void OnDisable() { if (deistvie != null) { deistvie.performed -= NachatPosadku; deistvie.canceled -= ZakonchitPosadku; } if (luch != null) luch.enabled = false; SpryatatPrizrak(); if (indikatorKisti != null) indikatorKisti.SetActive(false); }
+
+    void LateUpdate()
+    {
+        if (SostoyanieMenyu.AnyMenuOpen)
+        {
+            luch.enabled = false;
+            SpryatatPrizrak();
+            if (indikatorKisti != null) indikatorKisti.SetActive(false);
+            return;
+        }
+        GameObject prefab = VyborInstrumenta.TekushiyPrefab;
+        if (prefab == null) { luch.enabled = false; SpryatatPrizrak(); indikatorKisti.SetActive(false); return; }
+        Nasazhdenie nas = prefab.GetComponent<Nasazhdenie>();
+        if (nas == null || nas.kategoriya != "Цветы") { luch.enabled = false; SpryatatPrizrak(); indikatorKisti.SetActive(false); return; }
+        if (!luch.enabled) luch.enabled = true;
+
+        Transform start = tochkaStarta != null ? tochkaStarta : transform;
+        Vector3 nachalo = start.position, napravlenie = start.forward, konets = nachalo + napravlenie * dlinaLucha;
+        popalNaPoverhnost = false;
+        tekushayaKlumba = null;
+
+        RaycastHit[] hits = Physics.RaycastAll(nachalo, napravlenie, dlinaLucha, ~0, QueryTriggerInteraction.Ignore);
+        if (hits.Length > 0)
+        {
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            RaycastHit hit = hits[0];
+
+            KlumbaTile klumba = hit.collider.GetComponentInParent<KlumbaTile>();
+            UniversalSekciya sek = hit.collider.GetComponentInParent<UniversalSekciya>();
+            GazonTile gazon = hit.collider.GetComponentInParent<GazonTile>();
+            Nasazhdenie hitNas = hit.collider.GetComponentInParent<Nasazhdenie>();
+
+            if (hitNas != null && (hitNas.kategoriya == "Деревья" || hitNas.kategoriya == "Кусты"))
+            {
+                popalNaPoverhnost = false;
+            }
+            else if (klumba != null)
+            {
+                Vector3 localHit = klumba.transform.InverseTransformPoint(hit.point);
+                float otstup = klumba.tolshinaZabora + 0.02f;
+                float maxX = (klumba.shirina / 2f) - otstup;
+                float maxZ = (klumba.dlina / 2f) - otstup;
+
+                if (Mathf.Abs(localHit.x) <= maxX && Mathf.Abs(localHit.z) <= maxZ)
+                {
+                    popalNaPoverhnost = true;
+                    tekushayaKlumba = klumba;
+                    tochkaPopadaniya = hit.point;
+                    konets = hit.point;
+                }
+            }
+            else
+            {
+                popalNaPoverhnost = true;
+                tochkaPopadaniya = hit.point;
+                konets = hit.point;
+            }
+
+            if (popalNaPoverhnost)
+            {
+                // Ищем землю (игнорируем все подложки и растения)
+                RaycastHit[] groundHits = Physics.RaycastAll(hit.point + Vector3.up * 5f, Vector3.down, 10f, ~0, QueryTriggerInteraction.Ignore);
+                float minY = float.MaxValue;
+                bool foundGround = false;
+                foreach (var gh in groundHits)
+                {
+                    if (gh.collider.GetComponentInParent<Nasazhdenie>() != null) continue;
+                    if (gh.collider.GetComponentInParent<KlumbaTile>() != null) continue;
+                    if (gh.collider.GetComponentInParent<UniversalSekciya>() != null) continue;
+                    if (gh.collider.GetComponentInParent<GazonTile>() != null) continue;
+
+                    if (gh.point.y < minY) { minY = gh.point.y; foundGround = true; }
+                }
+
+                if (foundGround)
+                {
+                    tochkaPopadaniya = new Vector3(hit.point.x, minY, hit.point.z);
+                    konets = tochkaPopadaniya;
+                }
+
+                PokazatPrizrak(prefab, tochkaPopadaniya);
+                if (indikatorKisti != null)
+                {
+                    indikatorKisti.SetActive(true);
+                    indikatorKisti.transform.position = tochkaPopadaniya + Vector3.up * 0.02f;
+                    indikatorKisti.transform.localScale = new Vector3(diametrKisti, 0.01f, diametrKisti);
+                }
+                if (risuem && Time.time >= vremyaSleduyuscheyPosadki)
+                {
+                    PosaditKistyu(prefab);
+                    vremyaSleduyuscheyPosadki = Time.time + skorostPosadki;
+                }
+            }
+            else { SpryatatPrizrak(); indikatorKisti.SetActive(false); }
+        }
+        else { SpryatatPrizrak(); indikatorKisti.SetActive(false); }
+
+        luch.SetPosition(0, nachalo);
+        luch.SetPosition(1, konets);
+        UstanovitTsvetLucha(popalNaPoverhnost ? tsvetPopal : tsvetNePopal);
+    }
+
+    private void NachatPosadku(InputAction.CallbackContext ctx)
+    {
+        if (SostoyanieMenyu.AnyMenuOpen) return;
+        risuem = true;
+        if (VyborInstrumenta.TekushiyPrefab != null && popalNaPoverhnost)
+        {
+            Nasazhdenie nas = VyborInstrumenta.TekushiyPrefab.GetComponent<Nasazhdenie>();
+            if (nas != null && nas.kategoriya == "Цветы") PosaditOdinochno(VyborInstrumenta.TekushiyPrefab, tochkaPopadaniya);
+        }
+    }
+
+    private void ZakonchitPosadku(InputAction.CallbackContext ctx) { risuem = false; }
+
+    private void PosaditOdinochno(GameObject prefab, Vector3 pos)
+    {
+        Transform parent = (tekushayaKlumba != null) ? tekushayaKlumba.kontejnerCvetov : kontejnerCvetovVnezony;
+        GameObject novoe = Instantiate(prefab, pos, Quaternion.Euler(0, Random.Range(0, 360), 0), parent);
+        Nasazhdenie nas = novoe.GetComponent<Nasazhdenie>();
+        if (nas != null) nas.sourcePrefab = prefab;
+    }
+
+    private void PosaditKistyu(GameObject prefab)
+    {
+        int popytki = 0;
+        float radius = diametrKisti / 2f;
+        while (popytki < 15)
+        {
+            popytki++;
+            Vector2 sluchaynayaTochka = Random.insideUnitCircle * radius;
+            Vector3 mirovayaTochka = tochkaPopadaniya + new Vector3(sluchaynayaTochka.x, 0, sluchaynayaTochka.y);
+
+            if (tekushayaKlumba != null)
+            {
+                Vector3 localPos = tekushayaKlumba.transform.InverseTransformPoint(mirovayaTochka);
+                float otstup = tekushayaKlumba.tolshinaZabora + 0.02f;
+                if (Mathf.Abs(localPos.x) > (tekushayaKlumba.shirina / 2f) - otstup || Mathf.Abs(localPos.z) > (tekushayaKlumba.dlina / 2f) - otstup) continue;
+            }
+
+            RaycastHit[] hits = Physics.RaycastAll(mirovayaTochka + Vector3.up * 5f, Vector3.down, 10f, ~0, QueryTriggerInteraction.Ignore);
+            float minY = float.MaxValue;
+            bool nashelZemlyu = false;
+            foreach (var h in hits)
+            {
+                if (h.collider.GetComponentInParent<Nasazhdenie>() != null) continue;
+                if (h.collider.GetComponentInParent<KlumbaTile>() != null) continue;
+                if (h.collider.GetComponentInParent<UniversalSekciya>() != null) continue;
+                if (h.collider.GetComponentInParent<GazonTile>() != null) continue;
+
+                if (h.point.y < minY) { minY = h.point.y; nashelZemlyu = true; }
+            }
+
+            if (!nashelZemlyu) continue;
+            mirovayaTochka = new Vector3(mirovayaTochka.x, minY, mirovayaTochka.z);
+
+            bool mestoSvobodno = true;
+            Collider[] overlapColliders = Physics.OverlapSphere(mirovayaTochka, minimalnoeRasstoyanie, ~0, QueryTriggerInteraction.Ignore);
+            foreach (var col in overlapColliders)
+            {
+                Nasazhdenie overlapNas = col.GetComponentInParent<Nasazhdenie>();
+                if (overlapNas != null && overlapNas.kategoriya == "Цветы") { mestoSvobodno = false; break; }
+            }
+
+            if (mestoSvobodno) { PosaditOdinochno(prefab, mirovayaTochka); break; }
+        }
+    }
+
+    private void UstanovitTsvetLucha(Color c)
+    {
+        if (matLuchKopiya == null) return;
+        if (matLuchKopiya.HasProperty("_BaseColor")) matLuchKopiya.SetColor("_BaseColor", c);
+        else if (matLuchKopiya.HasProperty("_Color")) matLuchKopiya.SetColor("_Color", c);
+    }
+
+    private void PokazatPrizrak(GameObject prefab, Vector3 pos)
+    {
+        if (prefabPrizrak != prefab) { UnichtozhitPrizrak(); SozdatPrizrak(prefab); }
+        if (prizrak != null) { prizrak.SetActive(true); prizrak.transform.position = pos; }
+    }
+    private void SpryatatPrizrak() { if (prizrak != null) prizrak.SetActive(false); }
+    private void SozdatPrizrak(GameObject prefab)
+    {
+        prefabPrizrak = prefab;
+        prizrak = Instantiate(prefab);
+        Collider[] cols = prizrak.GetComponentsInChildren<Collider>(true);
+        foreach (var c in cols) c.enabled = false;
+        if (materialPrizraka != null)
+        {
+            Renderer[] rends = prizrak.GetComponentsInChildren<Renderer>(true);
+            foreach (var r in rends)
+            {
+                Material[] mats = new Material[r.sharedMaterials.Length];
+                for (int i = 0; i < mats.Length; i++) mats[i] = materialPrizraka;
+                r.sharedMaterials = mats;
+            }
+        }
+    }
+    private void UnichtozhitPrizrak() { if (prizrak != null) Destroy(prizrak); prizrak = null; prefabPrizrak = null; }
+}
+
+===== NEW/Clumba/UpravlenieKistyu.cs =====
+using UnityEngine;
+using UnityEngine.UI;
+
+public class UpravlenieKistyu : MonoBehaviour
+{
+    [Header("Ссылка на скрипт посадки цветов")]
+    public Cveti posadka;
+
+    [Header("Слайдеры в VR-меню")]
+    public Slider slaiderDiametra;
+    public Slider slaiderSkorosti;
+
+    void Start()
+    {
+        // Настройка слайдера диаметра
+        if (slaiderDiametra != null)
+        {
+            slaiderDiametra.minValue = 0.2f;
+            slaiderDiametra.maxValue = 3.0f;
+            slaiderDiametra.value = 0.5f; // Стартовый размер
+            slaiderDiametra.onValueChanged.AddListener(IzmenitDiametr);
+            IzmenitDiametr(slaiderDiametra.value);
+        }
+
+        // Настройка слайдера скорости
+        if (slaiderSkorosti != null)
+        {
+            slaiderSkorosti.minValue = 0f;
+            slaiderSkorosti.maxValue = 1f;
+            slaiderSkorosti.value = 0.5f; // Стартовая скорость (довольно быстро)
+            slaiderSkorosti.onValueChanged.AddListener(IzmenitSkorost);
+            IzmenitSkorost(slaiderSkorosti.value);
+        }
+    }
+
+    private void IzmenitDiametr(float val)
+    {
+        if (posadka != null) posadka.diametrKisti = val;
+    }
+
+    private void IzmenitSkorost(float val)
+    {
+        if (posadka != null)
+        {
+            // Инвертируем значение: ползунок вправо (1) = маленькая задержка (0.01с), 
+            // ползунок влево (0) = большая задержка (0.3с)
+            posadka.skorostPosadki = Mathf.Lerp(0.3f, 0.01f, val);
+        }
+    }
+}
+
+===== NEW/Gazon/RisovanieGazona.cs =====
+using UnityEngine;
+using UnityEngine.InputSystem;
+using System.Collections.Generic;
+
+[RequireComponent(typeof(LineRenderer))]
+public class RisovanieGazona : MonoBehaviour
+{
+    [Header("Откуда идёт луч (если пусто - сам объект)")]
+    public Transform tochkaStarta;
+
+    [Header("Слой террейна")]
+    public LayerMask maskaTerreina;
+
+    [Header("Длина луча")]
+    public float dlinaLucha = 30f;
+
+    [Header("Размер ячейки сетки (метры)")]
+    public float razmerYacheyki = 1f;
+
+    [Header("Контейнер для газонов (необязательно)")]
+    public Transform kontejnerGazonov;
+
+    [Header("Материал луча и материал призрака")]
+    public Material materialLucha;
+    public Material materialPrizraka;
+
+    [Header("Отдельный префаб-призрак (если пусто - создаётся Quad 1x1)")]
+    public GameObject prefabPrizraka;
+
+    [Header("Цвет луча: попал на свободную ячейку / не попал или ячейка занята")]
+    public Color tsvetPopal = Color.green;
+    public Color tsvetNePopal = Color.red;
+
+    [Header("Весь asset с действиями")]
+    public InputActionAsset naborDeistvii;
+
+    [Header("Карта и имя действия триггера (Button)")]
+    public string imyaKarty = "XRI Left Interaction";
+    public string imyaDeistviya = "PaintGazon";
+
+    private InputAction deistvieRisovaniya;
+    private bool risuem = false;
+    private LineRenderer luch;
+    private Material materialLuchaKopiya;
+    private Dictionary<Vector2Int, GameObject> yacheyki = new Dictionary<Vector2Int, GameObject>();
+
+    private GameObject prizrak;
+
+    void Awake()
+    {
+        luch = GetComponent<LineRenderer>();
+        luch.positionCount = 2;
+        luch.useWorldSpace = true;
+        luch.startWidth = 0.01f;
+        luch.endWidth = 0.01f;
+        luch.startColor = Color.white;
+        luch.endColor = Color.white;
+        luch.enabled = false;
+
+        if (materialLucha != null) luch.material = materialLucha;
+        else { Shader shader = Shader.Find("Universal Render Pipeline/Unlit"); if (shader != null) luch.material = new Material(shader); }
+        materialLuchaKopiya = luch.material;
+
+        if (naborDeistvii == null) return;
+        var karta = naborDeistvii.FindActionMap(imyaKarty);
+        if (karta != null) deistvieRisovaniya = karta.FindAction(imyaDeistviya);
+    }
+
+    void OnEnable()
+    {
+        if (deistvieRisovaniya != null)
+        {
+            deistvieRisovaniya.performed += NachatRisovanie;
+            deistvieRisovaniya.canceled += ZakonchitRisovanie;
+            deistvieRisovaniya.Enable();
+        }
+    }
+
+    void OnDisable()
+    {
+        if (deistvieRisovaniya != null)
+        {
+            deistvieRisovaniya.performed -= NachatRisovanie;
+            deistvieRisovaniya.canceled -= ZakonchitRisovanie;
+        }
+        if (luch != null) luch.enabled = false;
+        SpryatatPrizrak();
+    }
+
+    void OnDestroy() { UnichtozhitPrizrak(); }
+
+    void LateUpdate()
+    {
+        if (SostoyanieMenyu.AnyMenuOpen) { luch.enabled = false; SpryatatPrizrak(); return; }
+        GameObject prefab = VyborInstrumenta.TekushiyPrefab;
+        bool etoGazon = prefab != null && prefab.GetComponent<GazonTile>() != null;
+
+        if (!etoGazon)
+        {
+            luch.enabled = false;
+            SpryatatPrizrak();
+            return;
+        }
+
+        Transform start = tochkaStarta != null ? tochkaStarta : transform;
+        Vector3 nachalo = start.position;
+        Vector3 napravlenie = start.forward;
+        Vector3 konets = nachalo + napravlenie * dlinaLucha;
+
+        RaycastHit hit;
+        if (Physics.Raycast(nachalo, napravlenie, out hit, dlinaLucha, ~0, QueryTriggerInteraction.Ignore))
+        {
+            konets = hit.point;
+
+            int x = Mathf.FloorToInt(hit.point.x / razmerYacheyki);
+            int z = Mathf.FloorToInt(hit.point.z / razmerYacheyki);
+            Vector2Int klyuch = new Vector2Int(x, z);
+
+            if (yacheyki.ContainsKey(klyuch) && yacheyki[klyuch] == null) yacheyki.Remove(klyuch);
+            bool yacheykaSvobodna = !yacheyki.ContainsKey(klyuch);
+
+            Vector3 tsentr = new Vector3((x + 0.5f) * razmerYacheyki, hit.point.y, (z + 0.5f) * razmerYacheyki);
+
+            bool mozhnoStavit = yacheykaSvobodna;
+
+            // ПРОВЕРКА: Если навелись на клумбу, проверяем, влезает ли квадрат газона целиком
+            KlumbaTile klumba = hit.collider.GetComponentInParent<KlumbaTile>();
+            if (klumba != null)
+            {
+                float half = razmerYacheyki / 2f;
+                Vector3[] corners = {
+                    tsentr + new Vector3(half, 0, half), tsentr + new Vector3(-half, 0, half),
+                    tsentr + new Vector3(half, 0, -half), tsentr + new Vector3(-half, 0, -half)
+                };
+
+                // ИСПРАВЛЕНИЕ: Увеличили отступ до 20 см (0.2f), чтобы газон не залезал на забор
+                float otstup = klumba.tolshinaZabora + 0.2f;
+                float maxX = (klumba.shirina / 2f) - otstup;
+                float maxZ = (klumba.dlina / 2f) - otstup;
+
+                foreach (var c in corners)
+                {
+                    Vector3 localPos = klumba.transform.InverseTransformPoint(c);
+                    if (Mathf.Abs(localPos.x) > maxX || Mathf.Abs(localPos.z) > maxZ)
+                    {
+                        mozhnoStavit = false; // Газон вылезает за забор - запрещаем!
+                        break;
+                    }
+                }
+            }
+
+            if (mozhnoStavit)
+            {
+                PokazatPrizrak(tsentr);
+                UstanovitTsvetLucha(tsvetPopal);
+            }
+            else
+            {
+                SpryatatPrizrak();
+                UstanovitTsvetLucha(tsvetNePopal);
+            }
+
+            if (risuem && mozhnoStavit)
+            {
+                SozdatYacheyku(x, z, hit.point);
+            }
+        }
+        else
+        {
+            SpryatatPrizrak();
+            UstanovitTsvetLucha(tsvetNePopal);
+        }
+
+        luch.enabled = true;
+        luch.SetPosition(0, nachalo);
+        luch.SetPosition(1, konets);
+    }
+
+    private void NachatRisovanie(InputAction.CallbackContext context)
+    {
+        if (SostoyanieMenyu.AnyMenuOpen) return;
+        risuem = true;
+    }
+    private void ZakonchitRisovanie(InputAction.CallbackContext context) { risuem = false; }
+
+    private void SozdatYacheyku(int x, int z, Vector3 tochka)
+    {
+        Vector2Int klyuch = new Vector2Int(x, z);
+
+        if (yacheyki.ContainsKey(klyuch))
+        {
+            if (yacheyki[klyuch] != null) return;
+            yacheyki.Remove(klyuch);
+        }
+
+        Vector3 tsentr = new Vector3((x + 0.5f) * razmerYacheyki, tochka.y, (z + 0.5f) * razmerYacheyki);
+
+        GameObject gazon = Instantiate(VyborInstrumenta.TekushiyPrefab, tsentr, Quaternion.identity, kontejnerGazonov);
+        gazon.name = "Gazon_" + x + "_" + z;
+
+        GazonTile tile = gazon.GetComponent<GazonTile>();
+        if (tile != null)
+        {
+            tile.dlina = razmerYacheyki;
+            tile.shirina = razmerYacheyki;
+            tile.maskaTerreina = maskaTerreina;
+        }
+
+        yacheyki.Add(klyuch, gazon);
+    }
+
+    private void PokazatPrizrak(Vector3 pozitsiya)
+    {
+        if (prizrak == null) SozdatPrizrak();
+        if (prizrak != null) { prizrak.SetActive(true); prizrak.transform.position = pozitsiya + Vector3.up * 0.01f; }
+    }
+
+    private void SpryatatPrizrak() { if (prizrak != null) prizrak.SetActive(false); }
+
+    private void SozdatPrizrak()
+    {
+        if (prefabPrizraka != null)
+        {
+            prizrak = Instantiate(prefabPrizraka);
+            prizrak.name = prefabPrizraka.name + " (prizrak)";
+            prizrak.transform.localScale = new Vector3(razmerYacheyki, 1f, razmerYacheyki);
+
+            Collider[] kollajdery = prizrak.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < kollajdery.Length; i++) kollajdery[i].enabled = false;
+
+            if (materialPrizraka != null)
+            {
+                Renderer[] otrisovshiki = prizrak.GetComponentsInChildren<Renderer>(true);
+                for (int i = 0; i < otrisovshiki.Length; i++)
+                {
+                    Material[] novyeMaterialy = new Material[otrisovshiki[i].sharedMaterials.Length];
+                    for (int j = 0; j < novyeMaterialy.Length; j++) novyeMaterialy[j] = materialPrizraka;
+                    otrisovshiki[i].sharedMaterials = novyeMaterialy;
+                }
+            }
+        }
+        else
+        {
+            prizrak = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            prizrak.name = "GazonPrizrak (Quad)";
+
+            Collider col = prizrak.GetComponent<Collider>();
+            if (col != null) Destroy(col);
+
+            prizrak.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            prizrak.transform.localScale = new Vector3(razmerYacheyki, razmerYacheyki, 1f);
+
+            if (materialPrizraka != null)
+            {
+                Renderer r = prizrak.GetComponent<Renderer>();
+                if (r != null) r.material = materialPrizraka;
+            }
+        }
+    }
+
+    private void UnichtozhitPrizrak() { if (prizrak != null) Destroy(prizrak); prizrak = null; }
+
+    private void UstanovitTsvetLucha(Color tsvet)
+    {
+        if (materialLuchaKopiya == null) return;
+        if (materialLuchaKopiya.HasProperty("_BaseColor")) materialLuchaKopiya.SetColor("_BaseColor", tsvet);
+        else if (materialLuchaKopiya.HasProperty("_Color")) materialLuchaKopiya.SetColor("_Color", tsvet);
+    }
+}
+

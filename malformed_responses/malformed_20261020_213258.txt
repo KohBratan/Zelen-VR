@@ -1,0 +1,10 @@
+=== DIAGNOSIS ===
+MULTIPLE TOOL CALLS DETECTED: You output 2 tool calls in one response (Shell, Shell). You MUST output EXACTLY ONE tool call per response, then STOP and WAIT for the Observation.
+
+=== CONTENT ===
+Shell
+git show --stat 9e05ba6 --oneline
+
+Wait — before that, let me look at the working tree.
+
+Shell

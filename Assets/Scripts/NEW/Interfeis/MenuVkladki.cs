@@ -210,6 +210,10 @@ public class MenuVkladki : MonoBehaviour
     // Если это слайдер - ничего не делает (слайдер двигается наклоном, не кликом).
     public void PodtverditViybor()
     {
+        Debug.Log("[MenuVkladki] PodtverditViybor fired. selected=" +
+            (EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null
+                ? EventSystem.current.currentSelectedGameObject.name : "NULL"));
+
         if (elementyVkladok == null || tekushayaVkladka >= elementyVkladok.Length)
         {
             return;

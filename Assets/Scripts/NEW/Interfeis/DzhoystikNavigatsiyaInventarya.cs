@@ -1,84 +1,43 @@
-using UnityEngine;
+п»їusing UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
-// Пока инвентарь открыт, правый джойстик перестаёт поворачивать камеру
-// и начинает переключать элементы списка (кнопки и слайдеры).
-//
-// Вверх/вниз - следующий/предыдущий элемент списка
-// Влево/вправо - если выбран слайдер, двигает его значение на шаг
-// Клик стика - если выбрана кнопка, нажимает её
-//
-// Дополнительно: режим "Заменить вид". Панелей замены может быть несколько
-// (деревья, кусты, цветы). Какую открыть, решается по kategoriya текущего объекта.
 public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
 {
-    [Header("Панель инвентаря целиком (чтобы понять, открыта ли она)")]
+    [Header("РћСЃРЅРѕРІРЅР°СЏ РїР°РЅРµР»СЊ РёРЅРІРµРЅС‚Р°СЂСЏ")]
     public GameObject panelMenu;
-
-    [Header("Элементы списка по порядку (кнопки и слайдеры)")]
     public Selectable[] elementyMenu;
-
-    [Header("Шаг изменения слайдера за один наклон влево/вправо")]
     public float shagSlaidera = 0.1f;
-
-    [Header("Порог наклона, после которого засчитывается шаг")]
     public float porogNaklona = 0.5f;
-
-    [Header("Весь asset с действиями")]
     public InputActionAsset naborDeistvii;
-
-    [Header("Карта и имя действия для самого джойстика (Vector2)")]
     public string imyaKartyDzhoystika = "XRI Right Interaction";
     public string imyaDeistviyaDzhoystika = "MenuJoystick";
-
-    [Header("Карта и имя действия для клика стиком (кнопка)")]
     public string imyaKartyKlika = "XRI Right Interaction";
     public string imyaDeistviyaKlika = "MenuConfirm";
-
-    [Header("Компонент поворота камеры, который нужно выключать, пока любое меню открыто")]
     public Behaviour komponentPovorota;
-
-    [Header("Компонент передвижения персонажа, который нужно выключать, пока любое меню открыто")]
     public Behaviour komponentPeredvizheniya;
-
-    [Header("Диагностика: показывать сырые значения джойстика в консоли")]
     public bool pokazyvatSyrieZnacheniya = false;
 
-    [Header("=== Панель 'Заменить вид' для ДЕРЕВЬЕВ ===")]
-    public GameObject panelZamenyDerevya;
-    public KnopkaZamenyVida[] knopkiZamenyDerevya;
-    public int kolonokZamenyDerevya = 2;
+    [Header("=== 'Р—Р°РјРµРЅРёС‚СЊ РІРёРґ': РѕРґРЅР° РїР°РЅРµР»СЊ РЅР° РІСЃРµ РєР°С‚РµРіРѕСЂРёРё ===")]
+    public GameObject panelZameny;
+    [Tooltip("РљРѕРЅС‚РµР№РЅРµСЂ СЃ GridLayoutGroup. Р•СЃР»Рё РїСѓСЃС‚Рѕ вЂ” РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ СЃР°РјР° РїР°РЅРµР»СЊ.")]
+    public RectTransform konteynerKnopok;
+    public KnopkaZamenyVida prefabKnopkiZameny;
+    public KategoriyaZameny[] kategoriiZameny;
 
-    [Header("=== Панель 'Заменить вид' для КУСТОВ ===")]
-    public GameObject panelZamenyKusty;
-    public KnopkaZamenyVida[] knopkiZamenyKusty;
-    public int kolonokZamenyKusty = 2;
-
-    [Header("=== Панель 'Заменить вид' для ЦВЕТОВ ===")]
-    public GameObject panelZamenyCvety;
-    public KnopkaZamenyVida[] knopkiZamenyCvety;
-    public int kolonokZamenyCvety = 3;
-
-    [Header("Кнопка 'Заменить вид' в инвентаре (к ней возвращаемся после закрытия панели)")]
+    [Header("РљРЅРѕРїРєР° 'Р—Р°РјРµРЅРёС‚СЊ РІРёРґ' РІ РѕСЃРЅРѕРІРЅРѕРј РјРµРЅСЋ")]
     public Button knopkaZamenitVid;
-
-    [Header("Ссылка на панель инвентаря (для обновления выделенного объекта и сброса режимов)")]
     public InventarDeystviy inventar;
 
     private InputAction deistvieDzhoystika;
     private InputAction deistvieKlika;
-
     private int tekushiyIndeks = 0;
     private bool zhdyomNeytral = false;
     private bool panelByloOtkrytoProshlyiKadr = false;
-
     private bool rezhimZameny = false;
     private Nasazhdenie zamenyaemyiObyekt = null;
     private int tekushiyIndeksZameny = 0;
-
-    private GameObject tekushayaPanelZameny;
     private KnopkaZamenyVida[] tekushieKnopkiZameny;
     private int tekushieKolonkiZameny = 2;
 
@@ -90,7 +49,6 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
             deistvieDzhoystika.canceled += SobytieDzhoystikaSbros;
             deistvieDzhoystika.Enable();
         }
-
         if (deistvieKlika != null)
         {
             deistvieKlika.performed += NazhatieKlika;
@@ -105,113 +63,67 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
             deistvieDzhoystika.performed -= SobytieDzhoystika;
             deistvieDzhoystika.canceled -= SobytieDzhoystikaSbros;
         }
-
-        if (deistvieKlika != null)
-        {
-            deistvieKlika.performed -= NazhatieKlika;
-        }
+        if (deistvieKlika != null) deistvieKlika.performed -= NazhatieKlika;
     }
 
     void Awake()
     {
         if (naborDeistvii == null)
         {
-            Debug.LogWarning("DzhoystikNavigatsiyaInventarya: naborDeistvii не назначен!");
+            Debug.LogWarning("DzhoystikNavigatsiyaInventarya: naborDeistvii РЅРµ РЅР°Р·РЅР°С‡РµРЅ!");
             return;
         }
-
         var kartaDzhoystika = naborDeistvii.FindActionMap(imyaKartyDzhoystika);
-        if (kartaDzhoystika != null)
-        {
-            deistvieDzhoystika = kartaDzhoystika.FindAction(imyaDeistviyaDzhoystika);
-        }
-
+        if (kartaDzhoystika != null) deistvieDzhoystika = kartaDzhoystika.FindAction(imyaDeistviyaDzhoystika);
         var kartaKlika = naborDeistvii.FindActionMap(imyaKartyKlika);
-        if (kartaKlika != null)
-        {
-            deistvieKlika = kartaKlika.FindAction(imyaDeistviyaKlika);
-        }
+        if (kartaKlika != null) deistvieKlika = kartaKlika.FindAction(imyaDeistviyaKlika);
     }
 
     void Update()
     {
         bool menyuOtkryto = panelMenu != null && panelMenu.activeInHierarchy;
-
         SostoyanieMenyu.InventoryOpen = menyuOtkryto;
 
+        // Р’Р Р•РњР•РќРќР«Р™ Р›РћР“ вЂ” СѓРґР°Р»РёС‚СЊ РїРѕСЃР»Рµ РґРёР°РіРЅРѕСЃС‚РёРєРё
         if (!menyuOtkryto)
         {
             zhdyomNeytral = false;
             panelByloOtkrytoProshlyiKadr = false;
-
-            if (rezhimZameny)
-            {
-                ZakrytPanelZameny();
-            }
-
+            if (rezhimZameny) ZakrytPanelZameny();
             return;
         }
-
         if (rezhimZameny)
         {
             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null)
             {
                 if (tekushieKnopkiZameny != null && tekushiyIndeksZameny >= 0 && tekushiyIndeksZameny < tekushieKnopkiZameny.Length && tekushieKnopkiZameny[tekushiyIndeksZameny] != null)
-                {
                     EventSystem.current.SetSelectedGameObject(tekushieKnopkiZameny[tekushiyIndeksZameny].gameObject);
-                }
             }
             return;
         }
-
-        if (!panelByloOtkrytoProshlyiKadr)
-        {
-            VybratElementPoIndeksu(NaytiPervyiDostupniyIndeks());
-        }
+        if (!panelByloOtkrytoProshlyiKadr) VybratElementPoIndeksu(NaytiPervyiDostupniyIndeks());
         else if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null)
-        {
             VybratElementPoIndeksu(tekushiyIndeks);
-        }
-
         panelByloOtkrytoProshlyiKadr = menyuOtkryto;
     }
 
     void LateUpdate()
     {
         bool blokirovat = SostoyanieMenyu.AnyMenuOpen;
-
-        if (komponentPovorota != null)
-        {
-            komponentPovorota.enabled = !blokirovat;
-        }
-
-        if (komponentPeredvizheniya != null)
-        {
-            komponentPeredvizheniya.enabled = !blokirovat;
-        }
+        if (komponentPovorota != null) komponentPovorota.enabled = !blokirovat;
+        if (komponentPeredvizheniya != null) komponentPeredvizheniya.enabled = !blokirovat;
     }
 
-    private void SobytieDzhoystikaSbros(InputAction.CallbackContext context)
-    {
-        zhdyomNeytral = false;
-    }
+    private void SobytieDzhoystikaSbros(InputAction.CallbackContext context) { zhdyomNeytral = false; }
 
     private void SobytieDzhoystika(InputAction.CallbackContext context)
     {
         bool menyuOtkryto = panelMenu != null && panelMenu.activeInHierarchy;
-
         Vector2 znachenie = context.ReadValue<Vector2>();
-
         if (pokazyvatSyrieZnacheniya)
-        {
-            Debug.Log("Инвентарь: событие джойстика, значение = " + znachenie + " (меню открыто: " + menyuOtkryto + ")");
-        }
-
+            Debug.Log("Р”Р¶РѕР№СЃС‚РёРє: Р·РЅР°С‡РµРЅРёРµ = " + znachenie + " (РјРµРЅСЋ РѕС‚РєСЂС‹С‚Рѕ: " + menyuOtkryto + ")");
         if (!menyuOtkryto) return;
-
-        float velichina = znachenie.magnitude;
-
-        if (!zhdyomNeytral && velichina > porogNaklona)
+        if (!zhdyomNeytral && znachenie.magnitude > porogNaklona)
         {
             ObrabotatNaklon(znachenie);
             zhdyomNeytral = true;
@@ -220,73 +132,45 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
 
     private void ObrabotatNaklon(Vector2 napravlenie)
     {
-        if (rezhimZameny)
-        {
-            ObrabotatNaklonZameny(napravlenie);
-            return;
-        }
-
-        bool eto_gorizontalniy_naklon = Mathf.Abs(napravlenie.x) > Mathf.Abs(napravlenie.y);
-
-        if (eto_gorizontalniy_naklon)
-        {
-            IzmenitSlaiderEsliVybran(napravlenie.x > 0 ? shagSlaidera : -shagSlaidera);
-        }
-        else
-        {
-            if (napravlenie.y > 0) PereklyuchitElement(-1);
-            else PereklyuchitElement(1);
-        }
+        if (rezhimZameny) { ObrabotatNaklonZameny(napravlenie); return; }
+        bool gorizontal = Mathf.Abs(napravlenie.x) > Mathf.Abs(napravlenie.y);
+        if (gorizontal) IzmenitSlaiderEsliVybran(napravlenie.x > 0 ? shagSlaidera : -shagSlaidera);
+        else PereklyuchitElement(napravlenie.y > 0 ? -1 : 1);
     }
 
     private void ObrabotatNaklonZameny(Vector2 napravlenie)
     {
-        bool eto_gorizontalniy = Mathf.Abs(napravlenie.x) > Mathf.Abs(napravlenie.y);
-        bool etoSetka = tekushieKolonkiZameny > 1;
-
-        if (eto_gorizontalniy)
+        bool gorizontal = Mathf.Abs(napravlenie.x) > Mathf.Abs(napravlenie.y);
+        bool setka = tekushieKolonkiZameny > 1;
+        if (gorizontal)
         {
-            if (etoSetka)
+            if (setka)
             {
-                bool vpravo = napravlenie.x > 0;
-                bool sdvinulis = ShagPoRyaduZameny(vpravo ? 1 : -1);
-
-                if (!sdvinulis) ZakrytPanelZameny();
+                if (!ShagPoRyaduZameny(napravlenie.x > 0 ? 1 : -1)) ZakrytPanelZameny();
             }
             else ZakrytPanelZameny();
             return;
         }
-
         int shag = napravlenie.y > 0 ? -1 : 1;
-
-        if (etoSetka) ShagPoKolonkeZameny(shag);
+        if (setka) ShagPoKolonkeZameny(shag);
         else PereklyuchitElementZameny(shag);
     }
 
     private void PereklyuchitElement(int napravlenie)
     {
         if (elementyMenu == null || elementyMenu.Length == 0) return;
-
         if (inventar != null) inventar.ZakonchitRezhimy();
-
         int noviyIndeks = tekushiyIndeks;
-
         for (int popytka = 0; popytka < elementyMenu.Length; popytka++)
         {
             noviyIndeks = (noviyIndeks + napravlenie + elementyMenu.Length) % elementyMenu.Length;
-
-            if (ElementDostupen(noviyIndeks))
-            {
-                VybratElementPoIndeksu(noviyIndeks);
-                return;
-            }
+            if (ElementDostupen(noviyIndeks)) { VybratElementPoIndeksu(noviyIndeks); return; }
         }
     }
 
     private void PereklyuchitElementZameny(int napravlenie)
     {
         if (tekushieKnopkiZameny == null || tekushieKnopkiZameny.Length == 0) return;
-
         int noviy = (tekushiyIndeksZameny + napravlenie + tekushieKnopkiZameny.Length) % tekushieKnopkiZameny.Length;
         VybratElementZameny(noviy);
     }
@@ -295,25 +179,16 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
     {
         int vsego = tekushieKnopkiZameny.Length;
         if (vsego == 0) return;
-
         int kolonka = tekushiyIndeksZameny % tekushieKolonkiZameny;
         int stroka = tekushiyIndeksZameny / tekushieKolonkiZameny;
         int strokVsego = (vsego + tekushieKolonkiZameny - 1) / tekushieKolonkiZameny;
-
         int noviy = tekushiyIndeksZameny;
-
         for (int popytka = 0; popytka < strokVsego; popytka++)
         {
             stroka = (stroka + napravlenie + strokVsego) % strokVsego;
             int kandidat = stroka * tekushieKolonkiZameny + kolonka;
-
-            if (kandidat < vsego)
-            {
-                noviy = kandidat;
-                break;
-            }
+            if (kandidat < vsego) { noviy = kandidat; break; }
         }
-
         VybratElementZameny(noviy);
     }
 
@@ -321,18 +196,13 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
     {
         int vsego = tekushieKnopkiZameny.Length;
         if (vsego == 0) return false;
-
         int kolonka = tekushiyIndeksZameny % tekushieKolonkiZameny;
         int kandidat = tekushiyIndeksZameny + napravlenie;
-
         if (kandidat < 0 || kandidat >= vsego) return false;
-
         int kandidatKolonka = kandidat % tekushieKolonkiZameny;
         if (kandidatKolonka == 0 && napravlenie > 0) return false;
         if (kandidatKolonka == tekushieKolonkiZameny - 1 && napravlenie < 0) return false;
-
         if (Mathf.Abs(kandidatKolonka - kolonka) != 1) return false;
-
         VybratElementZameny(kandidat);
         return true;
     }
@@ -340,12 +210,8 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
     private void VybratElementZameny(int indeks)
     {
         tekushiyIndeksZameny = indeks;
-
         if (tekushieKnopkiZameny[indeks] != null && EventSystem.current != null)
-        {
             EventSystem.current.SetSelectedGameObject(tekushieKnopkiZameny[indeks].gameObject);
-            Debug.Log("Замена вида: выбран '" + tekushieKnopkiZameny[indeks].name + "'");
-        }
     }
 
     private bool ElementDostupen(int indeks)
@@ -357,159 +223,124 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
     private int NaytiPervyiDostupniyIndeks()
     {
         for (int i = 0; i < elementyMenu.Length; i++)
-        {
             if (ElementDostupen(i)) return i;
-        }
         return 0;
     }
 
     private void VybratElementPoIndeksu(int indeks)
     {
         tekushiyIndeks = indeks;
-
         if (elementyMenu[indeks] != null && EventSystem.current != null)
-        {
             EventSystem.current.SetSelectedGameObject(elementyMenu[indeks].gameObject);
-            Debug.Log("Инвентарь: выбран элемент '" + elementyMenu[indeks].name + "'");
-        }
     }
 
     private void IzmenitSlaiderEsliVybran(float izmenenie)
     {
         if (elementyMenu == null || tekushiyIndeks >= elementyMenu.Length) return;
-
         Slider slaider = elementyMenu[tekushiyIndeks] as Slider;
         if (slaider != null) slaider.value += izmenenie;
     }
 
     private void NazhatieKlika(InputAction.CallbackContext context)
     {
+        bool menyuOtkryto = panelMenu != null && panelMenu.activeInHierarchy;
+        if (!menyuOtkryto) return;
         if (rezhimZameny)
         {
             if (tekushieKnopkiZameny != null && tekushiyIndeksZameny >= 0 && tekushiyIndeksZameny < tekushieKnopkiZameny.Length && tekushieKnopkiZameny[tekushiyIndeksZameny] != null)
-            {
                 tekushieKnopkiZameny[tekushiyIndeksZameny].Nazhat();
-            }
             return;
         }
-
         if (elementyMenu == null || tekushiyIndeks >= elementyMenu.Length) return;
-
         Button knopka = elementyMenu[tekushiyIndeks] as Button;
         if (knopka != null && knopka.interactable) knopka.onClick.Invoke();
     }
 
-    // ===== Публичное API для панели замены вида =====
+    // ===== РџСѓР±Р»РёС‡РЅС‹Р№ API РїР°РЅРµР»Рё Р·Р°РјРµРЅС‹ =====
 
     public void OtkrytPanelZameny(Nasazhdenie tekushiy)
     {
         if (tekushiy == null) return;
-
-        GameObject vybrannayaPanel = null;
-        KnopkaZamenyVida[] vybrannyeKnopki = null;
-        int vybrannyeKolonki = 2;
-
-        if (tekushiy.kategoriya == "Деревья")
+        if (panelZameny == null || prefabKnopkiZameny == null)
         {
-            vybrannayaPanel = panelZamenyDerevya;
-            vybrannyeKnopki = knopkiZamenyDerevya;
-            vybrannyeKolonki = kolonokZamenyDerevya;
-        }
-        else if (tekushiy.kategoriya == "Кусты")
-        {
-            vybrannayaPanel = panelZamenyKusty;
-            vybrannyeKnopki = knopkiZamenyKusty;
-            vybrannyeKolonki = kolonokZamenyKusty;
-        }
-        else if (tekushiy.kategoriya == "Цветы") // ДОБАВИЛИ ЦВЕТЫ
-        {
-            vybrannayaPanel = panelZamenyCvety;
-            vybrannyeKnopki = knopkiZamenyCvety;
-            vybrannyeKolonki = kolonokZamenyCvety;
-        }
-        else
-        {
-            Debug.LogWarning("DzhoystikNavigatsiyaInventarya: замена вида для категории '" + tekushiy.kategoriya + "' не настроена.");
+            Debug.LogWarning("DzhoystikNavigatsiyaInventarya: РЅРµ РЅР°Р·РЅР°С‡РµРЅС‹ panelZameny / prefabKnopkiZameny.");
             return;
         }
 
-        if (vybrannayaPanel == null || vybrannyeKnopki == null || vybrannyeKnopki.Length == 0)
+        KategoriyaZameny gruppa = NaytiKategoriyu(tekushiy.kategoriya);
+        if (gruppa == null || gruppa.varianty == null || gruppa.varianty.Length == 0)
         {
-            Debug.LogWarning("Панель замены для '" + tekushiy.kategoriya + "' не заполнена в инспекторе.");
+            Debug.LogWarning("DzhoystikNavigatsiyaInventarya: РЅРµС‚ РІР°СЂРёР°РЅС‚РѕРІ РґР»СЏ РєР°С‚РµРіРѕСЂРёРё '" + tekushiy.kategoriya + "'.");
             return;
         }
 
-        tekushayaPanelZameny = vybrannayaPanel;
-        tekushieKnopkiZameny = vybrannyeKnopki;
-        tekushieKolonkiZameny = Mathf.Max(1, vybrannyeKolonki);
+        RectTransform konteyner = konteynerKnopok != null ? konteynerKnopok : panelZameny.transform as RectTransform;
+
+        // РЈР±РёСЂР°РµРј РєРЅРѕРїРєРё РїСЂРѕС€Р»РѕРіРѕ РѕС‚РєСЂС‹С‚РёСЏ (РґРµР°РєС‚РёРІР°С†РёСЏ СЃСЂР°Р·Сѓ, С‡С‚РѕР±С‹ СЃРµС‚РєР° РёС… РЅРµ СѓС‡РёС‚С‹РІР°Р»Р°).
+        for (int i = konteyner.childCount - 1; i >= 0; i--)
+        {
+            GameObject staraya = konteyner.GetChild(i).gameObject;
+            staraya.SetActive(false);
+            Destroy(staraya);
+        }
+
+        // РљРѕР»РѕРЅРєРё: РЅРµРѕР±СЏР·Р°С‚РµР»СЊРЅРѕРµ РїРµСЂРµРѕРїСЂРµРґРµР»РµРЅРёРµ РЅР° РєР°С‚РµРіРѕСЂРёСЋ, РёРЅР°С‡Рµ РЅР°СЃС‚СЂРѕР№РєР° СЃРµС‚РєРё.
+        GridLayoutGroup setka = konteyner.GetComponent<GridLayoutGroup>();
+        if (setka != null && gruppa.kolonok > 0)
+        {
+            setka.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            setka.constraintCount = gruppa.kolonok;
+        }
 
         zamenyaemyiObyekt = tekushiy;
         rezhimZameny = true;
-        tekushayaPanelZameny.SetActive(true);
+        panelZameny.SetActive(true);
 
         int indeksTekushchego = 0;
-        if (tekushiy.sourcePrefab != null)
+        tekushieKnopkiZameny = new KnopkaZamenyVida[gruppa.varianty.Length];
+        for (int i = 0; i < gruppa.varianty.Length; i++)
         {
-            for (int i = 0; i < tekushieKnopkiZameny.Length; i++)
+            VariantZameny variant = gruppa.varianty[i];
+            KnopkaZamenyVida knopka = Instantiate(prefabKnopkiZameny, konteyner);
+            bool etoTekushiy = tekushiy.sourcePrefab != null && variant.prefabNasazhdeniya == tekushiy.sourcePrefab;
+            if (etoTekushiy) indeksTekushchego = i;
+            knopka.Nastroit(variant, etoTekushiy);
+            GameObject prefab = variant.prefabNasazhdeniya; // Р·Р°С…РІР°С‚ РґР»СЏ Р·Р°РјС‹РєР°РЅРёСЏ
+            if (knopka.Knopka != null)
             {
-                if (tekushieKnopkiZameny[i] != null && tekushieKnopkiZameny[i].prefabNasazhdeniya == tekushiy.sourcePrefab)
-                {
-                    indeksTekushchego = i;
-                    break;
-                }
+                knopka.Knopka.interactable = prefab != null;
+                knopka.Knopka.onClick.AddListener(() => PrimenitZamenu(prefab));
             }
+            tekushieKnopkiZameny[i] = knopka;
         }
 
-        for (int i = 0; i < tekushieKnopkiZameny.Length; i++)
-        {
-            if (tekushieKnopkiZameny[i] != null)
-            {
-                tekushieKnopkiZameny[i].UstanovitMetku(i == indeksTekushchego);
-            }
-        }
-
+        LayoutRebuilder.ForceRebuildLayoutImmediate(konteyner);
+        tekushieKolonkiZameny = PoluchitKolonkiSetki(konteyner, tekushieKnopkiZameny.Length);
         tekushiyIndeksZameny = indeksTekushchego;
-
-        if (tekushieKnopkiZameny[indeksTekushchego] != null && EventSystem.current != null)
-        {
-            EventSystem.current.SetSelectedGameObject(tekushieKnopkiZameny[indeksTekushchego].gameObject);
-        }
-
-        Debug.Log("Панель замены (" + tekushiy.kategoriya + ") открыта для: " + tekushiy.vidNasazhdeniya);
+        VybratElementZameny(indeksTekushchego);
+        Debug.Log("Р—Р°РјРµРЅР° РІРёРґР° (" + tekushiy.kategoriya + ") РѕС‚РєСЂС‹С‚Р° РґР»СЏ: " + tekushiy.vidNasazhdeniya);
     }
 
     public void ZakrytPanelZameny()
     {
         rezhimZameny = false;
         zamenyaemyiObyekt = null;
-
-        if (tekushayaPanelZameny != null) tekushayaPanelZameny.SetActive(false);
-
-        if (panelZamenyDerevya != null && panelZamenyDerevya != tekushayaPanelZameny) panelZamenyDerevya.SetActive(false);
-        if (panelZamenyKusty != null && panelZamenyKusty != tekushayaPanelZameny) panelZamenyKusty.SetActive(false);
-        if (panelZamenyCvety != null && panelZamenyCvety != tekushayaPanelZameny) panelZamenyCvety.SetActive(false);
-
-        tekushayaPanelZameny = null;
         tekushieKnopkiZameny = null;
+        if (panelZameny != null) panelZameny.SetActive(false);
 
         bool menyuOtkryto = panelMenu != null && panelMenu.activeInHierarchy;
         if (menyuOtkryto && knopkaZamenitVid != null && elementyMenu != null)
         {
             for (int i = 0; i < elementyMenu.Length; i++)
             {
-                if (elementyMenu[i] == knopkaZamenitVid)
-                {
-                    VybratElementPoIndeksu(i);
-                    return;
-                }
+                if (elementyMenu[i] == knopkaZamenitVid) { VybratElementPoIndeksu(i); return; }
             }
         }
     }
 
-    public void PrimenitZamenu(KnopkaZamenyVida knopka)
+    public void PrimenitZamenu(GameObject prefabNovogoVida)
     {
-        if (knopka == null || knopka.prefabNasazhdeniya == null) return;
-
+        if (prefabNovogoVida == null) return;
         if (zamenyaemyiObyekt != null)
         {
             Transform t = zamenyaemyiObyekt.transform;
@@ -517,47 +348,85 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
             Quaternion rot = t.rotation;
             Vector3 scale = t.localScale;
             bool zafiks = zamenyaemyiObyekt.zafiksirovano;
-
-            // ИСПРАВЛЕНИЕ: берем текущего родителя (для цветов это контейнер внутри клумбы)
             Transform parent = t.parent;
 
-            GameObject novoe = Instantiate(knopka.prefabNasazhdeniya, pos, rot, parent);
+            GameObject novoe = Instantiate(prefabNovogoVida, pos, rot, parent);
             novoe.transform.localScale = scale;
-
             Nasazhdenie nas = novoe.GetComponent<Nasazhdenie>();
             if (nas != null)
             {
-                nas.sourcePrefab = knopka.prefabNasazhdeniya;
+                nas.sourcePrefab = prefabNovogoVida;
                 nas.zafiksirovano = zafiks;
             }
-
             Destroy(zamenyaemyiObyekt.gameObject);
-
-            if (inventar != null && nas != null)
-            {
-                inventar.UstanovitTekushiyObyekt(nas);
-            }
-
-            Debug.Log("Заменено на вид: " + (nas != null ? nas.vidNasazhdeniya : novoe.name));
+            if (inventar != null && nas != null) inventar.UstanovitTekushiyObyekt(nas);
+            Debug.Log("Р—Р°РјРµРЅРµРЅРѕ РЅР° РІРёРґ: " + (nas != null ? nas.vidNasazhdeniya : novoe.name));
         }
-
         ZakrytPanelZameny();
+    }
+
+    private KategoriyaZameny NaytiKategoriyu(string kategoriya)
+    {
+        if (kategoriiZameny == null) return null;
+        foreach (KategoriyaZameny k in kategoriiZameny)
+            if (k != null && k.kategoriya == kategoriya) return k;
+        return null;
+    }
+
+    private int PoluchitKolonkiSetki(RectTransform konteyner, int kolichestvo)
+    {
+        GridLayoutGroup setka = konteyner.GetComponent<GridLayoutGroup>();
+        if (setka == null) return 1;
+        if (setka.constraint == GridLayoutGroup.Constraint.FixedColumnCount)
+            return Mathf.Max(1, setka.constraintCount);
+        if (setka.constraint == GridLayoutGroup.Constraint.FixedRowCount)
+            return Mathf.Max(1, Mathf.CeilToInt(kolichestvo / (float)Mathf.Max(1, setka.constraintCount)));
+        float shirina = konteyner.rect.width - setka.padding.horizontal;
+        return Mathf.Max(1, Mathf.FloorToInt((shirina + setka.spacing.x) / (setka.cellSize.x + setka.spacing.x)));
     }
 }
 
-// Общий "флаг состояния меню". Оба скрипта навигации пишут сюда своё состояние,
-// а скрипт инвентаря в LateUpdate читает AnyMenuOpen и переключает локомоцию.
 public static class SostoyanieMenyu
 {
-    public static bool InventoryOpen;
-    public static bool ToolsMenuOpen;
+    // Р’С‹Р·С‹РІР°РµС‚СЃСЏ РІ РјРѕРјРµРЅС‚ РїРµСЂРµС…РѕРґР°: РІСЃРµ РјРµРЅСЋ Р·Р°РєСЂС‹С‚С‹ -> Р»СЋР±РѕРµ РјРµРЅСЋ РѕС‚РєСЂС‹Р»РѕСЃСЊ
+    public static event System.Action MenyuOtkrylos;
 
-    public static bool AnyMenuOpen => InventoryOpen || ToolsMenuOpen;
+    private static bool inventoryOpen;
+    private static bool toolsMenuOpen;
+
+    public static bool InventoryOpen
+    {
+        get { return inventoryOpen; }
+        set { Ustanovit(ref inventoryOpen, value); }
+    }
+
+    public static bool ToolsMenuOpen
+    {
+        get { return toolsMenuOpen; }
+        set { Ustanovit(ref toolsMenuOpen, value); }
+    }
+
+    public static bool AnyMenuOpen
+    {
+        get { return inventoryOpen || toolsMenuOpen; }
+    }
+
+    private static void Ustanovit(ref bool pole, bool znachenie)
+    {
+        if (pole == znachenie) return;
+
+        bool byloOtkryto = AnyMenuOpen;
+        pole = znachenie;
+
+        if (!byloOtkryto && AnyMenuOpen && MenyuOtkrylos != null)
+            MenyuOtkrylos();
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Sbrosit()
     {
-        InventoryOpen = false;
-        ToolsMenuOpen = false;
+        inventoryOpen = false;
+        toolsMenuOpen = false;
+        MenyuOtkrylos = null;
     }
 }
