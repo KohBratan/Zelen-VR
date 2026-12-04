@@ -569,12 +569,6 @@ MonoBehaviour:
   komponentyZahvata: []
   zakryvatPoVtornomuNazhatiyu: 1
   zakryvatPriVyboreInstrumenta: 1
-  logDiagnostika: 1
-  logVseDeistviyaPrimarySecondary: 0
-  logSyryeKnopkiUstroystv: 0
-  logKnopkiVsehUstroystv: 0
-  logSlezhenieZaEnabled: 1
-  intervalProverkiEnabled: 0.5
 --- !u!4 &322833155 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8429981633443581382, guid: 6c8af5c8012f01440af6cb2bc3eb987c, type: 3}
@@ -1946,6 +1940,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1921998611}
+  - component: {fileID: 1921998612}
   m_Layer: 0
   m_Name: Kontejner Derevev
   m_TagString: Untagged
@@ -1968,6 +1963,48 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1921998612
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1921998610}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63f0e80c0fc3324499a84d753efede55, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::XRInputDebugger
+  assets:
+  - {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  autoDiscoverAssets: 0
+  xrActionsOnly: 1
+  nameFilter: 
+  logToConsole: 1
+  logPhases: 6
+  consoleFormat: 0
+  logIdentity: 0
+  logControlAndDevice: 1
+  logValuesEveryFrame: 0
+  logOnlyChangedValues: 1
+  changeThreshold: 1e+10
+  logEnableDisable: 0
+  logBindingChanges: 1
+  logDeviceChanges: 1
+  warnUnboundActions: 1
+  enableAssetActionsOnStart: 1
+  developmentBuildsOnly: 1
+  showOverlay: 1
+  overlayKey: 94
+  muteKey: 95
+  activeOnly: 0
+  overlayRect:
+    serializedVersion: 2
+    x: 8
+    y: 8
+    width: 780
+    height: 430
+  fontSize: 12
 --- !u!1 &1949384716
 GameObject:
   m_ObjectHideFlags: 0
@@ -2471,9 +2508,9 @@ RectTransform:
   - {fileID: 4144404970586961744}
   m_Father: {fileID: 170326846}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 0, y: -195.63959}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 370.31778, y: 67.17763}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &353771499595740594
@@ -3194,9 +3231,9 @@ RectTransform:
   - {fileID: 4362382454991239736}
   m_Father: {fileID: 170326846}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 0, y: -33.588814}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 370.31778, y: 67.17763}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!223 &1402641341952087610
@@ -4019,9 +4056,9 @@ RectTransform:
   - {fileID: 6082330829463454985}
   m_Father: {fileID: 170326846}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 0, y: -357.69034}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 370.31778, y: 67.17763}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &3012489159901910399
@@ -4281,7 +4318,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 100, y: -491.1523}
-  m_SizeDelta: {x: 100, y: 10}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!1 &3511386611056451311
 GameObject:
@@ -4431,9 +4468,9 @@ RectTransform:
   - {fileID: 6444760893737525989}
   m_Father: {fileID: 170326846}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 0, y: -276.66495}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 370.31778, y: 67.17763}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!224 &4120256173682825436
@@ -4526,9 +4563,9 @@ RectTransform:
   - {fileID: 4120256173682825436}
   m_Father: {fileID: 170326846}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 0, y: -438.71573}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 370.31778, y: 67.17763}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &4150874754794226117
@@ -4554,9 +4591,9 @@ RectTransform:
   - {fileID: 4061121332348262494}
   m_Father: {fileID: 170326846}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 0, y: -114.6142}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 370.31778, y: 67.17763}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!224 &4362382454991239736
@@ -8034,7 +8071,7 @@ MonoBehaviour:
   imyaDeistviyaKlika: MenuConfirm
   komponentPovorota: {fileID: 472059300}
   komponentPeredvizheniya: {fileID: 253045888}
-  pokazyvatSyrieZnacheniya: 1
+  pokazyvatSyrieZnacheniya: 0
   panelZameny: {fileID: 6414217658328494808}
   konteynerKnopok: {fileID: 6771394360478037905}
   prefabKnopkiZameny: {fileID: 5101130502222980785, guid: eacc912fa981b484aa990e92898d21b7, type: 3}

@@ -2288,24 +2288,6 @@
                     "initialStateCheck": true
                 },
                 {
-                    "name": "OpenInventory",
-                    "type": "Button",
-                    "id": "b47dbce9-a729-4807-ac51-1803c2cec65f",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
-                    "name": "CycleInventory",
-                    "type": "Button",
-                    "id": "86e8b785-5275-4210-95f1-c6d4d8496bd0",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
                     "name": "MenuConfirm",
                     "type": "Button",
                     "id": "3ff5da5a-cf45-4227-8178-896c07f8a77d",
@@ -2671,28 +2653,6 @@
                 },
                 {
                     "name": "",
-                    "id": "c86a4242-7690-48ee-8ffd-d1be045597ee",
-                    "path": "<XRController>{RightHand}/secondaryButton",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "OpenInventory",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "ee1b1381-df02-472d-a2bb-5c02a1cb365f",
-                    "path": "<XRController>{RightHand}/primaryButton",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "CycleInventory",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "b52738c2-0145-4b57-b54c-103ef80ac4f9",
                     "path": "<XRController>{RightHand}/{Primary2DAxis}",
                     "interactions": "",
@@ -2770,8 +2730,8 @@
                 },
                 {
                     "name": "",
-                    "id": "3793d81b-8e9e-433c-a2b6-018a1f6099a1",
-                    "path": "<XRController>{RightHand}/{MenuButton}",
+                    "id": "1e4ecde1-b43a-430d-9dbd-ceba8f53fbeb",
+                    "path": "<XRController>{RightHand}/{PrimaryButton}",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -2781,30 +2741,8 @@
                 },
                 {
                     "name": "",
-                    "id": "1ce48a7f-fbcc-4e5d-b05e-acd804f79e4d",
-                    "path": "<XRController>{RightHand}/primaryButton",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "ModeInventory",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "f8f00887-04a8-4bd7-993e-21e4fa988e07",
-                    "path": "<XRController>{LeftHand}/{MenuButton}",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "ModeTools",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "06d98a58-c35b-44e5-96ef-e93bd81a10d2",
-                    "path": "<XRController>{RightHand}/secondaryButton",
+                    "id": "e91f7f42-0e56-4caf-a80d-f57cc7c08c67",
+                    "path": "<XRController>{RightHand}/{SecondaryButton}",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -3812,5 +3750,17 @@
             ]
         }
     ],
-    "controlSchemes": []
+    "controlSchemes": [
+        {
+            "name": "New Control Scheme",
+            "bindingGroup": "New Control Scheme",
+            "devices": [
+                {
+                    "devicePath": "<ViveController>",
+                    "isOptional": false,
+                    "isOR": false
+                }
+            ]
+        }
+    ]
 }
