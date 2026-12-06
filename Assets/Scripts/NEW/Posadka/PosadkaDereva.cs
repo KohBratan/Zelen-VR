@@ -92,6 +92,11 @@ public class PosadkaDereva : MonoBehaviour
 
     void LateUpdate()
     {
+        ObnovitPozitsiyu();
+    }
+
+    private void ObnovitPozitsiyu()
+    {
         GameObject prefab = VyborInstrumenta.TekushiyPrefab;
 
         bool etoGazon = prefab != null && prefab.GetComponent<GazonTile>() != null;
@@ -155,8 +160,9 @@ public class PosadkaDereva : MonoBehaviour
 
                     if (tekushayaSekciya != null || gazon != null || tekushayaKlumba != null)
                     {
-                        RaycastHit[] groundHits = Physics.RaycastAll(popadanie.point + Vector3.up * 2f, Vector3.down, 10f, ~0, QueryTriggerInteraction.Ignore);
-                        float minY = float.MaxValue;
+                        RaycastHit[] groundHits = Physics.RaycastAll(popadanie.point + Vector3.up * 2f, Vector3.down, 10f, maskaTerreina, QueryTriggerInteraction.Ignore);
+                        float blizhe = float.MaxValue;
+                        Vector3 zemlya = popadanie.point;
                         bool foundGround = false;
                         foreach (var gh in groundHits)
                         {
@@ -165,13 +171,15 @@ public class PosadkaDereva : MonoBehaviour
                             if (gh.collider.GetComponentInParent<UniversalSekciya>() != null) continue;
                             if (gh.collider.GetComponentInParent<GazonTile>() != null) continue;
 
-                            if (gh.point.y < minY) { minY = gh.point.y; foundGround = true; }
+                            float distance = Mathf.Abs(gh.point.y - popadanie.point.y);
+                            if (distance < blizhe) { blizhe = distance; zemlya = gh.point; foundGround = true; }
                         }
                         if (foundGround)
                         {
-                            tochkaPopadaniya = new Vector3(popadanie.point.x, minY, popadanie.point.z);
+                            tochkaPopadaniya = zemlya;
                             konets = tochkaPopadaniya;
                         }
+                        else popalNaTerrein = false;
                     }
 
                     if (tekushayaKlumba != null && (kategoriyaStavim == "Äåðåâüÿ" || kategoriyaStavim == "Êóñòû"))
@@ -249,6 +257,8 @@ public class PosadkaDereva : MonoBehaviour
 
     private void NazhatieTriggera(InputAction.CallbackContext context)
     {
+        Physics.SyncTransforms();
+        ObnovitPozitsiyu();
         if (!luchAktiven || !popalNaTerrein || !mestoSvobodno) return;
 
         GameObject prefab = VyborInstrumenta.TekushiyPrefab;
