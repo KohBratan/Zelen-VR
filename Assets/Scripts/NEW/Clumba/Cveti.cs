@@ -58,6 +58,12 @@ public class Cveti : MonoBehaviour
     void OnEnable() { if (deistvie != null) { deistvie.performed += NachatPosadku; deistvie.canceled += ZakonchitPosadku; deistvie.Enable(); } }
     void OnDisable() { SbrositPosadku(); if (deistvie != null) { deistvie.performed -= NachatPosadku; deistvie.canceled -= ZakonchitPosadku; } if (luch != null) luch.enabled = false; SpryatatPrizrak(); if (indikatorKisti != null) indikatorKisti.SetActive(false); }
 
+    void OnDestroy()
+    {
+        UnichtozhitPrizrak();
+        if (indikatorKisti != null) Destroy(indikatorKisti);
+    }
+
     void LateUpdate()
     {
         if (SostoyanieMenyu.AnyMenuOpen)

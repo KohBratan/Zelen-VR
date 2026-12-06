@@ -4,35 +4,35 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(LineRenderer))]
 public class PosadkaDereva : MonoBehaviour
 {
-    [Header("Откуда идёт луч (если пусто - сам этот объект)")]
+    [Header("ГЋГІГЄГіГ¤Г  ГЁГ¤ВёГІ Г«ГіГ· (ГҐГ±Г«ГЁ ГЇГіГ±ГІГ® - Г±Г Г¬ ГЅГІГ®ГІ Г®ГЎГєГҐГЄГІ)")]
     public Transform tochkaStarta;
 
-    [Header("Слой террейна")]
+    [Header("Г‘Г«Г®Г© ГІГҐГ°Г°ГҐГ©Г­Г ")]
     public LayerMask maskaTerreina;
 
-    [Header("Длина луча")]
+    [Header("Г„Г«ГЁГ­Г  Г«ГіГ·Г ")]
     public float dlinaLucha = 30f;
 
-    [Header("Материалы")]
+    [Header("ГЊГ ГІГҐГ°ГЁГ Г«Г»")]
     public Material materialLucha;
     public Material materialPrizraka;
 
-    [Header("Цвета луча")]
+    [Header("Г–ГўГҐГІГ  Г«ГіГ·Г ")]
     public Color tsvetPopal = Color.green;
     public Color tsvetNePopal = Color.red;
 
-    [Header("Куда складывать объекты ВНЕ секций")]
+    [Header("ГЉГіГ¤Г  Г±ГЄГ«Г Г¤Г»ГўГ ГІГј Г®ГЎГєГҐГЄГІГ» Г‚ГЌГ… Г±ГҐГЄГ¶ГЁГ©")]
     public Transform kontejnerDerevev;
 
-    [Header("Работать, пока меню открыто")]
+    [Header("ГђГ ГЎГ®ГІГ ГІГј, ГЇГ®ГЄГ  Г¬ГҐГ­Гѕ Г®ГІГЄГ°Г»ГІГ®")]
     public bool rabotatPriOtkrytomMenyu = true;
 
-    [Header("Радиусы проверки препятствий")]
+    [Header("ГђГ Г¤ГЁГіГ±Г» ГЇГ°Г®ГўГҐГ°ГЄГЁ ГЇГ°ГҐГЇГїГІГ±ГІГўГЁГ©")]
     public float radiusProverkiDerevya = 2.5f;
     public float radiusProverkiKusty = 0.5f;
     public float radiusProverkiKlumby = 0.5f;
 
-    [Header("Весь asset с действиями")]
+    [Header("Г‚ГҐГ±Гј asset Г± Г¤ГҐГ©Г±ГІГўГЁГїГ¬ГЁ")]
     public InputActionAsset naborDeistvii;
     public string imyaKarty = "XRI Left Interaction";
     public string imyaDeistviya = "PlaceTool";
@@ -49,7 +49,7 @@ public class PosadkaDereva : MonoBehaviour
     private bool mestoSvobodno = false;
     private Vector3 tochkaPopadaniya;
 
-    private UniversalSekciya tekushayaSekciya = null; // Запоминаем секцию
+    private UniversalSekciya tekushayaSekciya = null; // Г‡Г ГЇГ®Г¬ГЁГ­Г ГҐГ¬ Г±ГҐГЄГ¶ГЁГѕ
 
     void Awake()
     {
@@ -85,13 +85,18 @@ public class PosadkaDereva : MonoBehaviour
         SpryatPrizrak();
     }
 
+    void OnDestroy()
+    {
+        UnichtozhitPrizrak();
+    }
+
     void LateUpdate()
     {
         GameObject prefab = VyborInstrumenta.TekushiyPrefab;
 
         bool etoGazon = prefab != null && prefab.GetComponent<GazonTile>() != null;
         Nasazhdenie nas = prefab != null ? prefab.GetComponent<Nasazhdenie>() : null;
-        bool etoCvetok = nas != null && nas.kategoriya == "Цветы";
+        bool etoCvetok = nas != null && nas.kategoriya == "Г–ГўГҐГІГ»";
         bool etoSekciya = prefab != null && prefab.GetComponent<UniversalSekciya>() != null;
 
         bool menyuMeshaet = SostoyanieMenyu.AnyMenuOpen && !rabotatPriOtkrytomMenyu;
@@ -114,8 +119,8 @@ public class PosadkaDereva : MonoBehaviour
         if (nas != null)
         {
             kategoriyaStavim = nas.kategoriya;
-            if (nas.kategoriya == "Деревья") radius = radiusProverkiDerevya;
-            else if (nas.kategoriya == "Клумбы") radius = radiusProverkiKlumby;
+            if (nas.kategoriya == "Г„ГҐГ°ГҐГўГјГї") radius = radiusProverkiDerevya;
+            else if (nas.kategoriya == "ГЉГ«ГіГ¬ГЎГ»") radius = radiusProverkiKlumby;
         }
 
         Transform start = tochkaStarta != null ? tochkaStarta : transform;
@@ -132,7 +137,7 @@ public class PosadkaDereva : MonoBehaviour
 
             Nasazhdenie hitNas = popadanie.collider.GetComponentInParent<Nasazhdenie>();
 
-            if (hitNas != null && (hitNas.kategoriya == "Деревья" || hitNas.kategoriya == "Кусты"))
+            if (hitNas != null && (hitNas.kategoriya == "Г„ГҐГ°ГҐГўГјГї" || hitNas.kategoriya == "ГЉГіГ±ГІГ»"))
             {
                 popalNaTerrein = false;
             }
@@ -169,7 +174,7 @@ public class PosadkaDereva : MonoBehaviour
                         }
                     }
 
-                    if (tekushayaKlumba != null && (kategoriyaStavim == "Деревья" || kategoriyaStavim == "Кусты"))
+                    if (tekushayaKlumba != null && (kategoriyaStavim == "Г„ГҐГ°ГҐГўГјГї" || kategoriyaStavim == "ГЉГіГ±ГІГ»"))
                     {
                         Vector3 localHit = tekushayaKlumba.transform.InverseTransformPoint(tochkaPopadaniya);
                         float otstup = tekushayaKlumba.tolshinaZabora + 0.13f;
@@ -183,8 +188,8 @@ public class PosadkaDereva : MonoBehaviour
                     {
                         mestoSvobodno = MestoSvobodno(tochkaPopadaniya, radius, kategoriyaStavim, tekushayaKlumba);
 
-                        // Клумбу нельзя ставить на другую клумбу (или внахлёст на неё)
-                        if (mestoSvobodno && kategoriyaStavim == "Клумбы")
+                        // ГЉГ«ГіГ¬ГЎГі Г­ГҐГ«ГјГ§Гї Г±ГІГ ГўГЁГІГј Г­Г  Г¤Г°ГіГЈГіГѕ ГЄГ«ГіГ¬ГЎГі (ГЁГ«ГЁ ГўГ­Г ГµГ«ВёГ±ГІ Г­Г  Г­ГҐВё)
+                        if (mestoSvobodno && kategoriyaStavim == "ГЉГ«ГіГ¬ГЎГ»")
                         {
                             if (tekushayaKlumba != null) mestoSvobodno = false;
                             else mestoSvobodno = KlumbaNePeresekaetsya(tochkaPopadaniya, prefab.GetComponent<KlumbaTile>());
@@ -215,9 +220,9 @@ public class PosadkaDereva : MonoBehaviour
             Nasazhdenie nas = col.GetComponentInParent<Nasazhdenie>();
             if (nas != null)
             {
-                if (nas.kategoriya == "Газон") continue;
-                if (nas.kategoriya == "Цветы") continue;
-                if (nas.kategoriya == "Секции") continue;
+                if (nas.kategoriya == "ГѓГ Г§Г®Г­") continue;
+                if (nas.kategoriya == "Г–ГўГҐГІГ»") continue;
+                if (nas.kategoriya == "Г‘ГҐГЄГ¶ГЁГЁ") continue;
 
                 KlumbaTile klumba = nas.GetComponent<KlumbaTile>();
                 if (klumba != null && klumba == ignoreKlumba) continue;
@@ -228,7 +233,7 @@ public class PosadkaDereva : MonoBehaviour
         return true;
     }
 
-    // Проверяем, что новая клумба не пересекается с уже посаженными клумбами
+    // ГЏГ°Г®ГўГҐГ°ГїГҐГ¬, Г·ГІГ® Г­Г®ГўГ Гї ГЄГ«ГіГ¬ГЎГ  Г­ГҐ ГЇГҐГ°ГҐГ±ГҐГЄГ ГҐГІГ±Гї Г± ГіГ¦ГҐ ГЇГ®Г±Г Г¦ГҐГ­Г­Г»Г¬ГЁ ГЄГ«ГіГ¬ГЎГ Г¬ГЁ
     private bool KlumbaNePeresekaetsya(Vector3 pozitsiya, KlumbaTile stavimaya)
     {
         float sh = stavimaya != null ? stavimaya.shirina : 1f;
@@ -256,8 +261,8 @@ public class PosadkaDereva : MonoBehaviour
         {
             nasazhdenie.sourcePrefab = prefab;
 
-            // Если навели на секцию и сажаем дерево/куст - делаем их частью секции
-            if (tekushayaSekciya != null && (nasazhdenie.kategoriya == "Деревья" || nasazhdenie.kategoriya == "Кусты"))
+            // Г…Г±Г«ГЁ Г­Г ГўГҐГ«ГЁ Г­Г  Г±ГҐГЄГ¶ГЁГѕ ГЁ Г±Г Г¦Г ГҐГ¬ Г¤ГҐГ°ГҐГўГ®/ГЄГіГ±ГІ - Г¤ГҐГ«Г ГҐГ¬ ГЁГµ Г·Г Г±ГІГјГѕ Г±ГҐГЄГ¶ГЁГЁ
+            if (tekushayaSekciya != null && (nasazhdenie.kategoriya == "Г„ГҐГ°ГҐГўГјГї" || nasazhdenie.kategoriya == "ГЉГіГ±ГІГ»"))
             {
                 tekushayaSekciya.DobavitRastenie(novoe);
             }

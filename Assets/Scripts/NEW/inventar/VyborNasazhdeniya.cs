@@ -73,6 +73,11 @@ public class VyborNasazhdeniya : MonoBehaviour
         estTochka = false;
     }
 
+    void OnDestroy()
+    {
+        if (indikatorLastika != null) Destroy(indikatorLastika);
+    }
+
     public void VklyuchitRezhimLastika()
     {
         rezhimLastika = true;
