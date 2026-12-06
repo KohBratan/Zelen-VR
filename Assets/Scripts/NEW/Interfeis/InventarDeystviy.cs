@@ -13,7 +13,7 @@ public class InventarDeystviy : MonoBehaviour
     public float maksimalnoeIzmenenieRazmera = 3f;
     public Text tekstKnopkiPovernut, tekstKnopkiRastyanut;
 
-    [Header("Ссылки на скрипты и контроллеры")]
+    [Header("Г‘Г±Г»Г«ГЄГЁ Г­Г  Г±ГЄГ°ГЁГЇГІГ» ГЁ ГЄГ®Г­ГІГ°Г®Г«Г«ГҐГ°Г»")]
     public VyborNasazhdeniya vybor;
     public PanelPereklyuchatel pereklyuchatelInventarya;
     public DzhoystikNavigatsiyaInventarya navigator;
@@ -67,9 +67,9 @@ public class InventarDeystviy : MonoBehaviour
                     slaiderRazmer.SetValueWithoutNotify(Mathf.Clamp01(0.5f + Mathf.Log(mnozhitel, maksimalnoeIzmenenieRazmera) / 2f));
             }
 
-            bool eto_gazon = (tekushiyObyekt.kategoriya == "Газон");
-            bool eto_klumba = (tekushiyObyekt.kategoriya == "Клумбы");
-            bool eto_sekciya = (tekushiyObyekt.kategoriya == "Секции");
+            bool eto_gazon = (tekushiyObyekt.kategoriya == "Р“Р°Р·РѕРЅ");
+            bool eto_klumba = (tekushiyObyekt.kategoriya == "РљР»СѓРјР±С‹");
+            bool eto_sekciya = (tekushiyObyekt.kategoriya == "РЎРµРєС†РёРё");
 
             knopkaRastyanut.gameObject.SetActive(eto_gazon || eto_klumba || eto_sekciya);
             knopkaZamenitVid.gameObject.SetActive(!eto_gazon && !eto_klumba && !eto_sekciya);
@@ -80,7 +80,7 @@ public class InventarDeystviy : MonoBehaviour
         }
         else
         {
-            tekstNazvaniyaObyekta.text = "Ничего не выбрано";
+            tekstNazvaniyaObyekta.text = "РќРёС‡РµРіРѕ РЅРµ РІС‹Р±СЂР°РЅРѕ";
             knopkaRastyanut.gameObject.SetActive(false);
             knopkaZamenitVid.gameObject.SetActive(true);
             if (knopkaSmenitTsvet != null) knopkaSmenitTsvet.gameObject.SetActive(false);
@@ -99,7 +99,7 @@ public class InventarDeystviy : MonoBehaviour
             {
                 if (tekushiyObyekt.TryGetComponent<GazonTile>(out var gt)) gt.ZakonchitRastyagivanie();
 
-                // Ищем UniversalSekciya на самом объекте или его родителях
+                // Г€Г№ГҐГ¬ UniversalSekciya Г­Г  Г±Г Г¬Г®Г¬ Г®ГЎГєГҐГЄГІГҐ ГЁГ«ГЁ ГҐГЈГ® Г°Г®Г¤ГЁГІГҐГ«ГїГµ
                 UniversalSekciya sn = tekushiyObyekt.GetComponentInParent<UniversalSekciya>();
                 if (sn != null) sn.ZakonchitRastyagivanie();
 
@@ -123,7 +123,7 @@ public class InventarDeystviy : MonoBehaviour
     }
 
     public void ZakonchitVrashenie() { rezhimVrascheniya = false; ObnovitTekstPovernut(); }
-    private void ObnovitTekstPovernut() { if (tekstKnopkiPovernut != null) tekstKnopkiPovernut.text = rezhimVrascheniya ? "Поворот: стик" : "Повернуть"; }
+    private void ObnovitTekstPovernut() { if (tekstKnopkiPovernut != null) tekstKnopkiPovernut.text = rezhimVrascheniya ? "РџРѕРІРѕСЂРѕС‚: СЃС‚РёРє" : "РџРѕРІРµСЂРЅСѓС‚СЊ"; }
 
     private void IzmenitRazmer(float znachenie)
     {
@@ -132,8 +132,8 @@ public class InventarDeystviy : MonoBehaviour
             float mnozhitel = Mathf.Pow(maksimalnoeIzmenenieRazmera, (znachenie - 0.5f) * 2f);
             tekushiyObyekt.transform.localScale = tekushiyObyekt.ishodnyiRazmer * mnozhitel;
 
-            // Если масштабируем секцию - прижимаем деревья и кусты к земле,
-            // чтобы они не висели в воздухе
+            // Г…Г±Г«ГЁ Г¬Г Г±ГёГІГ ГЎГЁГ°ГіГҐГ¬ Г±ГҐГЄГ¶ГЁГѕ - ГЇГ°ГЁГ¦ГЁГ¬Г ГҐГ¬ Г¤ГҐГ°ГҐГўГјГї ГЁ ГЄГіГ±ГІГ» ГЄ Г§ГҐГ¬Г«ГҐ,
+            // Г·ГІГ®ГЎГ» Г®Г­ГЁ Г­ГҐ ГўГЁГ±ГҐГ«ГЁ Гў ГўГ®Г§Г¤ГіГµГҐ
             UniversalSekciya sek = tekushiyObyekt.GetComponent<UniversalSekciya>();
             if (sek != null) sek.PrizhatRasteniyaKZemle();
         }
@@ -145,7 +145,7 @@ public class InventarDeystviy : MonoBehaviour
 
         bool isGazon = tekushiyObyekt.TryGetComponent<GazonTile>(out var gt);
 
-        // Ищем UniversalSekciya на самом объекте или его родителях
+        // Г€Г№ГҐГ¬ UniversalSekciya Г­Г  Г±Г Г¬Г®Г¬ Г®ГЎГєГҐГЄГІГҐ ГЁГ«ГЁ ГҐГЈГ® Г°Г®Г¤ГЁГІГҐГ«ГїГµ
         UniversalSekciya sn = tekushiyObyekt.GetComponentInParent<UniversalSekciya>();
         bool isSekciya = (sn != null);
 
@@ -165,7 +165,7 @@ public class InventarDeystviy : MonoBehaviour
         ObnovitTekstRastyanut();
     }
 
-    private void ObnovitTekstRastyanut() { if (tekstKnopkiRastyanut != null) tekstKnopkiRastyanut.text = rezhimRastyagivaniya ? "Растягивание: Grip" : "Растянуть"; }
+    private void ObnovitTekstRastyanut() { if (tekstKnopkiRastyanut != null) tekstKnopkiRastyanut.text = rezhimRastyagivaniya ? "Р Р°СЃС‚СЏРіРёРІР°РЅРёРµ: Grip" : "Р Р°СЃС‚СЏРЅСѓС‚СЊ"; }
 
     private void SmenitTsvet()
     {
@@ -182,13 +182,13 @@ public class InventarDeystviy : MonoBehaviour
         if (pereklyuchatelInventarya != null) pereklyuchatelInventarya.Zakryt();
     }
 
-    private void ObnovitTekstFiksatsii() { if (tekstKnopkiZafiksirovat != null && tekushiyObyekt != null) tekstKnopkiZafiksirovat.text = tekushiyObyekt.zafiksirovano ? "Открепить" : "Зафиксировать"; }
+    private void ObnovitTekstFiksatsii() { if (tekstKnopkiZafiksirovat != null && tekushiyObyekt != null) tekstKnopkiZafiksirovat.text = tekushiyObyekt.zafiksirovano ? "РћС‚РєСЂРµРїРёС‚СЊ" : "Р—Р°С„РёРєСЃРёСЂРѕРІР°С‚СЊ"; }
 
     private void Udalit()
     {
         if (tekushiyObyekt != null)
         {
-            if (tekushiyObyekt.kategoriya == "Цветы" && vybor != null)
+            if (tekushiyObyekt.kategoriya == "Р¦РІРµС‚С‹" && vybor != null)
             {
                 vybor.VklyuchitRezhimLastika();
             }

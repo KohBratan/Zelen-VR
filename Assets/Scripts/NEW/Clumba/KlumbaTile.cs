@@ -6,28 +6,28 @@ public class KlumbaTile : MonoBehaviour
 {
     public enum GranRastyagivaniya { Net, Pered, Zad, Levo, Pravo }
 
-    [Header("Размеры клумбы")]
+    [Header("ГђГ Г§Г¬ГҐГ°Г» ГЄГ«ГіГ¬ГЎГ»")]
     public float shirina = 1f;
     public float dlina = 1f;
     public float minRazmer = 0.5f;
     public float maxRazmer = 10f;
 
-    [Header("Настройки забора")]
+    [Header("ГЌГ Г±ГІГ°Г®Г©ГЄГЁ Г§Г ГЎГ®Г°Г ")]
     public GameObject prefabKub;
     public float vysotaZabora = 0.3f;
     public float tolshinaZabora = 0.05f;
 
-    [Header("Материалы для смены цвета")]
+    [Header("ГЊГ ГІГҐГ°ГЁГ Г«Г» Г¤Г«Гї Г±Г¬ГҐГ­Г» Г¶ГўГҐГІГ ")]
     public Material[] materialyZabora;
     private int tekushiyTsvetIndex = 0;
 
-    [Header("Контейнер для цветов (создаётся сам)")]
+    [Header("ГЉГ®Г­ГІГҐГ©Г­ГҐГ° Г¤Г«Гї Г¶ГўГҐГІГ®Гў (Г±Г®Г§Г¤Г ВёГІГ±Гї Г±Г Г¬)")]
     public Transform kontejnerCvetov;
 
-    [Header("Слой террейна")]
+    [Header("Г‘Г«Г®Г© ГІГҐГ°Г°ГҐГ©Г­Г ")]
     public LayerMask maskaTerreina;
 
-    [Header("Настройки меша")]
+    [Header("ГЌГ Г±ГІГ°Г®Г©ГЄГЁ Г¬ГҐГёГ ")]
     public int podrazbienie = 4;
     public float vysotaKollaydera = 0.1f;
 
@@ -89,9 +89,9 @@ public class KlumbaTile : MonoBehaviour
             {
                 Transform child = kontejnerCvetov.GetChild(i);
                 Nasazhdenie nas = child.GetComponent<Nasazhdenie>();
-                if (nas != null && nas.kategoriya != "Цветы")
+                if (nas != null && nas.kategoriya != "Р¦РІРµС‚С‹")
                 {
-                    Debug.LogError($"[KlumbaTile] Турникет удалил посторонний объект: {child.name}");
+                    Debug.LogError($"[KlumbaTile] Г’ГіГ°Г­ГЁГЄГҐГІ ГіГ¤Г Г«ГЁГ« ГЇГ®Г±ГІГ®Г°Г®Г­Г­ГЁГ© Г®ГЎГєГҐГЄГІ: {child.name}");
                     Destroy(child.gameObject);
                 }
             }
@@ -294,7 +294,7 @@ public class KlumbaTile : MonoBehaviour
         Vector3 novayaMirovayaPozitsiya = ishodnayaPozitsiya + ishodnyyRotation * novyyLokalnyyCentr;
         novayaMirovayaPozitsiya.y = PoluchitVisotuTerreina(novayaMirovayaPozitsiya);
 
-        // ПРОВЕРКА НА ПУСТОТУ (СВИСАНИЕ С КРАЯ)
+        // ГЏГђГЋГ‚Г…ГђГЉГЂ ГЌГЂ ГЏГ“Г‘Г’ГЋГ’Г“ (Г‘Г‚Г€Г‘ГЂГЌГ€Г… Г‘ ГЉГђГЂГџ)
         if (tmpShirina > shirina || tmpDlina > dlina)
         {
             Vector3 halfSize = new Vector3(tmpShirina / 2f - 0.1f, 1f, tmpDlina / 2f - 0.1f);
@@ -307,10 +307,10 @@ public class KlumbaTile : MonoBehaviour
             foreach (var corner in corners)
             {
                 if (!Physics.Raycast(corner + Vector3.up * 10f, Vector3.down, out _, 20f, maskaTerreina))
-                    return; // Блокируем, если угол в воздухе
+                    return; // ГЃГ«Г®ГЄГЁГ°ГіГҐГ¬, ГҐГ±Г«ГЁ ГіГЈГ®Г« Гў ГўГ®Г§Г¤ГіГµГҐ
             }
 
-            // ПРОВЕРКА НА ПЕРЕСЕЧЕНИЕ С ДРУГИМИ ОБЪЕКТАМИ
+            // ГЏГђГЋГ‚Г…ГђГЉГЂ ГЌГЂ ГЏГ…ГђГ…Г‘Г…Г—Г…ГЌГ€Г… Г‘ Г„ГђГ“ГѓГ€ГЊГ€ ГЋГЃГљГ…ГЉГ’ГЂГЊГ€
             Collider[] hits = Physics.OverlapBox(novayaMirovayaPozitsiya + Vector3.up * 0.5f, new Vector3(tmpShirina / 2f, 0.5f, tmpDlina / 2f), ishodnyyRotation, ~0, QueryTriggerInteraction.Ignore);
             foreach (var hit in hits)
             {
