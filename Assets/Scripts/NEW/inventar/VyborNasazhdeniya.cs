@@ -69,8 +69,8 @@ public class VyborNasazhdeniya : MonoBehaviour
         if (deistvieTriggera != null) deistvieTriggera.performed -= NazhatieTriggera;
         if (deistvieGrip != null) { deistvieGrip.performed -= NazhatieGrip; deistvieGrip.canceled -= OtpuskanieGrip; }
         luch.enabled = false;
-        peremeshchaemyi = null; rastyagivaemyiGazon = null; rastyagivaemayaSekciya = null; rastyagivaemayaKlumba = null;
-        VyklyuchitRezhimLastika();
+        SbrositVydelenie();
+        estTochka = false;
     }
 
     public void VklyuchitRezhimLastika()
