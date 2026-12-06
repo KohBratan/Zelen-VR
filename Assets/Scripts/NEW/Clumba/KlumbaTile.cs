@@ -350,4 +350,8 @@ public class KlumbaTile : MonoBehaviour
         transform.position = new Vector3(centr.x, vysotaCentra, centr.z);
         Postroit();
     }
+    void OnDestroy()
+    {
+        if (mesh != null) Destroy(mesh);
+    }
 }

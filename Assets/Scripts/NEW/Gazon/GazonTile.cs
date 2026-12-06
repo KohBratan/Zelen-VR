@@ -1,58 +1,58 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-// Вешается на префаб газона. Строит меш из сетки вершин (каждая поднимается
-// по террейну, поэтому газон ложится на склон), расставляет травинки
-// с заданной плотностью. Умеет растягиваться за грань.
+// Р’РµС€Р°РµС‚СЃСЏ РЅР° РїСЂРµС„Р°Р± РіР°Р·РѕРЅР°. РЎС‚СЂРѕРёС‚ РјРµС€ РёР· СЃРµС‚РєРё РІРµСЂС€РёРЅ (РєР°Р¶РґР°СЏ РїРѕРґРЅРёРјР°РµС‚СЃСЏ
+// РїРѕ С‚РµСЂСЂРµР№РЅСѓ, РїРѕСЌС‚РѕРјСѓ РіР°Р·РѕРЅ Р»РѕР¶РёС‚СЃСЏ РЅР° СЃРєР»РѕРЅ), СЂР°СЃСЃС‚Р°РІР»СЏРµС‚ С‚СЂР°РІРёРЅРєРё
+// СЃ Р·Р°РґР°РЅРЅРѕР№ РїР»РѕС‚РЅРѕСЃС‚СЊСЋ. РЈРјРµРµС‚ СЂР°СЃС‚СЏРіРёРІР°С‚СЊСЃСЏ Р·Р° РіСЂР°РЅСЊ.
 //
-// Грань определяется по реальной точке попадания луча в BoxCollider
-// (ближайшая грань в локальных X/Z).
+// Р“СЂР°РЅСЊ РѕРїСЂРµРґРµР»СЏРµС‚СЃСЏ РїРѕ СЂРµР°Р»СЊРЅРѕР№ С‚РѕС‡РєРµ РїРѕРїР°РґР°РЅРёСЏ Р»СѓС‡Р° РІ BoxCollider
+// (Р±Р»РёР¶Р°Р№С€Р°СЏ РіСЂР°РЅСЊ РІ Р»РѕРєР°Р»СЊРЅС‹С… X/Z).
 //
-// ВАЖНО: во время растягивания работаем в ЛОКАЛЬНЫХ осях газона,
-// зафиксировав его позицию и rotation на момент старта. Это позволяет
-// корректно растягивать газон после любого поворота вокруг Y -
-// поворот не влияет на расчёт.
+// Р’РђР–РќРћ: РІРѕ РІСЂРµРјСЏ СЂР°СЃС‚СЏРіРёРІР°РЅРёСЏ СЂР°Р±РѕС‚Р°РµРј РІ Р›РћРљРђР›Р¬РќР«РҐ РѕСЃСЏС… РіР°Р·РѕРЅР°,
+// Р·Р°С„РёРєСЃРёСЂРѕРІР°РІ РµРіРѕ РїРѕР·РёС†РёСЋ Рё rotation РЅР° РјРѕРјРµРЅС‚ СЃС‚Р°СЂС‚Р°. Р­С‚Рѕ РїРѕР·РІРѕР»СЏРµС‚
+// РєРѕСЂСЂРµРєС‚РЅРѕ СЂР°СЃС‚СЏРіРёРІР°С‚СЊ РіР°Р·РѕРЅ РїРѕСЃР»Рµ Р»СЋР±РѕРіРѕ РїРѕРІРѕСЂРѕС‚Р° РІРѕРєСЂСѓРі Y -
+// РїРѕРІРѕСЂРѕС‚ РЅРµ РІР»РёСЏРµС‚ РЅР° СЂР°СЃС‡С‘С‚.
 //
-// Во время растягивания:
-//   - transform.position.y фиксирован, чтобы плоскость газона не "дышала"
-//     по высоте и точка под лучом не скакала;
-//   - для расчёта новой длины/ширины луч математически пересекается
-//     с плоскостью газона (она горизонтальная, т.к. поворот только по Y);
-//   - якорь (противоположная грань) фиксирован в локальных координатах,
-//     двигается только длина или ширина по той оси, по которой тянем.
+// Р’Рѕ РІСЂРµРјСЏ СЂР°СЃС‚СЏРіРёРІР°РЅРёСЏ:
+//   - transform.position.y С„РёРєСЃРёСЂРѕРІР°РЅ, С‡С‚РѕР±С‹ РїР»РѕСЃРєРѕСЃС‚СЊ РіР°Р·РѕРЅР° РЅРµ "РґС‹С€Р°Р»Р°"
+//     РїРѕ РІС‹СЃРѕС‚Рµ Рё С‚РѕС‡РєР° РїРѕРґ Р»СѓС‡РѕРј РЅРµ СЃРєР°РєР°Р»Р°;
+//   - РґР»СЏ СЂР°СЃС‡С‘С‚Р° РЅРѕРІРѕР№ РґР»РёРЅС‹/С€РёСЂРёРЅС‹ Р»СѓС‡ РјР°С‚РµРјР°С‚РёС‡РµСЃРєРё РїРµСЂРµСЃРµРєР°РµС‚СЃСЏ
+//     СЃ РїР»РѕСЃРєРѕСЃС‚СЊСЋ РіР°Р·РѕРЅР° (РѕРЅР° РіРѕСЂРёР·РѕРЅС‚Р°Р»СЊРЅР°СЏ, С‚.Рє. РїРѕРІРѕСЂРѕС‚ С‚РѕР»СЊРєРѕ РїРѕ Y);
+//   - СЏРєРѕСЂСЊ (РїСЂРѕС‚РёРІРѕРїРѕР»РѕР¶РЅР°СЏ РіСЂР°РЅСЊ) С„РёРєСЃРёСЂРѕРІР°РЅ РІ Р»РѕРєР°Р»СЊРЅС‹С… РєРѕРѕСЂРґРёРЅР°С‚Р°С…,
+//     РґРІРёРіР°РµС‚СЃСЏ С‚РѕР»СЊРєРѕ РґР»РёРЅР° РёР»Рё С€РёСЂРёРЅР° РїРѕ С‚РѕР№ РѕСЃРё, РїРѕ РєРѕС‚РѕСЂРѕР№ С‚СЏРЅРµРј.
 //
-// После отпускания Grip:
-//   - transform.position.y пересчитывается по террейну один раз,
-//     трава пересоздаётся.
+// РџРѕСЃР»Рµ РѕС‚РїСѓСЃРєР°РЅРёСЏ Grip:
+//   - transform.position.y РїРµСЂРµСЃС‡РёС‚С‹РІР°РµС‚СЃСЏ РїРѕ С‚РµСЂСЂРµР№РЅСѓ РѕРґРёРЅ СЂР°Р·,
+//     С‚СЂР°РІР° РїРµСЂРµСЃРѕР·РґР°С‘С‚СЃСЏ.
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(BoxCollider))]
 public class GazonTile : MonoBehaviour
 {
     public enum GranRastyagivaniya { Net, Pered, Zad, Levo, Pravo }
 
-    [Header("Размеры тайла в метрах")]
+    [Header("Р Р°Р·РјРµСЂС‹ С‚Р°Р№Р»Р° РІ РјРµС‚СЂР°С…")]
     public float dlina = 1f;
     public float shirina = 1f;
 
-    [Header("Минимальный и максимальный размеры (метры)")]
+    [Header("РњРёРЅРёРјР°Р»СЊРЅС‹Р№ Рё РјР°РєСЃРёРјР°Р»СЊРЅС‹Р№ СЂР°Р·РјРµСЂС‹ (РјРµС‚СЂС‹)")]
     public float minRazmer = 0.3f;
     public float maxRazmer = 10f;
 
-    [Header("Плотность травинок на квадратный метр")]
+    [Header("РџР»РѕС‚РЅРѕСЃС‚СЊ С‚СЂР°РІРёРЅРѕРє РЅР° РєРІР°РґСЂР°С‚РЅС‹Р№ РјРµС‚СЂ")]
     public float plotnost = 7f;
 
-    [Header("Префаб травинки")]
+    [Header("РџСЂРµС„Р°Р± С‚СЂР°РІРёРЅРєРё")]
     public GameObject prefabTravinki;
 
-    [Header("Слой террейна")]
+    [Header("РЎР»РѕР№ С‚РµСЂСЂРµР№РЅР°")]
     public LayerMask maskaTerreina;
 
-    [Header("Контейнер для травинок (создаётся автоматически)")]
+    [Header("РљРѕРЅС‚РµР№РЅРµСЂ РґР»СЏ С‚СЂР°РІРёРЅРѕРє (СЃРѕР·РґР°С‘С‚СЃСЏ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё)")]
     public Transform kontejnerTravinok;
 
-    [Header("Сколько подквадратов по каждой оси (4 = 4x4, точнее = больше)")]
+    [Header("РЎРєРѕР»СЊРєРѕ РїРѕРґРєРІР°РґСЂР°С‚РѕРІ РїРѕ РєР°Р¶РґРѕР№ РѕСЃРё (4 = 4x4, С‚РѕС‡РЅРµРµ = Р±РѕР»СЊС€Рµ)")]
     public int podrazbienie = 4;
 
-    [Header("Запас по высоте для BoxCollider (для удобного raycast)")]
+    [Header("Р—Р°РїР°СЃ РїРѕ РІС‹СЃРѕС‚Рµ РґР»СЏ BoxCollider (РґР»СЏ СѓРґРѕР±РЅРѕРіРѕ raycast)")]
     public float vysotaKollaydera = 0.4f;
 
     private Mesh mesh;
@@ -62,13 +62,13 @@ public class GazonTile : MonoBehaviour
     private bool rastyagivaem = false;
     private GranRastyagivaniya gran = GranRastyagivaniya.Net;
 
-    // Состояние, зафиксированное на момент старта растягивания.
+    // РЎРѕСЃС‚РѕСЏРЅРёРµ, Р·Р°С„РёРєСЃРёСЂРѕРІР°РЅРЅРѕРµ РЅР° РјРѕРјРµРЅС‚ СЃС‚Р°СЂС‚Р° СЂР°СЃС‚СЏРіРёРІР°РЅРёСЏ.
     private Vector3 ishodnayaPozitsiya;
     private Quaternion ishodnyyRotation;
     private float shirinaSto;
     private float dlinaSto;
 
-    // Якорь - координата неподвижной грани в локальных осях газона.
+    // РЇРєРѕСЂСЊ - РєРѕРѕСЂРґРёРЅР°С‚Р° РЅРµРїРѕРґРІРёР¶РЅРѕР№ РіСЂР°РЅРё РІ Р»РѕРєР°Р»СЊРЅС‹С… РѕСЃСЏС… РіР°Р·РѕРЅР°.
     private float yakorLokalnyyX;
     private float yakorLokalnyyZ;
 
@@ -110,7 +110,7 @@ public class GazonTile : MonoBehaviour
         ObnovitKollayder();
     }
 
-    // Пересечение луча с горизонтальной плоскостью газона на высоте transform.position.y.
+    // РџРµСЂРµСЃРµС‡РµРЅРёРµ Р»СѓС‡Р° СЃ РіРѕСЂРёР·РѕРЅС‚Р°Р»СЊРЅРѕР№ РїР»РѕСЃРєРѕСЃС‚СЊСЋ РіР°Р·РѕРЅР° РЅР° РІС‹СЃРѕС‚Рµ transform.position.y.
     public Vector3 ProektirovatLuchNaPloskost(Vector3 nachalo, Vector3 napravlenie)
     {
         if (Mathf.Abs(napravlenie.y) < 0.001f)
@@ -127,10 +127,10 @@ public class GazonTile : MonoBehaviour
         return nachalo + t * napravlenie;
     }
 
-    // ===== Растягивание =====
+    // ===== Р Р°СЃС‚СЏРіРёРІР°РЅРёРµ =====
 
-    // tochkaPopadaniyaMirovaya - реальная точка попадания луча в BoxCollider.
-    // По ней определяется грань (ближайшая к точке в локальных X/Z).
+    // tochkaPopadaniyaMirovaya - СЂРµР°Р»СЊРЅР°СЏ С‚РѕС‡РєР° РїРѕРїР°РґР°РЅРёСЏ Р»СѓС‡Р° РІ BoxCollider.
+    // РџРѕ РЅРµР№ РѕРїСЂРµРґРµР»СЏРµС‚СЃСЏ РіСЂР°РЅСЊ (Р±Р»РёР¶Р°Р№С€Р°СЏ Рє С‚РѕС‡РєРµ РІ Р»РѕРєР°Р»СЊРЅС‹С… X/Z).
     public bool NachatRastyagivanie(Vector3 tochkaPopadaniyaMirovaya)
     {
         Vector3 mestnaya = transform.InverseTransformPoint(tochkaPopadaniyaMirovaya);
@@ -147,31 +147,31 @@ public class GazonTile : MonoBehaviour
         if (doPeredney < minDist) { minDist = doPeredney; gran = GranRastyagivaniya.Pered; }
         if (doZadney < minDist) { minDist = doZadney; gran = GranRastyagivaniya.Zad; }
 
-        // Фиксируем позицию, rotation и размеры на момент старта.
+        // Р¤РёРєСЃРёСЂСѓРµРј РїРѕР·РёС†РёСЋ, rotation Рё СЂР°Р·РјРµСЂС‹ РЅР° РјРѕРјРµРЅС‚ СЃС‚Р°СЂС‚Р°.
         ishodnayaPozitsiya = transform.position;
         ishodnyyRotation = transform.rotation;
         shirinaSto = shirina;
         dlinaSto = dlina;
 
-        // Якорь - координата НЕПОДВИЖНОЙ (противоположной) грани
-        // в локальных осях газона на момент старта.
-        // Локальные оси: передняя = -dlinaSto/2, задняя = +dlinaSto/2,
-        // левая = -shirinaSto/2, правая = +shirinaSto/2.
+        // РЇРєРѕСЂСЊ - РєРѕРѕСЂРґРёРЅР°С‚Р° РќР•РџРћР”Р’РР–РќРћР™ (РїСЂРѕС‚РёРІРѕРїРѕР»РѕР¶РЅРѕР№) РіСЂР°РЅРё
+        // РІ Р»РѕРєР°Р»СЊРЅС‹С… РѕСЃСЏС… РіР°Р·РѕРЅР° РЅР° РјРѕРјРµРЅС‚ СЃС‚Р°СЂС‚Р°.
+        // Р›РѕРєР°Р»СЊРЅС‹Рµ РѕСЃРё: РїРµСЂРµРґРЅСЏСЏ = -dlinaSto/2, Р·Р°РґРЅСЏСЏ = +dlinaSto/2,
+        // Р»РµРІР°СЏ = -shirinaSto/2, РїСЂР°РІР°СЏ = +shirinaSto/2.
         if (gran == GranRastyagivaniya.Pravo)
         {
-            yakorLokalnyyX = -shirinaSto / 2f; // неподвижна левая
+            yakorLokalnyyX = -shirinaSto / 2f; // РЅРµРїРѕРґРІРёР¶РЅР° Р»РµРІР°СЏ
         }
         else if (gran == GranRastyagivaniya.Levo)
         {
-            yakorLokalnyyX = shirinaSto / 2f; // неподвижна правая
+            yakorLokalnyyX = shirinaSto / 2f; // РЅРµРїРѕРґРІРёР¶РЅР° РїСЂР°РІР°СЏ
         }
         else if (gran == GranRastyagivaniya.Pered)
         {
-            yakorLokalnyyZ = dlinaSto / 2f; // неподвижна задняя
+            yakorLokalnyyZ = dlinaSto / 2f; // РЅРµРїРѕРґРІРёР¶РЅР° Р·Р°РґРЅСЏСЏ
         }
         else if (gran == GranRastyagivaniya.Zad)
         {
-            yakorLokalnyyZ = -dlinaSto / 2f; // неподвижна передняя
+            yakorLokalnyyZ = -dlinaSto / 2f; // РЅРµРїРѕРґРІРёР¶РЅР° РїРµСЂРµРґРЅСЏСЏ
         }
 
         if (kontejnerTravinok != null)
@@ -187,16 +187,16 @@ public class GazonTile : MonoBehaviour
     {
         if (!rastyagivaem) return;
 
-        // Мировая точка под лучом на горизонтальной плоскости газона.
+        // РњРёСЂРѕРІР°СЏ С‚РѕС‡РєР° РїРѕРґ Р»СѓС‡РѕРј РЅР° РіРѕСЂРёР·РѕРЅС‚Р°Р»СЊРЅРѕР№ РїР»РѕСЃРєРѕСЃС‚Рё РіР°Р·РѕРЅР°.
         Vector3 toMirovaya = ProektirovatLuchNaPloskost(nachaloLucha, napravlenieLucha);
 
-        // Переводим в локальные оси газона ОТНОСИТЕЛЬНО исходной позиции
-        // и исходного rotation. Это ключ: не зависим от поворотов и от
-        // текущего transform.position (он будет смещаться по X/Z).
+        // РџРµСЂРµРІРѕРґРёРј РІ Р»РѕРєР°Р»СЊРЅС‹Рµ РѕСЃРё РіР°Р·РѕРЅР° РћРўРќРћРЎРРўР•Р›Р¬РќРћ РёСЃС…РѕРґРЅРѕР№ РїРѕР·РёС†РёРё
+        // Рё РёСЃС…РѕРґРЅРѕРіРѕ rotation. Р­С‚Рѕ РєР»СЋС‡: РЅРµ Р·Р°РІРёСЃРёРј РѕС‚ РїРѕРІРѕСЂРѕС‚РѕРІ Рё РѕС‚
+        // С‚РµРєСѓС‰РµРіРѕ transform.position (РѕРЅ Р±СѓРґРµС‚ СЃРјРµС‰Р°С‚СЊСЃСЏ РїРѕ X/Z).
         Vector3 smeshchenie = toMirovaya - ishodnayaPozitsiya;
         Vector3 lokalnaya = Quaternion.Inverse(ishodnyyRotation) * smeshchenie;
 
-        // Новый локальный центр газона (Y = 0, X/Z - по грани).
+        // РќРѕРІС‹Р№ Р»РѕРєР°Р»СЊРЅС‹Р№ С†РµРЅС‚СЂ РіР°Р·РѕРЅР° (Y = 0, X/Z - РїРѕ РіСЂР°РЅРё).
         Vector3 novyyLokalnyyCentr = Vector3.zero;
 
         switch (gran)
@@ -222,8 +222,8 @@ public class GazonTile : MonoBehaviour
                 break;
         }
 
-        // Мировая позиция нового центра. Y фиксирован (исходный),
-        // чтобы газон не "дышал" по высоте во время растягивания.
+        // РњРёСЂРѕРІР°СЏ РїРѕР·РёС†РёСЏ РЅРѕРІРѕРіРѕ С†РµРЅС‚СЂР°. Y С„РёРєСЃРёСЂРѕРІР°РЅ (РёСЃС…РѕРґРЅС‹Р№),
+        // С‡С‚РѕР±С‹ РіР°Р·РѕРЅ РЅРµ "РґС‹С€Р°Р»" РїРѕ РІС‹СЃРѕС‚Рµ РІРѕ РІСЂРµРјСЏ СЂР°СЃС‚СЏРіРёРІР°РЅРёСЏ.
         Vector3 novayaMirovayaPozitsiya = ishodnayaPozitsiya + ishodnyyRotation * novyyLokalnyyCentr;
         novayaMirovayaPozitsiya.y = ishodnayaPozitsiya.y;
 
@@ -240,7 +240,7 @@ public class GazonTile : MonoBehaviour
         rastyagivaem = false;
         gran = GranRastyagivaniya.Net;
 
-        // Прилипаем к террейну по центру один раз, после завершения.
+        // РџСЂРёР»РёРїР°РµРј Рє С‚РµСЂСЂРµР№РЅСѓ РїРѕ С†РµРЅС‚СЂСѓ РѕРґРёРЅ СЂР°Р·, РїРѕСЃР»Рµ Р·Р°РІРµСЂС€РµРЅРёСЏ.
         Vector3 centr = transform.position;
         float vysotaCentra = PoluchitVisotuTerreina(centr);
         transform.position = new Vector3(centr.x, vysotaCentra, centr.z);
@@ -255,7 +255,7 @@ public class GazonTile : MonoBehaviour
         RassaditTravinki();
     }
 
-    // ===== Построение =====
+    // ===== РџРѕСЃС‚СЂРѕРµРЅРёРµ =====
 
     private void PostroitMesh()
     {
@@ -365,5 +365,9 @@ public class GazonTile : MonoBehaviour
         {
             podsvetka.ObnovitPodsvetku();
         }
+    }
+    void OnDestroy()
+    {
+        if (mesh != null) Destroy(mesh);
     }
 }

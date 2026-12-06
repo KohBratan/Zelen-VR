@@ -86,6 +86,13 @@ public class UniversalSekciya : MonoBehaviour
         return mirovaya.y;
     }
 
+    public void ObnovitPodlozhku()
+    {
+        if (mesh == null) return;
+        PostroitPodlozhku();
+        ObnovitKollayder();
+    }
+
     private void PostroitPodlozhku()
     {
         mesh.Clear();
@@ -128,6 +135,7 @@ public class UniversalSekciya : MonoBehaviour
         mesh.vertices = verts;
         mesh.triangles = triangles;
         mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
     }
 
     private void ObnovitKollayder()

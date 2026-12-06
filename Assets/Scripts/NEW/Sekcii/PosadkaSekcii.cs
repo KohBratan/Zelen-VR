@@ -24,6 +24,7 @@ public class PosadkaSekcii : MonoBehaviour
     private GameObject prizrak;
     private Vector3 tochkaPopadaniya;
     private GameObject prefabSekcii;
+    private Vector3 poslednyayaPozitsiyaPrizraka;
     private bool mozhnoPostavit = false;
 
     void Awake()
@@ -155,7 +156,8 @@ public class PosadkaSekcii : MonoBehaviour
     {
         if (prizrak == null)
         {
-            prizrak = Instantiate(prefab);
+            prizrak = Instantiate(prefab, pos, Quaternion.identity);
+            poslednyayaPozitsiyaPrizraka = pos;
             prizrak.name = "Prizrak_Sekcii";
             UniversalSekciya sek = prizrak.GetComponent<UniversalSekciya>();
             if (sek != null) sek.etoPrizrak = true;
@@ -164,10 +166,17 @@ public class PosadkaSekcii : MonoBehaviour
             Collider[] cols = prizrak.GetComponentsInChildren<Collider>(true);
             foreach (var c in cols) c.enabled = false;
 
-            foreach (var r in prizrak.GetComponentsInChildren<Renderer>()) r.material = materialPrizraka;
+            if (materialPrizraka != null)
+                foreach (var r in prizrak.GetComponentsInChildren<Renderer>()) r.sharedMaterial = materialPrizraka;
         }
         prizrak.SetActive(true);
         prizrak.transform.position = pos;
+        if ((pos - poslednyayaPozitsiyaPrizraka).sqrMagnitude >= 0.01f)
+        {
+            UniversalSekciya sek = prizrak.GetComponent<UniversalSekciya>();
+            if (sek != null) sek.ObnovitPodlozhku();
+            poslednyayaPozitsiyaPrizraka = pos;
+        }
     }
 
     private void UnichtozhitPrizrak() { if (prizrak != null) { Destroy(prizrak); prizrak = null; } }
