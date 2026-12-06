@@ -54,6 +54,7 @@ public class VyborNasazhdeniya : MonoBehaviour
         if (prefabIndikatoraLastika != null)
         {
             indikatorLastika = Instantiate(prefabIndikatoraLastika);
+            foreach (var col in indikatorLastika.GetComponentsInChildren<Collider>(true)) col.enabled = false;
             indikatorLastika.SetActive(false);
         }
     }
@@ -81,7 +82,8 @@ public class VyborNasazhdeniya : MonoBehaviour
     public void VklyuchitRezhimLastika()
     {
         rezhimLastika = true;
-        if (indikatorLastika != null) indikatorLastika.SetActive(true);
+        vremyaSleduyuschegoUdaleniya = 0f;
+        if (indikatorLastika != null) indikatorLastika.SetActive(false);
     }
 
     public void VyklyuchitRezhimLastika()
@@ -105,10 +107,12 @@ public class VyborNasazhdeniya : MonoBehaviour
                 float radius = skriptPosadkiCvetov != null ? skriptPosadkiCvetov.diametrKisti : 0.5f;
                 if (indikatorLastika != null)
                 {
+                    indikatorLastika.SetActive(true);
                     indikatorLastika.transform.position = hitLastika.point + Vector3.up * 0.02f;
                     indikatorLastika.transform.localScale = new Vector3(radius, 0.01f, radius);
                 }
             }
+            else if (indikatorLastika != null) indikatorLastika.SetActive(false);
             luch.enabled = true; luch.SetPosition(0, nachalo); luch.SetPosition(1, konets);
             UstanovitTsvetLucha(Color.magenta);
             return;
@@ -232,7 +236,10 @@ public class VyborNasazhdeniya : MonoBehaviour
         if (rastyagivaemayaSekciya != null) { rastyagivaemayaSekciya.ZakonchitRastyagivanie(); rastyagivaemayaSekciya = null; }
         if (rastyagivaemayaKlumba != null) { rastyagivaemayaKlumba.ZakonchitRastyagivanie(); rastyagivaemayaKlumba = null; }
 
-        navedennoe = null; navedennayaChast = null; vybrannoe = null; peremeshchaemyi = null;
+        navedennoe = null; navedennayaChast = null; vybrannoe = null;
+        if (peremeshchaemyi != null && peremeshchaemyi.TryGetComponent<GazonTile>(out var gt)) gt.Postroit();
+        peremeshchaemyi = null;
+        estTochka = false;
         VyklyuchitRezhimLastika();
         if (inventar != null && inventar.tekushiyObyekt != null) inventar.UstanovitTekushiyObyekt(null);
     }
@@ -257,7 +264,7 @@ public class VyborNasazhdeniya : MonoBehaviour
             if (Time.time >= vremyaSleduyuschegoUdaleniya && Physics.Raycast(start.position, start.forward, out RaycastHit hitLast, dlinaLucha, ~0, QueryTriggerInteraction.Ignore))
             {
                 float radius = skriptPosadkiCvetov != null ? (skriptPosadkiCvetov.diametrKisti / 2f) : 0.25f;
-                Collider[] cols = Physics.OverlapSphere(hitLast.point, radius);
+                Collider[] cols = Physics.OverlapSphere(hitLast.point, Mathf.Max(0f, radius), ~0, QueryTriggerInteraction.Ignore);
 
                 foreach (var col in cols)
                 {

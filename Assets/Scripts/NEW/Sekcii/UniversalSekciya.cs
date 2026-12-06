@@ -72,6 +72,13 @@ public class UniversalSekciya : MonoBehaviour
         }
     }
 
+    public void ZamenitRastenie(GameObject staroe, GameObject novoe)
+    {
+        derevya.Remove(staroe);
+        kusty.Remove(staroe);
+        DobavitRastenie(novoe);
+    }
+
     private float PoluchitVisotuTerreina(Vector3 mirovaya)
     {
         if (Physics.Raycast(mirovaya + Vector3.up * 100f, Vector3.down, out RaycastHit hit, 200f, maskaTerreina))

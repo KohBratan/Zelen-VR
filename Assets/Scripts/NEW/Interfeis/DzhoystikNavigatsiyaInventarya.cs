@@ -217,7 +217,7 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
     private bool ElementDostupen(int indeks)
     {
         Selectable element = elementyMenu[indeks];
-        return element != null && element.gameObject.activeInHierarchy && element.interactable;
+        return element != null && element.isActiveAndEnabled && element.IsInteractable();
     }
 
     private int NaytiPervyiDostupniyIndeks()
@@ -253,7 +253,7 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
         }
         if (elementyMenu == null || tekushiyIndeks >= elementyMenu.Length) return;
         Button knopka = elementyMenu[tekushiyIndeks] as Button;
-        if (knopka != null && knopka.interactable) knopka.onClick.Invoke();
+        if (knopka != null && knopka.isActiveAndEnabled && knopka.IsInteractable()) knopka.onClick.Invoke();
     }
 
     // ===== Публичный API панели замены =====
@@ -358,6 +358,8 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
                 nas.sourcePrefab = prefabNovogoVida;
                 nas.zafiksirovano = zafiks;
             }
+            UniversalSekciya sekciya = zamenyaemyiObyekt.GetComponentInParent<UniversalSekciya>();
+            if (sekciya != null && nas != null) sekciya.ZamenitRastenie(zamenyaemyiObyekt.gameObject, novoe);
             Destroy(zamenyaemyiObyekt.gameObject);
             if (inventar != null && nas != null) inventar.UstanovitTekushiyObyekt(nas);
             Debug.Log("Заменено на вид: " + (nas != null ? nas.vidNasazhdeniya : novoe.name));
