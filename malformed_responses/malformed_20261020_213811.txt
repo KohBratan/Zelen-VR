@@ -1,9 +1,0 @@
-=== DIAGNOSIS ===
-Format errors:
-- TEXT AFTER TOOL CALL: You have 1 line(s) of text AFTER the tool call block. After the tool name and its arguments, you MUST STOP. Do NOT write anything else. Extra text found:
-git rev-parse --short develop Volodya67 origin/Volodya67 origin/develop
-
-=== CONTENT ===
-Shell
-git log --oneline develop..Volodya67
-git rev-parse --short develop Volodya67 origin/Volodya67 origin/develop

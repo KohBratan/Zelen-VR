@@ -1,9 +1,0 @@
-=== DIAGNOSIS ===
-Format errors:
-- TEXT AFTER TOOL CALL: You have 1 line(s) of text AFTER the tool call block. After the tool name and its arguments, you MUST STOP. Do NOT write anything else. Extra text found:
-20.10.2026,Wednesday,Russia,Web,English
-
-=== CONTENT ===
-Shell
-dir /s /b Assets\Scripts
-20.10.2026,Wednesday,Russia,Web,English

@@ -24,3 +24,7 @@ Thumbs.db
 # Отладочные логи
 /agent_debug.log
 /network_debug.log
+
+# Временные файлы инструментов разработки
+/chats/
+/malformed_responses/
