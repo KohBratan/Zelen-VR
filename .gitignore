@@ -10,6 +10,7 @@ UserSettings/
 # Файлы Visual Studio
 *.csproj
 *.sln
+*.slnx
 *.suo
 *.user
 
