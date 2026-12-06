@@ -26,6 +26,9 @@ public class UniversalSekciya : MonoBehaviour
 
     private List<GameObject> derevya = new List<GameObject>();
     private List<GameObject> kusty = new List<GameObject>();
+    private List<GameObject> vybrannyeDerevya;
+    private List<GameObject> vybrannyeKusty;
+    private float plotnostSekcii;
 
     private bool rastyagivaem = false;
     private GranRastyagivaniya gran = GranRastyagivaniya.Net;
@@ -46,17 +49,24 @@ public class UniversalSekciya : MonoBehaviour
     {
         PostroitPodlozhku();
         ObnovitKollayder();
-        if (!etoPrizrak) ZapolnitPustotu();
+        if (!etoPrizrak)
+        {
+            vybrannyeDerevya = VyborSekcii.Derevya.FindAll(p => p != null);
+            vybrannyeKusty = VyborSekcii.Kusty.FindAll(p => p != null);
+            plotnostSekcii = Mathf.Clamp01(VyborSekcii.Plotnost);
+            ZapolnitPustotu();
+        }
     }
 
     // ÍÎÂÛÉ ÌÅÒÎÄ: Äîáàâëåíèå ðàñòåíèÿ, ïîñàæåííîãî âðó÷íóþ
     public void DobavitRastenie(GameObject obj)
     {
+        if (obj == null) return;
         Nasazhdenie nas = obj.GetComponent<Nasazhdenie>();
         if (nas != null)
         {
-            if (nas.kategoriya == "Деревья") derevya.Add(obj);
-            else if (nas.kategoriya == "Кусты") kusty.Add(obj);
+            if (nas.kategoriya == "Деревья" && !derevya.Contains(obj)) derevya.Add(obj);
+            else if (nas.kategoriya == "Кусты" && !kusty.Contains(obj)) kusty.Add(obj);
 
             obj.transform.SetParent(transform);
         }
@@ -123,18 +133,25 @@ public class UniversalSekciya : MonoBehaviour
 
     private void ZapolnitPustotu()
     {
-        float area = shirina * dlina;
-        int maxTreesSlots = Mathf.FloorToInt(area / (shagDerevya * shagDerevya));
-        int maxBushesSlots = Mathf.FloorToInt(area / (shagKusty * shagKusty));
+        if (etoPrizrak || vybrannyeDerevya == null || vybrannyeKusty == null) return;
+        derevya.RemoveAll(p => p == null);
+        kusty.RemoveAll(p => p == null);
+        vybrannyeDerevya.RemoveAll(p => p == null);
+        vybrannyeKusty.RemoveAll(p => p == null);
+        float area = Mathf.Max(0f, shirina * dlina);
+        float treeStep = Mathf.Max(0.1f, shagDerevya);
+        float bushStep = Mathf.Max(0.1f, shagKusty);
+        int maxTreesSlots = Mathf.FloorToInt(area / (treeStep * treeStep));
+        int maxBushesSlots = Mathf.FloorToInt(area / (bushStep * bushStep));
 
-        int targetTrees = Mathf.RoundToInt(maxTreesSlots * VyborSekcii.Plotnost);
-        int targetBushes = Mathf.RoundToInt(maxBushesSlots * VyborSekcii.Plotnost);
+        int targetTrees = Mathf.RoundToInt(maxTreesSlots * plotnostSekcii);
+        int targetBushes = Mathf.RoundToInt(maxBushesSlots * plotnostSekcii);
 
-        if (VyborSekcii.Derevya.Count > 0)
+        if (vybrannyeDerevya.Count > 0)
         {
             int treesToAdd = targetTrees - derevya.Count;
             int attempts = 0;
-            while (treesToAdd > 0 && attempts < maxTreesSlots * 30)
+            while (treesToAdd > 0 && attempts < 128)
             {
                 attempts++;
                 float lx = Random.Range(-shirina / 2f, shirina / 2f);
@@ -145,27 +162,30 @@ public class UniversalSekciya : MonoBehaviour
                 bool tooClose = false;
                 foreach (var d in derevya)
                 {
-                    if (d != null && Vector3.Distance(d.transform.position, pos) < shagDerevya) { tooClose = true; break; }
+                    if (d != null && Vector3.Distance(d.transform.position, pos) < treeStep) { tooClose = true; break; }
                 }
 
                 if (!tooClose)
                 {
-                    GameObject prefab = VyborSekcii.Derevya[Random.Range(0, VyborSekcii.Derevya.Count)];
+                    GameObject prefab = vybrannyeDerevya[Random.Range(0, vybrannyeDerevya.Count)];
                     if (prefab != null)
                     {
                         GameObject obj = Instantiate(prefab, pos, Quaternion.Euler(0, Random.Range(0f, 360f), 0), transform);
+                        Nasazhdenie nas = obj.GetComponent<Nasazhdenie>();
+                        if (nas != null) nas.sourcePrefab = prefab;
                         derevya.Add(obj);
                         treesToAdd--;
+                        attempts = 0;
                     }
                 }
             }
         }
 
-        if (VyborSekcii.Kusty.Count > 0)
+        if (vybrannyeKusty.Count > 0)
         {
             int bushesToAdd = targetBushes - kusty.Count;
             int attempts = 0;
-            while (bushesToAdd > 0 && attempts < maxBushesSlots * 30)
+            while (bushesToAdd > 0 && attempts < 128)
             {
                 attempts++;
                 float lx = Random.Range(-shirina / 2f, shirina / 2f);
@@ -176,7 +196,7 @@ public class UniversalSekciya : MonoBehaviour
                 bool tooClose = false;
                 foreach (var b in kusty)
                 {
-                    if (b != null && Vector3.Distance(b.transform.position, pos) < shagKusty) { tooClose = true; break; }
+                    if (b != null && Vector3.Distance(b.transform.position, pos) < bushStep) { tooClose = true; break; }
                 }
 
                 if (!tooClose)
@@ -189,12 +209,15 @@ public class UniversalSekciya : MonoBehaviour
 
                 if (!tooClose)
                 {
-                    GameObject prefab = VyborSekcii.Kusty[Random.Range(0, VyborSekcii.Kusty.Count)];
+                    GameObject prefab = vybrannyeKusty[Random.Range(0, vybrannyeKusty.Count)];
                     if (prefab != null)
                     {
                         GameObject obj = Instantiate(prefab, pos, Quaternion.Euler(0, Random.Range(0f, 360f), 0), transform);
+                        Nasazhdenie nas = obj.GetComponent<Nasazhdenie>();
+                        if (nas != null) nas.sourcePrefab = prefab;
                         kusty.Add(obj);
                         bushesToAdd--;
+                        attempts = 0;
                     }
                 }
             }
@@ -313,6 +336,9 @@ public class UniversalSekciya : MonoBehaviour
             }
         }
 
+        if (Mathf.Abs(shirina - tmpShirina) < 0.01f &&
+            Mathf.Abs(dlina - tmpDlina) < 0.01f &&
+            (novayaMirovayaPozitsiya - transform.position).sqrMagnitude < 0.0001f) return;
         shirina = tmpShirina;
         dlina = tmpDlina;
         transform.position = novayaMirovayaPozitsiya;
@@ -320,7 +346,7 @@ public class UniversalSekciya : MonoBehaviour
         Vector3 delta = novayaMirovayaPozitsiya - starayaPozitsiya;
         if (delta.sqrMagnitude > 0.000001f)
         {
-            Vector3 localDelta = Quaternion.Inverse(transform.rotation) * delta;
+            Vector3 localDelta = transform.InverseTransformVector(delta);
             foreach (var d in derevya) if (d != null) d.transform.localPosition -= localDelta;
             foreach (var k in kusty) if (k != null) k.transform.localPosition -= localDelta;
         }
@@ -328,7 +354,6 @@ public class UniversalSekciya : MonoBehaviour
         PostroitPodlozhku();
         ObnovitKollayder();
         UdalitZaGranitsami();
-        ZapolnitPustotu();
     }
 
     // Ïðèæèìàåò âñå äåðåâüÿ è êóñòû ñåêöèè ê ïîâåðõíîñòè çåìëè.
@@ -381,6 +406,12 @@ public class UniversalSekciya : MonoBehaviour
 
         PostroitPodlozhku();
         ObnovitKollayder();
+        ZapolnitPustotu();
         PrizhatRasteniyaKZemle();
+    }
+
+    void OnDestroy()
+    {
+        if (mesh != null) Destroy(mesh);
     }
 }
