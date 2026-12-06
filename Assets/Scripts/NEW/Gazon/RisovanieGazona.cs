@@ -5,36 +5,36 @@ using System.Collections.Generic;
 [RequireComponent(typeof(LineRenderer))]
 public class RisovanieGazona : MonoBehaviour
 {
-    [Header("Откуда идёт луч (если пусто - сам объект)")]
+    [Header("ГЋГІГЄГіГ¤Г  ГЁГ¤ВёГІ Г«ГіГ· (ГҐГ±Г«ГЁ ГЇГіГ±ГІГ® - Г±Г Г¬ Г®ГЎГєГҐГЄГІ)")]
     public Transform tochkaStarta;
 
-    [Header("Слой террейна")]
+    [Header("Г‘Г«Г®Г© ГІГҐГ°Г°ГҐГ©Г­Г ")]
     public LayerMask maskaTerreina;
 
-    [Header("Длина луча")]
+    [Header("Г„Г«ГЁГ­Г  Г«ГіГ·Г ")]
     public float dlinaLucha = 30f;
 
-    [Header("Размер ячейки сетки (метры)")]
+    [Header("ГђГ Г§Г¬ГҐГ° ГїГ·ГҐГ©ГЄГЁ Г±ГҐГІГЄГЁ (Г¬ГҐГІГ°Г»)")]
     public float razmerYacheyki = 1f;
 
-    [Header("Контейнер для газонов (необязательно)")]
+    [Header("ГЉГ®Г­ГІГҐГ©Г­ГҐГ° Г¤Г«Гї ГЈГ Г§Г®Г­Г®Гў (Г­ГҐГ®ГЎГїГ§Г ГІГҐГ«ГјГ­Г®)")]
     public Transform kontejnerGazonov;
 
-    [Header("Материал луча и материал призрака")]
+    [Header("ГЊГ ГІГҐГ°ГЁГ Г« Г«ГіГ·Г  ГЁ Г¬Г ГІГҐГ°ГЁГ Г« ГЇГ°ГЁГ§Г°Г ГЄГ ")]
     public Material materialLucha;
     public Material materialPrizraka;
 
-    [Header("Отдельный префаб-призрак (если пусто - создаётся Quad 1x1)")]
+    [Header("ГЋГІГ¤ГҐГ«ГјГ­Г»Г© ГЇГ°ГҐГґГ ГЎ-ГЇГ°ГЁГ§Г°Г ГЄ (ГҐГ±Г«ГЁ ГЇГіГ±ГІГ® - Г±Г®Г§Г¤Г ВёГІГ±Гї Quad 1x1)")]
     public GameObject prefabPrizraka;
 
-    [Header("Цвет луча: попал на свободную ячейку / не попал или ячейка занята")]
+    [Header("Г–ГўГҐГІ Г«ГіГ·Г : ГЇГ®ГЇГ Г« Г­Г  Г±ГўГ®ГЎГ®Г¤Г­ГіГѕ ГїГ·ГҐГ©ГЄГі / Г­ГҐ ГЇГ®ГЇГ Г« ГЁГ«ГЁ ГїГ·ГҐГ©ГЄГ  Г§Г Г­ГїГІГ ")]
     public Color tsvetPopal = Color.green;
     public Color tsvetNePopal = Color.red;
 
-    [Header("Весь asset с действиями")]
+    [Header("Г‚ГҐГ±Гј asset Г± Г¤ГҐГ©Г±ГІГўГЁГїГ¬ГЁ")]
     public InputActionAsset naborDeistvii;
 
-    [Header("Карта и имя действия триггера (Button)")]
+    [Header("ГЉГ Г°ГІГ  ГЁ ГЁГ¬Гї Г¤ГҐГ©Г±ГІГўГЁГї ГІГ°ГЁГЈГЈГҐГ°Г  (Button)")]
     public string imyaKarty = "XRI Left Interaction";
     public string imyaDeistviya = "PaintGazon";
 
@@ -78,6 +78,7 @@ public class RisovanieGazona : MonoBehaviour
 
     void OnDisable()
     {
+        risuem = false;
         if (deistvieRisovaniya != null)
         {
             deistvieRisovaniya.performed -= NachatRisovanie;
@@ -91,12 +92,13 @@ public class RisovanieGazona : MonoBehaviour
 
     void LateUpdate()
     {
-        if (SostoyanieMenyu.AnyMenuOpen) { luch.enabled = false; SpryatatPrizrak(); return; }
+        if (SostoyanieMenyu.AnyMenuOpen) { risuem = false; luch.enabled = false; SpryatatPrizrak(); return; }
         GameObject prefab = VyborInstrumenta.TekushiyPrefab;
         bool etoGazon = prefab != null && prefab.GetComponent<GazonTile>() != null;
 
-        if (!etoGazon)
+        if (!etoGazon || razmerYacheyki <= 0f)
         {
+            risuem = false;
             luch.enabled = false;
             SpryatatPrizrak();
             return;
@@ -121,9 +123,10 @@ public class RisovanieGazona : MonoBehaviour
 
             Vector3 tsentr = new Vector3((x + 0.5f) * razmerYacheyki, hit.point.y, (z + 0.5f) * razmerYacheyki);
 
-            bool mozhnoStavit = yacheykaSvobodna;
+            bool estZemlya = (maskaTerreina.value & (1 << hit.collider.gameObject.layer)) != 0;
+            bool mozhnoStavit = yacheykaSvobodna && (estZemlya || hit.collider.GetComponentInParent<KlumbaTile>() != null);
 
-            // ПРОВЕРКА: Если навелись на клумбу, проверяем, влезает ли квадрат газона целиком
+            // ГЏГђГЋГ‚Г…ГђГЉГЂ: Г…Г±Г«ГЁ Г­Г ГўГҐГ«ГЁГ±Гј Г­Г  ГЄГ«ГіГ¬ГЎГі, ГЇГ°Г®ГўГҐГ°ГїГҐГ¬, ГўГ«ГҐГ§Г ГҐГІ Г«ГЁ ГЄГўГ Г¤Г°Г ГІ ГЈГ Г§Г®Г­Г  Г¶ГҐГ«ГЁГЄГ®Г¬
             KlumbaTile klumba = hit.collider.GetComponentInParent<KlumbaTile>();
             if (klumba != null)
             {
@@ -133,7 +136,7 @@ public class RisovanieGazona : MonoBehaviour
                     tsentr + new Vector3(half, 0, -half), tsentr + new Vector3(-half, 0, -half)
                 };
 
-                // ИСПРАВЛЕНИЕ: Увеличили отступ до 20 см (0.2f), чтобы газон не залезал на забор
+                // Г€Г‘ГЏГђГЂГ‚Г‹Г…ГЌГ€Г…: Г“ГўГҐГ«ГЁГ·ГЁГ«ГЁ Г®ГІГ±ГІГіГЇ Г¤Г® 20 Г±Г¬ (0.2f), Г·ГІГ®ГЎГ» ГЈГ Г§Г®Г­ Г­ГҐ Г§Г Г«ГҐГ§Г Г« Г­Г  Г§Г ГЎГ®Г°
                 float otstup = klumba.tolshinaZabora + 0.2f;
                 float maxX = (klumba.shirina / 2f) - otstup;
                 float maxZ = (klumba.dlina / 2f) - otstup;
@@ -143,7 +146,7 @@ public class RisovanieGazona : MonoBehaviour
                     Vector3 localPos = klumba.transform.InverseTransformPoint(c);
                     if (Mathf.Abs(localPos.x) > maxX || Mathf.Abs(localPos.z) > maxZ)
                     {
-                        mozhnoStavit = false; // Газон вылезает за забор - запрещаем!
+                        mozhnoStavit = false; // ГѓГ Г§Г®Г­ ГўГ»Г«ГҐГ§Г ГҐГІ Г§Г  Г§Г ГЎГ®Г° - Г§Г ГЇГ°ГҐГ№Г ГҐГ¬!
                         break;
                     }
                 }
@@ -179,6 +182,8 @@ public class RisovanieGazona : MonoBehaviour
     private void NachatRisovanie(InputAction.CallbackContext context)
     {
         if (SostoyanieMenyu.AnyMenuOpen) return;
+        GameObject prefab = VyborInstrumenta.TekushiyPrefab;
+        if (prefab == null || prefab.GetComponent<GazonTile>() == null || razmerYacheyki <= 0f) return;
         risuem = true;
     }
     private void ZakonchitRisovanie(InputAction.CallbackContext context) { risuem = false; }
