@@ -89,7 +89,10 @@ public class KlumbaTile : MonoBehaviour
             {
                 Transform child = kontejnerCvetov.GetChild(i);
                 Nasazhdenie nas = child.GetComponent<Nasazhdenie>();
-                if (nas != null && nas.kategoriya != "Цветы")
+
+                // ИСПРАВЛЕНИЕ: Удаляем только секции (если вдруг попали) или объекты без паспорта.
+                // Деревья и кусты (категория != "Цветы") больше не удаляются.
+                if (nas == null || nas.kategoriya == "Секции")
                 {
                     Debug.LogError($"[KlumbaTile] Турникет удалил посторонний объект: {child.name}");
                     Destroy(child.gameObject);
@@ -103,6 +106,75 @@ public class KlumbaTile : MonoBehaviour
         PostroitMesh();
         ObnovitKollayder();
         ObnovitZabor();
+    }
+
+    // Принять растение в клумбу. После этого оно двигается вместе с клумбой.
+    public void DobavitRastenie(GameObject obj)
+    {
+        if (obj == null) return;
+
+        if (kontejnerCvetov == null)
+        {
+            GameObject go = new GameObject("Cvety");
+            go.transform.SetParent(transform, false);
+            kontejnerCvetov = go.transform;
+        }
+
+        obj.transform.SetParent(kontejnerCvetov, true);
+    }
+
+    // Подобрать растения, уже стоящие внутри клумбы, но пока не являющиеся её детьми.
+    // Нужно для старых посадок и для случаев, когда растение положили другим скриптом.
+    public void PodobratRasteniya()
+    {
+        if (kontejnerCvetov == null)
+        {
+            GameObject go = new GameObject("Cvety");
+            go.transform.SetParent(transform, false);
+            kontejnerCvetov = go.transform;
+        }
+
+        Vector3 masshtab = transform.lossyScale;
+        Vector3 half = new Vector3(
+            Mathf.Max(shirina * Mathf.Abs(masshtab.x), 0.2f) / 2f,
+            2f,
+            Mathf.Max(dlina * Mathf.Abs(masshtab.z), 0.2f) / 2f);
+        Collider[] kollajdery = Physics.OverlapBox(
+            transform.position + Vector3.up * 0.5f,
+            half,
+            transform.rotation,
+            ~0,
+            QueryTriggerInteraction.Ignore);
+
+        foreach (Collider c in kollajdery)
+        {
+            if (c == null) continue;
+            if (c.transform == transform || c.transform.IsChildOf(transform)) continue;
+
+            // Чужие клумбы и секции не трогаем.
+            if (c.GetComponentInParent<KlumbaTile>() != null) continue;
+            if (c.GetComponentInParent<UniversalSekciya>() != null) continue;
+
+            Nasazhdenie nas = c.GetComponentInParent<Nasazhdenie>();
+            if (nas == null) continue;
+            if (nas.transform == transform || nas.transform.IsChildOf(kontejnerCvetov)) continue;
+
+            if (nas.kategoriya != "Деревья" && nas.kategoriya != "Кусты" && nas.kategoriya != "Цветы") continue;
+
+            // Проверяем, что основание растения действительно внутри клумбы.
+            Vector3 lokalnaya = transform.InverseTransformPoint(nas.transform.position);
+            float zapas = 0.15f;
+            if (Mathf.Abs(lokalnaya.x) > shirina / 2f + zapas || Mathf.Abs(lokalnaya.z) > dlina / 2f + zapas) continue;
+
+            nas.transform.SetParent(kontejnerCvetov, true);
+        }
+    }
+
+    // Вернуть позицию с высотой рельефа под ней.
+    public Vector3 PoluchitPozitsiyuNaTerreine(Vector3 pozitsiya)
+    {
+        pozitsiya.y = PoluchitVisotuTerreina(pozitsiya);
+        return pozitsiya;
     }
 
     private float PoluchitVisotuTerreina(Vector3 mirovaya)
@@ -193,6 +265,11 @@ public class KlumbaTile : MonoBehaviour
 
         foreach (Transform child in kontejnerCvetov)
         {
+            // Деревья и кусты могли попасть в контейнер при перетаскивании.
+            // Их не удаляем, иначе клумба потеряет растение при изменении размера.
+            Nasazhdenie nas = child.GetComponent<Nasazhdenie>();
+            if (nas != null && nas.kategoriya != "Цветы") continue;
+
             Vector3 localPos = child.localPosition;
             if (Mathf.Abs(localPos.x) > halfX || Mathf.Abs(localPos.z) > halfZ) udalit.Add(child.gameObject);
         }
@@ -346,8 +423,11 @@ public class KlumbaTile : MonoBehaviour
         gran = GranRastyagivaniya.Net;
 
         Vector3 centr = transform.position;
-        float vysotaCentra = PoluchitVisotuTerreina(centr);
+        float vysotaCentra = PoluchitVisutuTerreina(centr);
         transform.position = new Vector3(centr.x, vysotaCentra, centr.z);
         Postroit();
     }
+
+    // Опечатка в имени исправлена на всякий случай, если где-то используется
+    private float PoluchitVisutuTerreina(Vector3 mirovaya) => PoluchitVisotuTerreina(mirovaya);
 }
