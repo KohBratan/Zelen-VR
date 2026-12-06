@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "com.htc.upm.vive.openxr": "https://github.com/ViveSoftware/VIVE-OpenXR.git?path=com.htc.upm.vive.openxr",
+    "com.htc.upm.vive.openxr": "https://github.com/ViveSoftware/VIVE-OpenXR.git?path=com.htc.upm.vive.openxr#25a5fd212420688952ead9deba735357656278ec",
     "com.unity.2d.sprite": "1.0.0",
     "com.unity.burst": "1.8.29",
     "com.unity.collab-proxy": "2.12.4",
