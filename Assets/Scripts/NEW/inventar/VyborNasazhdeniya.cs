@@ -19,7 +19,7 @@ public class VyborNasazhdeniya : MonoBehaviour
     public string imyaKartyGrip = "XRI Right Interaction";
     public string imyaDeistviyaGrip = "MoveTool";
 
-    [Header("=== Ластик для цветов ===")]
+    [Header("=== Г‹Г Г±ГІГЁГЄ Г¤Г«Гї Г¶ГўГҐГІГ®Гў ===")]
     public Cveti skriptPosadkiCvetov;
     public GameObject prefabIndikatoraLastika;
     private GameObject indikatorLastika;
@@ -139,7 +139,7 @@ public class VyborNasazhdeniya : MonoBehaviour
             {
                 Vector3 targetPos = hitT.point;
 
-                if (peremeshchaemyi.kategoriya == "Цветы")
+                if (peremeshchaemyi.kategoriya == "Г–ГўГҐГІГ»")
                 {
                     KlumbaTile rodKlumba = peremeshchaemyi.GetComponentInParent<KlumbaTile>();
                     if (rodKlumba != null)
@@ -160,7 +160,7 @@ public class VyborNasazhdeniya : MonoBehaviour
                         }
                     }
                 }
-                else if (peremeshchaemyi.kategoriya == "Секции")
+                else if (peremeshchaemyi.kategoriya == "Г‘ГҐГЄГ¶ГЁГЁ")
                 {
                     UniversalSekciya sek = peremeshchaemyi.GetComponentInParent<UniversalSekciya>();
                     float shirinaSek = 1f;
@@ -248,7 +248,8 @@ public class VyborNasazhdeniya : MonoBehaviour
 
         if (rezhimLastika)
         {
-            if (Time.time >= vremyaSleduyuschegoUdaleniya && Physics.Raycast(tochkaStarta != null ? tochkaStarta.position : transform.position, transform.forward, out RaycastHit hitLast, dlinaLucha, ~0, QueryTriggerInteraction.Ignore))
+            Transform start = tochkaStarta != null ? tochkaStarta : transform;
+            if (Time.time >= vremyaSleduyuschegoUdaleniya && Physics.Raycast(start.position, start.forward, out RaycastHit hitLast, dlinaLucha, ~0, QueryTriggerInteraction.Ignore))
             {
                 float radius = skriptPosadkiCvetov != null ? (skriptPosadkiCvetov.diametrKisti / 2f) : 0.25f;
                 Collider[] cols = Physics.OverlapSphere(hitLast.point, radius);
@@ -256,7 +257,7 @@ public class VyborNasazhdeniya : MonoBehaviour
                 foreach (var col in cols)
                 {
                     Nasazhdenie nas = col.GetComponentInParent<Nasazhdenie>();
-                    if (nas != null && nas.kategoriya == "Цветы")
+                    if (nas != null && nas.kategoriya == "Г–ГўГҐГІГ»")
                     {
                         Destroy(nas.gameObject);
                         if (inventar != null && inventar.tekushiyObyekt == nas)
@@ -288,7 +289,7 @@ public class VyborNasazhdeniya : MonoBehaviour
         {
             if (navedennoe.TryGetComponent<GazonTile>(out var gt) && gt.NachatRastyagivanie(poslednyayaTochka)) { rastyagivaemyiGazon = gt; return; }
 
-            // Ищем компонент секции
+            // Г€Г№ГҐГ¬ ГЄГ®Г¬ГЇГ®Г­ГҐГ­ГІ Г±ГҐГЄГ¶ГЁГЁ
             UniversalSekciya sn = navedennoe.GetComponentInParent<UniversalSekciya>();
             if (sn != null && sn.NachatRastyagivanie(poslednyayaTochka)) { rastyagivaemayaSekciya = sn; return; }
 
