@@ -134,11 +134,8 @@ public class PosadkaDereva : MonoBehaviour
 
         KlumbaTile tekushayaKlumba = null;
 
-        RaycastHit[] hits = Physics.RaycastAll(nachalo, napravlenie, dlinaLucha, ~0, QueryTriggerInteraction.Ignore);
-        if (hits.Length > 0)
+        if (Physics.Raycast(nachalo, napravlenie, out RaycastHit popadanie, dlinaLucha, ~0, QueryTriggerInteraction.Ignore))
         {
-            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
-            RaycastHit popadanie = hits[0];
 
             Nasazhdenie hitNas = popadanie.collider.GetComponentInParent<Nasazhdenie>();
 

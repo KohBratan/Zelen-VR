@@ -85,11 +85,8 @@ public class Cveti : MonoBehaviour
         popalNaPoverhnost = false;
         tekushayaKlumba = null;
 
-        RaycastHit[] hits = Physics.RaycastAll(nachalo, napravlenie, dlinaLucha, ~0, QueryTriggerInteraction.Ignore);
-        if (hits.Length > 0)
+        if (Physics.Raycast(nachalo, napravlenie, out RaycastHit hit, dlinaLucha, ~0, QueryTriggerInteraction.Ignore))
         {
-            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
-            RaycastHit hit = hits[0];
 
             KlumbaTile klumba = hit.collider.GetComponentInParent<KlumbaTile>();
             UniversalSekciya sek = hit.collider.GetComponentInParent<UniversalSekciya>();
