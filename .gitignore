@@ -20,3 +20,7 @@ UserSettings/
 Thumbs.db
 .vs/
 .vsconfig
+
+# Отладочные логи
+/agent_debug.log
+/network_debug.log
