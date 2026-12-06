@@ -4,26 +4,26 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// Контейнер предметов: сетка максимум в 2 строки (GridLayoutGroup, FixedRowCount).
-// Pivot = (1, 0.5): правый край приклеивается к левому краю кнопки категории,
-// сетка плавно "раскладывается" влево.
+// ГЉГ®Г­ГІГҐГ©Г­ГҐГ° ГЇГ°ГҐГ¤Г¬ГҐГІГ®Гў: Г±ГҐГІГЄГ  Г¬Г ГЄГ±ГЁГ¬ГіГ¬ Гў 2 Г±ГІГ°Г®ГЄГЁ (GridLayoutGroup, FixedRowCount).
+// Pivot = (1, 0.5): ГЇГ°Г ГўГ»Г© ГЄГ°Г Г© ГЇГ°ГЁГЄГ«ГҐГЁГўГ ГҐГІГ±Гї ГЄ Г«ГҐГўГ®Г¬Гі ГЄГ°Г Гѕ ГЄГ­Г®ГЇГЄГЁ ГЄГ ГІГҐГЈГ®Г°ГЁГЁ,
+// Г±ГҐГІГЄГ  ГЇГ«Г ГўГ­Г® "Г°Г Г±ГЄГ«Г Г¤Г»ГўГ ГҐГІГ±Гї" ГўГ«ГҐГўГ®.
 [RequireComponent(typeof(GridLayoutGroup))]
 [RequireComponent(typeof(ContentSizeFitter))]
 public class StrokaPredmetov : MonoBehaviour
 {
-    [Header("Префаб кнопки (с KnopkaPredmeta)")]
+    [Header("ГЏГ°ГҐГґГ ГЎ ГЄГ­Г®ГЇГЄГЁ (Г± KnopkaPredmeta)")]
     public KnopkaPredmeta prefabKnopki;
 
-    [Header("Максимум строк в сетке")]
+    [Header("ГЊГ ГЄГ±ГЁГ¬ГіГ¬ Г±ГІГ°Г®ГЄ Гў Г±ГҐГІГЄГҐ")]
     public int maksimalnoStrok = 2;
 
-    [Header("Отступ от кнопки категории (единицы RectTransform)")]
+    [Header("ГЋГІГ±ГІГіГЇ Г®ГІ ГЄГ­Г®ГЇГЄГЁ ГЄГ ГІГҐГЈГ®Г°ГЁГЁ (ГҐГ¤ГЁГ­ГЁГ¶Г» RectTransform)")]
     public float otstupOtKnopkiKategorii = 20f;
 
-    [Header("Доп. смещение по X (единицы RectTransform; + вправо, - влево)")]
+    [Header("Г„Г®ГЇ. Г±Г¬ГҐГ№ГҐГ­ГЁГҐ ГЇГ® X (ГҐГ¤ГЁГ­ГЁГ¶Г» RectTransform; + ГўГЇГ°Г ГўГ®, - ГўГ«ГҐГўГ®)")]
     public float smeshchenieX = 0f;
 
-    [Header("Длительность плавного открытия/закрытия, сек")]
+    [Header("Г„Г«ГЁГІГҐГ«ГјГ­Г®Г±ГІГј ГЇГ«Г ГўГ­Г®ГЈГ® Г®ГІГЄГ°Г»ГІГЁГї/Г§Г ГЄГ°Г»ГІГЁГї, Г±ГҐГЄ")]
     public float dlitelnostAnimatsii = 0.18f;
 
     private RectTransform rect;
@@ -54,7 +54,7 @@ public class StrokaPredmetov : MonoBehaviour
         element.ignoreLayout = true;
     }
 
-    // ===== Генерация =====
+    // ===== ГѓГҐГ­ГҐГ°Г Г¶ГЁГї =====
 
     public void Ochistit()
     {
@@ -74,7 +74,7 @@ public class StrokaPredmetov : MonoBehaviour
     {
         if (prefabKnopki == null)
         {
-            Debug.LogError("StrokaPredmetov: не назначен prefabKnopki!");
+            Debug.LogError("StrokaPredmetov: Г­ГҐ Г­Г Г§Г­Г Г·ГҐГ­ prefabKnopki!");
             return null;
         }
         KnopkaPredmeta k = Instantiate(prefabKnopki, transform, false);
@@ -87,7 +87,7 @@ public class StrokaPredmetov : MonoBehaviour
     {
         GarantirovatInitsializatsiyu();
 
-        // 1 кнопка -> 1 строка, иначе максимум 2
+        // 1 ГЄГ­Г®ГЇГЄГ  -> 1 Г±ГІГ°Г®ГЄГ , ГЁГ­Г Г·ГҐ Г¬Г ГЄГ±ГЁГ¬ГіГ¬ 2
         int strok = Mathf.Clamp(Mathf.Min(maksimalnoStrok, kolichestvo), 1, Mathf.Max(1, maksimalnoStrok));
         setka.constraint = GridLayoutGroup.Constraint.FixedRowCount;
         setka.constraintCount = strok;
@@ -95,7 +95,7 @@ public class StrokaPredmetov : MonoBehaviour
         setka.startAxis = GridLayoutGroup.Axis.Horizontal;
         setka.childAlignment = TextAnchor.MiddleRight;
 
-        // Размер ячейки = размер префаба кнопки
+        // ГђГ Г§Г¬ГҐГ° ГїГ·ГҐГ©ГЄГЁ = Г°Г Г§Г¬ГҐГ° ГЇГ°ГҐГґГ ГЎГ  ГЄГ­Г®ГЇГЄГЁ
         if (prefabKnopki != null)
         {
             RectTransform pr = prefabKnopki.GetComponent<RectTransform>();
@@ -110,24 +110,31 @@ public class StrokaPredmetov : MonoBehaviour
         return Mathf.Max(1, Mathf.CeilToInt(knopki.Count / (float)strok));
     }
 
-    // ===== Открытие / закрытие =====
+    // ===== ГЋГІГЄГ°Г»ГІГЁГҐ / Г§Г ГЄГ°Г»ГІГЁГҐ =====
 
     public void Otkryt(RectTransform knopkaKategorii, int indeksStarta)
     {
         if (knopki.Count == 0) return;
         if (knopkaKategorii == null)
         {
-            Debug.LogWarning("StrokaPredmetov.Otkryt: не передана кнопка категории!");
+            Debug.LogWarning("StrokaPredmetov.Otkryt: Г­ГҐ ГЇГҐГ°ГҐГ¤Г Г­Г  ГЄГ­Г®ГЇГЄГ  ГЄГ ГІГҐГЈГ®Г°ГЁГЁ!");
             return;
         }
 
         GarantirovatInitsializatsiyu();
+        if (!gameObject.activeInHierarchy)
+        {
+            Vector3 scale = rect.localScale;
+            scale.x = 0f;
+            rect.localScale = scale;
+            gruppa.alpha = 0f;
+        }
         gameObject.SetActive(true);
         PrimenitNastroykiSetki(knopki.Count);
         LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
         Pozitsionirovat(knopkaKategorii);
 
-        // -1 = первый вход: правая верхняя кнопка (ближайшая к категории)
+        // -1 = ГЇГҐГ°ГўГ»Г© ГўГµГ®Г¤: ГЇГ°Г ГўГ Гї ГўГҐГ°ГµГ­ГїГї ГЄГ­Г®ГЇГЄГ  (ГЎГ«ГЁГ¦Г Г©ГёГ Гї ГЄ ГЄГ ГІГҐГЈГ®Г°ГЁГЁ)
         int indeks = indeksStarta >= 0 ? indeksStarta : KolonokVSetke() - 1;
         tekushiyIndeks = Mathf.Clamp(indeks, 0, knopki.Count - 1);
         PodsvetitTekushiy();
@@ -150,11 +157,11 @@ public class StrokaPredmetov : MonoBehaviour
         if (parentRect != null)
         {
             rect.localPosition = parentRect.InverseTransformPoint(targetWorldPos);
-            rect.localRotation = knopkaKategorii.localRotation;
+            rect.rotation = knopkaKategorii.rotation;
         }
         else
         {
-            Debug.LogWarning("StrokaPredmetov: родитель не RectTransform! Перемести объект под Canvas.");
+            Debug.LogWarning("StrokaPredmetov: Г°Г®Г¤ГЁГІГҐГ«Гј Г­ГҐ RectTransform! ГЏГҐГ°ГҐГ¬ГҐГ±ГІГЁ Г®ГЎГєГҐГЄГІ ГЇГ®Г¤ Canvas.");
             rect.position = targetWorldPos;
             rect.rotation = knopkaKategorii.rotation;
         }
@@ -168,10 +175,12 @@ public class StrokaPredmetov : MonoBehaviour
 
     public void ZakrytMgnovenno()
     {
-        if (!gameObject.activeInHierarchy) return;
+        GarantirovatInitsializatsiyu();
         if (animatsiya != null) { StopCoroutine(animatsiya); animatsiya = null; }
-        Vector3 s = rect.localScale; s.x = 1f; rect.localScale = s;
+        Vector3 s = rect.localScale; s.x = 0f; rect.localScale = s;
         gruppa.alpha = 0f;
+        gruppa.interactable = false;
+        gruppa.blocksRaycasts = false;
         gameObject.SetActive(false);
     }
 
@@ -186,8 +195,8 @@ public class StrokaPredmetov : MonoBehaviour
         gruppa.blocksRaycasts = otkrytie;
         gruppa.interactable = otkrytie;
 
-        float nachS = otkrytie ? 0f : 1f, konS = otkrytie ? 1f : 0f;
-        float nachA = otkrytie ? 0f : 1f, konA = otkrytie ? 1f : 0f;
+        float nachS = rect.localScale.x, konS = otkrytie ? 1f : 0f;
+        float nachA = gruppa.alpha, konA = otkrytie ? 1f : 0f;
         float dlit = Mathf.Max(0.01f, dlitelnostAnimatsii);
         float t = 0f;
 
@@ -206,7 +215,7 @@ public class StrokaPredmetov : MonoBehaviour
         if (!otkrytie) gameObject.SetActive(false);
     }
 
-    // ===== Навигация по сетке =====
+    // ===== ГЌГ ГўГЁГЈГ Г¶ГЁГї ГЇГ® Г±ГҐГІГЄГҐ =====
 
     public bool ShagVpravo()
     {
@@ -237,7 +246,7 @@ public class StrokaPredmetov : MonoBehaviour
 
         int kolonka = tekushiyIndeks % cols;
         int target = (ryad + 1) * cols + kolonka;
-        if (target >= knopki.Count) target = knopki.Count - 1; // нижняя строка короче
+        if (target >= knopki.Count) target = knopki.Count - 1; // Г­ГЁГ¦Г­ГїГї Г±ГІГ°Г®ГЄГ  ГЄГ®Г°Г®Г·ГҐ
         tekushiyIndeks = target;
         PodsvetitTekushiy();
     }
@@ -266,7 +275,7 @@ public class StrokaPredmetov : MonoBehaviour
     {
         if (tekushiyIndeks < 0 || tekushiyIndeks >= knopki.Count) return;
         KnopkaPredmeta k = knopki[tekushiyIndeks];
-        if (k != null && k.knopka != null && k.knopka.interactable)
+        if (k != null && k.knopka != null && k.knopka.isActiveAndEnabled && k.knopka.IsInteractable())
             k.knopka.onClick.Invoke();
     }
 }
