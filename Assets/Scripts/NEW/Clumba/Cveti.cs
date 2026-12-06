@@ -56,21 +56,22 @@ public class Cveti : MonoBehaviour
     }
 
     void OnEnable() { if (deistvie != null) { deistvie.performed += NachatPosadku; deistvie.canceled += ZakonchitPosadku; deistvie.Enable(); } }
-    void OnDisable() { if (deistvie != null) { deistvie.performed -= NachatPosadku; deistvie.canceled -= ZakonchitPosadku; } if (luch != null) luch.enabled = false; SpryatatPrizrak(); if (indikatorKisti != null) indikatorKisti.SetActive(false); }
+    void OnDisable() { SbrositPosadku(); if (deistvie != null) { deistvie.performed -= NachatPosadku; deistvie.canceled -= ZakonchitPosadku; } if (luch != null) luch.enabled = false; SpryatatPrizrak(); if (indikatorKisti != null) indikatorKisti.SetActive(false); }
 
     void LateUpdate()
     {
         if (SostoyanieMenyu.AnyMenuOpen)
         {
+            SbrositPosadku();
             luch.enabled = false;
             SpryatatPrizrak();
             if (indikatorKisti != null) indikatorKisti.SetActive(false);
             return;
         }
         GameObject prefab = VyborInstrumenta.TekushiyPrefab;
-        if (prefab == null) { luch.enabled = false; SpryatatPrizrak(); if (indikatorKisti != null) indikatorKisti.SetActive(false); return; }
+        if (prefab == null) { SbrositPosadku(); luch.enabled = false; SpryatatPrizrak(); if (indikatorKisti != null) indikatorKisti.SetActive(false); return; }
         Nasazhdenie nas = prefab.GetComponent<Nasazhdenie>();
-        if (nas == null || nas.kategoriya != "Цветы") { luch.enabled = false; SpryatatPrizrak(); if (indikatorKisti != null) indikatorKisti.SetActive(false); return; }
+        if (nas == null || nas.kategoriya != "Цветы") { SbrositPosadku(); luch.enabled = false; SpryatatPrizrak(); if (indikatorKisti != null) indikatorKisti.SetActive(false); return; }
         if (!luch.enabled) luch.enabled = true;
 
         Transform start = tochkaStarta != null ? tochkaStarta : transform;
@@ -138,7 +139,7 @@ public class Cveti : MonoBehaviour
                 if (risuem && Time.time >= vremyaSleduyuscheyPosadki)
                 {
                     PosaditKistyu(prefab);
-                    vremyaSleduyuscheyPosadki = Time.time + skorostPosadki;
+                    vremyaSleduyuscheyPosadki = Time.time + Mathf.Max(0.01f, skorostPosadki);
                 }
             }
             else { SpryatatPrizrak(); if (indikatorKisti != null) indikatorKisti.SetActive(false); }
@@ -153,13 +154,24 @@ public class Cveti : MonoBehaviour
     private void NachatPosadku(InputAction.CallbackContext ctx)
     {
         if (SostoyanieMenyu.AnyMenuOpen) return;
+        GameObject prefab = VyborInstrumenta.TekushiyPrefab;
+        Nasazhdenie nas = prefab != null ? prefab.GetComponent<Nasazhdenie>() : null;
+        if (nas == null || nas.kategoriya != "Цветы") return;
         risuem = true;
-        if (VyborInstrumenta.TekushiyPrefab != null && popalNaPoverhnost)
+        vremyaSleduyuscheyPosadki = Time.time;
+        if (popalNaPoverhnost && prefabPrizrak == prefab && MestoSvobodno(tochkaPopadaniya))
         {
-            Nasazhdenie nas = VyborInstrumenta.TekushiyPrefab.GetComponent<Nasazhdenie>();
-            if (nas != null && nas.kategoriya == "Цветы" && MestoSvobodno(tochkaPopadaniya))
-                PosaditOdinochno(VyborInstrumenta.TekushiyPrefab, tochkaPopadaniya);
+            PosaditOdinochno(prefab, tochkaPopadaniya);
+            vremyaSleduyuscheyPosadki = Time.time + Mathf.Max(0.01f, skorostPosadki);
         }
+    }
+
+    private void SbrositPosadku()
+    {
+        risuem = false;
+        popalNaPoverhnost = false;
+        tekushayaKlumba = null;
+        vremyaSleduyuscheyPosadki = 0f;
     }
 
     private void ZakonchitPosadku(InputAction.CallbackContext ctx) { risuem = false; }
