@@ -331,14 +331,21 @@ public class MenyuInstrumentov : MonoBehaviour
         knopkaPlotnosti = null;
 
         // Öèêëû/äåéñòâèÿ — ñëåâà, ïðåäìåòû — ñïðàâà (âõîä â ñòðîêó ïîïàäàåò íà ïðåäìåò)
+        if (stroka.prefabKnopki == null || stroka.prefabKnopki.knopka == null)
+        {
+            Debug.LogWarning("Не настроен префаб кнопки меню");
+            return;
+        }
         if (kat.rezhim == RezhimKategorii.Cveti)
         {
             knopkaRadiusa = stroka.DobavitKnopku();
+            if (knopkaRadiusa == null || knopkaRadiusa.knopka == null) return;
             knopkaRadiusa.NastroitCikl(IkonkaUrovnya(ikonkiRadiusa, urovenRadiusa), "Ðàäèóñ");
             knopkaRadiusa.UstanovitZnachenie(podpisiRadiusa[urovenRadiusa]);
             knopkaRadiusa.knopka.onClick.AddListener(CiklRadiusa);
 
             knopkaSkorosti = stroka.DobavitKnopku();
+            if (knopkaSkorosti == null || knopkaSkorosti.knopka == null) return;
             knopkaSkorosti.NastroitCikl(IkonkaUrovnya(ikonkiSkorosti, urovenSkorosti), "Ñêîðîñòü");
             knopkaSkorosti.UstanovitZnachenie(podpisiSkorosti[urovenSkorosti]);
             knopkaSkorosti.knopka.onClick.AddListener(CiklSkorosti);
@@ -346,11 +353,13 @@ public class MenyuInstrumentov : MonoBehaviour
         else if (kat.rezhim == RezhimKategorii.Sekcii)
         {
             knopkaPlotnosti = stroka.DobavitKnopku();
+            if (knopkaPlotnosti == null || knopkaPlotnosti.knopka == null) return;
             knopkaPlotnosti.NastroitCikl(IkonkaUrovnya(ikonkiPlotnosti, urovenPlotnosti), "Ïëîòíîñòü");
             knopkaPlotnosti.UstanovitZnachenie(podpisiPlotnosti[urovenPlotnosti]);
             knopkaPlotnosti.knopka.onClick.AddListener(CiklPlotnosti);
 
             KnopkaPredmeta start = stroka.DobavitKnopku();
+            if (start == null || start.knopka == null) return;
             start.NastroitDeystvie(ikonkaStarta, "Ïîñòàâèòü");
             start.knopka.onClick.AddListener(PostavitSekciyu);
         }
@@ -360,6 +369,7 @@ public class MenyuInstrumentov : MonoBehaviour
         {
             if (p == null || p.prefab == null) continue;
             KnopkaPredmeta k = stroka.DobavitKnopku();
+            if (k == null || k.knopka == null) continue;
             k.NastroitPredmet(p.prefab, p.ikonka, ImyaPredmeta(p));
             GameObject prefab = p.prefab; // çàõâàò äëÿ çàìûêàíèÿ
             RezhimKategorii rezhim = kat.rezhim;
