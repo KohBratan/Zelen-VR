@@ -50,13 +50,13 @@ public class MenyuInstrumentov : MonoBehaviour
     [Header("Ñêðèïò çàêðûòèÿ ìåíþ (PanelPereklyuchatel íà ToolsMenuManager)")]
     public PanelPereklyuchatel pereklyuchatelMenyu;
 
-    [Header("Ñåêöèè")]
+    [Header("Секции")]
     public GameObject prefabUniversalnoySekcii;
     [Tooltip("Èêîíêè ïëîòíîñòè ïî óðîâíÿì: ðåäêî / ñðåäíå / ãóñòî")]
     public Sprite[] ikonkiPlotnosti = new Sprite[3];
     public Sprite ikonkaStarta;
     public float[] urovniPlotnosti = { 0.25f, 0.5f, 1f };
-    public string[] podpisiPlotnosti = { "ðåäêî", "ñðåäíå", "ãóñòî" };
+    public string[] podpisiPlotnosti = { "редко", "средне", "густо" };
 
     [Header("Öâåòû: êóäà ïðèìåíÿòü ðàäèóñ è ñêîðîñòü (íàçíà÷ü òîò ñêðèïò, ÷òî ðåàëüíî íà ñöåíå)")]
     public Cveti posadkaCvetov;
@@ -67,10 +67,10 @@ public class MenyuInstrumentov : MonoBehaviour
     public Sprite[] ikonkiSkorosti = new Sprite[3];
     [Tooltip("Äèàìåòð êèñòè: ìàëûé / ñðåäíèé / áîëüøîé")]
     public float[] urovniRadiusa = { 0.3f, 0.7f, 1.5f };
-    public string[] podpisiRadiusa = { "ìàëûé", "ñðåäíèé", "áîëüøîé" };
+    public string[] podpisiRadiusa = { "малый", "средний", "большой" };
     [Tooltip("Çàäåðæêà ìåæäó òî÷êàìè, ñåê: ìåäëåííî / ñðåäíå / áûñòðî (ìåíüøå = áûñòðåå)")]
     public float[] urovniSkorosti = { 0.25f, 0.08f, 0.02f };
-    public string[] podpisiSkorosti = { "ìåäëåííî", "ñðåäíå", "áûñòðî" };
+    public string[] podpisiSkorosti = { "медленно", "средне", "быстро" };
 
     [Header("Ââîä (ëåâûé ñòèê)")]
     public InputActionAsset naborDeistvii;
@@ -340,14 +340,14 @@ public class MenyuInstrumentov : MonoBehaviour
         {
             knopkaRadiusa = stroka.DobavitKnopku();
             if (knopkaRadiusa == null || knopkaRadiusa.knopka == null) return;
-            knopkaRadiusa.NastroitCikl(IkonkaUrovnya(ikonkiRadiusa, urovenRadiusa), "Ðàäèóñ");
+            knopkaRadiusa.NastroitCikl(IkonkaUrovnya(ikonkiRadiusa, urovenRadiusa), "Радиус");
             knopkaRadiusa.UstanovitZnachenie(PodpisUrovnya(podpisiRadiusa, urovniRadiusa, urovenRadiusa));
             knopkaRadiusa.knopka.interactable = urovniRadiusa != null && urovniRadiusa.Length > 0;
             knopkaRadiusa.knopka.onClick.AddListener(CiklRadiusa);
 
             knopkaSkorosti = stroka.DobavitKnopku();
             if (knopkaSkorosti == null || knopkaSkorosti.knopka == null) return;
-            knopkaSkorosti.NastroitCikl(IkonkaUrovnya(ikonkiSkorosti, urovenSkorosti), "Ñêîðîñòü");
+            knopkaSkorosti.NastroitCikl(IkonkaUrovnya(ikonkiSkorosti, urovenSkorosti), "Скорость");
             knopkaSkorosti.UstanovitZnachenie(PodpisUrovnya(podpisiSkorosti, urovniSkorosti, urovenSkorosti));
             knopkaSkorosti.knopka.interactable = urovniSkorosti != null && urovniSkorosti.Length > 0;
             knopkaSkorosti.knopka.onClick.AddListener(CiklSkorosti);
@@ -356,14 +356,14 @@ public class MenyuInstrumentov : MonoBehaviour
         {
             knopkaPlotnosti = stroka.DobavitKnopku();
             if (knopkaPlotnosti == null || knopkaPlotnosti.knopka == null) return;
-            knopkaPlotnosti.NastroitCikl(IkonkaUrovnya(ikonkiPlotnosti, urovenPlotnosti), "Ïëîòíîñòü");
+            knopkaPlotnosti.NastroitCikl(IkonkaUrovnya(ikonkiPlotnosti, urovenPlotnosti), "Плотность");
             knopkaPlotnosti.UstanovitZnachenie(PodpisUrovnya(podpisiPlotnosti, urovniPlotnosti, urovenPlotnosti));
             knopkaPlotnosti.knopka.interactable = urovniPlotnosti != null && urovniPlotnosti.Length > 0;
             knopkaPlotnosti.knopka.onClick.AddListener(CiklPlotnosti);
 
             KnopkaPredmeta start = stroka.DobavitKnopku();
             if (start == null || start.knopka == null) return;
-            start.NastroitDeystvie(ikonkaStarta, "Ïîñòàâèòü");
+            start.NastroitDeystvie(ikonkaStarta, "Поставить");
             start.knopka.onClick.AddListener(PostavitSekciyu);
         }
 
@@ -396,7 +396,7 @@ public class MenyuInstrumentov : MonoBehaviour
         {
             // Ìóëüòèâûáîð: âêëþ÷àåì/âûêëþ÷àåì ðàñòåíèå â ñìåñè ñåêöèè
             Nasazhdenie nas = prefab.GetComponent<Nasazhdenie>();
-            bool etoKust = nas != null && nas.kategoriya == "Êóñòû";
+            bool etoKust = nas != null && nas.kategoriya == "Кусты";
             var spisok = etoKust ? VyborSekcii.Kusty : VyborSekcii.Derevya;
             if (spisok.Contains(prefab)) spisok.Remove(prefab);
             else spisok.Add(prefab);

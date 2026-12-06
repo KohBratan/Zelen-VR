@@ -144,7 +144,7 @@ public class VyborNasazhdeniya : MonoBehaviour
             {
                 Vector3 targetPos = hitT.point;
 
-                if (peremeshchaemyi.kategoriya == "Öâåòû")
+                if (peremeshchaemyi.kategoriya == "Цветы")
                 {
                     KlumbaTile rodKlumba = peremeshchaemyi.GetComponentInParent<KlumbaTile>();
                     if (rodKlumba != null)
@@ -165,7 +165,7 @@ public class VyborNasazhdeniya : MonoBehaviour
                         }
                     }
                 }
-                else if (peremeshchaemyi.kategoriya == "Ñåêöèè")
+                else if (peremeshchaemyi.kategoriya == "Секции")
                 {
                     UniversalSekciya sek = peremeshchaemyi.GetComponentInParent<UniversalSekciya>();
                     float shirinaSek = 1f;
@@ -262,7 +262,7 @@ public class VyborNasazhdeniya : MonoBehaviour
                 foreach (var col in cols)
                 {
                     Nasazhdenie nas = col.GetComponentInParent<Nasazhdenie>();
-                    if (nas != null && nas.kategoriya == "Öâåòû")
+                    if (nas != null && nas.kategoriya == "Цветы")
                     {
                         Destroy(nas.gameObject);
                         if (inventar != null && inventar.tekushiyObyekt == nas)

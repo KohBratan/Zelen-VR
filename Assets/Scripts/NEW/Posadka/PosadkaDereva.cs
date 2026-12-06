@@ -101,7 +101,7 @@ public class PosadkaDereva : MonoBehaviour
 
         bool etoGazon = prefab != null && prefab.GetComponent<GazonTile>() != null;
         Nasazhdenie nas = prefab != null ? prefab.GetComponent<Nasazhdenie>() : null;
-        bool etoCvetok = nas != null && nas.kategoriya == "Öâåòû";
+        bool etoCvetok = nas != null && nas.kategoriya == "Цветы";
         bool etoSekciya = prefab != null && prefab.GetComponent<UniversalSekciya>() != null;
 
         bool menyuMeshaet = SostoyanieMenyu.AnyMenuOpen && !rabotatPriOtkrytomMenyu;
@@ -124,8 +124,8 @@ public class PosadkaDereva : MonoBehaviour
         if (nas != null)
         {
             kategoriyaStavim = nas.kategoriya;
-            if (nas.kategoriya == "Äåðåâüÿ") radius = radiusProverkiDerevya;
-            else if (nas.kategoriya == "Êëóìáû") radius = radiusProverkiKlumby;
+            if (nas.kategoriya == "Деревья") radius = radiusProverkiDerevya;
+            else if (nas.kategoriya == "Клумбы") radius = radiusProverkiKlumby;
         }
 
         Transform start = tochkaStarta != null ? tochkaStarta : transform;
@@ -139,7 +139,7 @@ public class PosadkaDereva : MonoBehaviour
 
             Nasazhdenie hitNas = popadanie.collider.GetComponentInParent<Nasazhdenie>();
 
-            if (hitNas != null && (hitNas.kategoriya == "Äåðåâüÿ" || hitNas.kategoriya == "Êóñòû"))
+            if (hitNas != null && (hitNas.kategoriya == "Деревья" || hitNas.kategoriya == "Кусты"))
             {
                 popalNaTerrein = false;
             }
@@ -179,7 +179,7 @@ public class PosadkaDereva : MonoBehaviour
                         else popalNaTerrein = false;
                     }
 
-                    if (tekushayaKlumba != null && (kategoriyaStavim == "Äåðåâüÿ" || kategoriyaStavim == "Êóñòû"))
+                    if (tekushayaKlumba != null && (kategoriyaStavim == "Деревья" || kategoriyaStavim == "Кусты"))
                     {
                         Vector3 localHit = tekushayaKlumba.transform.InverseTransformPoint(tochkaPopadaniya);
                         float otstup = tekushayaKlumba.tolshinaZabora + 0.13f;
@@ -194,7 +194,7 @@ public class PosadkaDereva : MonoBehaviour
                         mestoSvobodno = MestoSvobodno(tochkaPopadaniya, radius, kategoriyaStavim, tekushayaKlumba);
 
                         // Êëóìáó íåëüçÿ ñòàâèòü íà äðóãóþ êëóìáó (èëè âíàõë¸ñò íà íå¸)
-                        if (mestoSvobodno && kategoriyaStavim == "Êëóìáû")
+                        if (mestoSvobodno && kategoriyaStavim == "Клумбы")
                         {
                             if (tekushayaKlumba != null) mestoSvobodno = false;
                             else mestoSvobodno = KlumbaNePeresekaetsya(tochkaPopadaniya, prefab.GetComponent<KlumbaTile>());
@@ -225,9 +225,9 @@ public class PosadkaDereva : MonoBehaviour
             Nasazhdenie nas = col.GetComponentInParent<Nasazhdenie>();
             if (nas != null)
             {
-                if (nas.kategoriya == "Ãàçîí") continue;
-                if (nas.kategoriya == "Öâåòû") continue;
-                if (nas.kategoriya == "Ñåêöèè") continue;
+                if (nas.kategoriya == "Газон") continue;
+                if (nas.kategoriya == "Цветы") continue;
+                if (nas.kategoriya == "Секции") continue;
 
                 KlumbaTile klumba = nas.GetComponent<KlumbaTile>();
                 if (klumba != null && klumba == ignoreKlumba) continue;
@@ -269,7 +269,7 @@ public class PosadkaDereva : MonoBehaviour
             nasazhdenie.sourcePrefab = prefab;
 
             // Åñëè íàâåëè íà ñåêöèþ è ñàæàåì äåðåâî/êóñò - äåëàåì èõ ÷àñòüþ ñåêöèè
-            if (tekushayaSekciya != null && (nasazhdenie.kategoriya == "Äåðåâüÿ" || nasazhdenie.kategoriya == "Êóñòû"))
+            if (tekushayaSekciya != null && (nasazhdenie.kategoriya == "Деревья" || nasazhdenie.kategoriya == "Кусты"))
             {
                 tekushayaSekciya.DobavitRastenie(novoe);
             }
