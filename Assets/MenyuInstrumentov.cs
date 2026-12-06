@@ -341,13 +341,15 @@ public class MenyuInstrumentov : MonoBehaviour
             knopkaRadiusa = stroka.DobavitKnopku();
             if (knopkaRadiusa == null || knopkaRadiusa.knopka == null) return;
             knopkaRadiusa.NastroitCikl(IkonkaUrovnya(ikonkiRadiusa, urovenRadiusa), "Ðàäèóñ");
-            knopkaRadiusa.UstanovitZnachenie(podpisiRadiusa[urovenRadiusa]);
+            knopkaRadiusa.UstanovitZnachenie(PodpisUrovnya(podpisiRadiusa, urovniRadiusa, urovenRadiusa));
+            knopkaRadiusa.knopka.interactable = urovniRadiusa != null && urovniRadiusa.Length > 0;
             knopkaRadiusa.knopka.onClick.AddListener(CiklRadiusa);
 
             knopkaSkorosti = stroka.DobavitKnopku();
             if (knopkaSkorosti == null || knopkaSkorosti.knopka == null) return;
             knopkaSkorosti.NastroitCikl(IkonkaUrovnya(ikonkiSkorosti, urovenSkorosti), "Ñêîðîñòü");
-            knopkaSkorosti.UstanovitZnachenie(podpisiSkorosti[urovenSkorosti]);
+            knopkaSkorosti.UstanovitZnachenie(PodpisUrovnya(podpisiSkorosti, urovniSkorosti, urovenSkorosti));
+            knopkaSkorosti.knopka.interactable = urovniSkorosti != null && urovniSkorosti.Length > 0;
             knopkaSkorosti.knopka.onClick.AddListener(CiklSkorosti);
         }
         else if (kat.rezhim == RezhimKategorii.Sekcii)
@@ -355,7 +357,8 @@ public class MenyuInstrumentov : MonoBehaviour
             knopkaPlotnosti = stroka.DobavitKnopku();
             if (knopkaPlotnosti == null || knopkaPlotnosti.knopka == null) return;
             knopkaPlotnosti.NastroitCikl(IkonkaUrovnya(ikonkiPlotnosti, urovenPlotnosti), "Ïëîòíîñòü");
-            knopkaPlotnosti.UstanovitZnachenie(podpisiPlotnosti[urovenPlotnosti]);
+            knopkaPlotnosti.UstanovitZnachenie(PodpisUrovnya(podpisiPlotnosti, urovniPlotnosti, urovenPlotnosti));
+            knopkaPlotnosti.knopka.interactable = urovniPlotnosti != null && urovniPlotnosti.Length > 0;
             knopkaPlotnosti.knopka.onClick.AddListener(CiklPlotnosti);
 
             KnopkaPredmeta start = stroka.DobavitKnopku();
@@ -432,40 +435,44 @@ public class MenyuInstrumentov : MonoBehaviour
 
     private void CiklRadiusa()
     {
+        if (urovniRadiusa == null || urovniRadiusa.Length == 0) return;
         urovenRadiusa = (urovenRadiusa + 1) % urovniRadiusa.Length;
         PrimenitRadius();
         if (knopkaRadiusa != null)
         {
             knopkaRadiusa.UstanovitIkonku(IkonkaUrovnya(ikonkiRadiusa, urovenRadiusa));
-            knopkaRadiusa.UstanovitZnachenie(podpisiRadiusa[urovenRadiusa]);
+            knopkaRadiusa.UstanovitZnachenie(PodpisUrovnya(podpisiRadiusa, urovniRadiusa, urovenRadiusa));
         }
     }
 
     private void CiklSkorosti()
     {
+        if (urovniSkorosti == null || urovniSkorosti.Length == 0) return;
         urovenSkorosti = (urovenSkorosti + 1) % urovniSkorosti.Length;
         PrimenitSkorost();
         if (knopkaSkorosti != null)
         {
             knopkaSkorosti.UstanovitIkonku(IkonkaUrovnya(ikonkiSkorosti, urovenSkorosti));
-            knopkaSkorosti.UstanovitZnachenie(podpisiSkorosti[urovenSkorosti]);
+            knopkaSkorosti.UstanovitZnachenie(PodpisUrovnya(podpisiSkorosti, urovniSkorosti, urovenSkorosti));
         }
     }
 
     private void CiklPlotnosti()
     {
+        if (urovniPlotnosti == null || urovniPlotnosti.Length == 0) return;
         urovenPlotnosti = (urovenPlotnosti + 1) % urovniPlotnosti.Length;
         PrimenitPlotnost();
         if (knopkaPlotnosti != null)
         {
             knopkaPlotnosti.UstanovitIkonku(IkonkaUrovnya(ikonkiPlotnosti, urovenPlotnosti));
-            knopkaPlotnosti.UstanovitZnachenie(podpisiPlotnosti[urovenPlotnosti]);
+            knopkaPlotnosti.UstanovitZnachenie(PodpisUrovnya(podpisiPlotnosti, urovniPlotnosti, urovenPlotnosti));
         }
     }
 
     private void PrimenitRadius()
     {
-        if (urovniRadiusa.Length == 0) return;
+        if (urovniRadiusa == null || urovniRadiusa.Length == 0) return;
+        urovenRadiusa = Mathf.Clamp(urovenRadiusa, 0, urovniRadiusa.Length - 1);
         float val = urovniRadiusa[urovenRadiusa];
         if (posadkaCvetov != null) posadkaCvetov.diametrKisti = val;
         if (posadkaCvetovStaraya != null) posadkaCvetovStaraya.diametrKisti = val;
@@ -473,7 +480,8 @@ public class MenyuInstrumentov : MonoBehaviour
 
     private void PrimenitSkorost()
     {
-        if (urovniSkorosti.Length == 0) return;
+        if (urovniSkorosti == null || urovniSkorosti.Length == 0) return;
+        urovenSkorosti = Mathf.Clamp(urovenSkorosti, 0, urovniSkorosti.Length - 1);
         float val = urovniSkorosti[urovenSkorosti];
         if (posadkaCvetov != null) posadkaCvetov.skorostPosadki = val;
         if (posadkaCvetovStaraya != null) posadkaCvetovStaraya.skorostPosadki = val;
@@ -481,12 +489,22 @@ public class MenyuInstrumentov : MonoBehaviour
 
     private void PrimenitPlotnost()
     {
-        if (urovniPlotnosti.Length == 0) return;
+        if (urovniPlotnosti == null || urovniPlotnosti.Length == 0) return;
+        urovenPlotnosti = Mathf.Clamp(urovenPlotnosti, 0, urovniPlotnosti.Length - 1);
         VyborSekcii.Plotnost = urovniPlotnosti[urovenPlotnosti];
     }
 
     // Áåçîïàñíî áåð¸ò èêîíêó óðîâíÿ: ïóñòîé ìàññèâ -> null (èêîíêà ñêðîåòñÿ),
     // ìàññèâ êîðî÷å ÷èñëà óðîâíåé -> áåð¸òñÿ ïîñëåäíÿÿ èêîíêà
+    private string PodpisUrovnya(string[] podpisi, float[] urovni, int uroven)
+    {
+        if (urovni == null || urovni.Length == 0) return "—";
+        int index = Mathf.Clamp(uroven, 0, urovni.Length - 1);
+        if (podpisi != null && index < podpisi.Length && !string.IsNullOrEmpty(podpisi[index]))
+            return podpisi[index];
+        return urovni[index].ToString("0.##");
+    }
+
     private Sprite IkonkaUrovnya(Sprite[] massiv, int uroven)
     {
         if (massiv == null || massiv.Length == 0) return null;
