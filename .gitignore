@@ -29,3 +29,5 @@ Thumbs.db
 # Временные файлы инструментов разработки
 /chats/
 /malformed_responses/
+/Assets/Scripts/chats/
+/Assets/Scripts/chats.meta
