@@ -11,6 +11,7 @@ public class Cveti : MonoBehaviour
     public Color tsvetPopal = Color.green;
     public Color tsvetNePopal = Color.red;
     public Transform kontejnerCvetovVnezony;
+    public LayerMask maskaZemli = (1 << 3) | (1 << 6);
 
     [Header("Настройки кисти")]
     [Range(0.1f, 3f)] public float diametrKisti = 0.5f;
@@ -116,26 +117,17 @@ public class Cveti : MonoBehaviour
 
             if (popalNaPoverhnost)
             {
-                // Ищем землю (игнорируем все подложки и растения)
-                RaycastHit[] groundHits = Physics.RaycastAll(hit.point + Vector3.up * 5f, Vector3.down, 10f, ~0, QueryTriggerInteraction.Ignore);
-                float minY = float.MaxValue;
-                bool foundGround = false;
-                foreach (var gh in groundHits)
+                if (!NaytiZemlyu(hit.point, out tochkaPopadaniya))
                 {
-                    if (gh.collider.GetComponentInParent<Nasazhdenie>() != null) continue;
-                    if (gh.collider.GetComponentInParent<KlumbaTile>() != null) continue;
-                    if (gh.collider.GetComponentInParent<UniversalSekciya>() != null) continue;
-                    if (gh.collider.GetComponentInParent<GazonTile>() != null) continue;
-
-                    if (gh.point.y < minY) { minY = gh.point.y; foundGround = true; }
+                    popalNaPoverhnost = false;
+                    SpryatatPrizrak();
+                    if (indikatorKisti != null) indikatorKisti.SetActive(false);
+                    luch.SetPosition(0, nachalo);
+                    luch.SetPosition(1, konets);
+                    UstanovitTsvetLucha(tsvetNePopal);
+                    return;
                 }
-
-                if (foundGround)
-                {
-                    tochkaPopadaniya = new Vector3(hit.point.x, minY, hit.point.z);
-                    konets = tochkaPopadaniya;
-                }
-
+                konets = tochkaPopadaniya;
                 PokazatPrizrak(prefab, tochkaPopadaniya);
                 if (indikatorKisti != null)
                 {
@@ -197,24 +189,32 @@ public class Cveti : MonoBehaviour
                 if (Mathf.Abs(localPos.x) > (tekushayaKlumba.shirina / 2f) - otstup || Mathf.Abs(localPos.z) > (tekushayaKlumba.dlina / 2f) - otstup) continue;
             }
 
-            RaycastHit[] hits = Physics.RaycastAll(mirovayaTochka + Vector3.up * 5f, Vector3.down, 10f, ~0, QueryTriggerInteraction.Ignore);
-            float minY = float.MaxValue;
-            bool nashelZemlyu = false;
-            foreach (var h in hits)
-            {
-                if (h.collider.GetComponentInParent<Nasazhdenie>() != null) continue;
-                if (h.collider.GetComponentInParent<KlumbaTile>() != null) continue;
-                if (h.collider.GetComponentInParent<UniversalSekciya>() != null) continue;
-                if (h.collider.GetComponentInParent<GazonTile>() != null) continue;
-
-                if (h.point.y < minY) { minY = h.point.y; nashelZemlyu = true; }
-            }
-
-            if (!nashelZemlyu) continue;
-            mirovayaTochka = new Vector3(mirovayaTochka.x, minY, mirovayaTochka.z);
+            if (!NaytiZemlyu(mirovayaTochka, out Vector3 zemlya)) continue;
+            mirovayaTochka = zemlya;
 
             if (MestoSvobodno(mirovayaTochka)) { PosaditOdinochno(prefab, mirovayaTochka); break; }
         }
+    }
+
+    private bool NaytiZemlyu(Vector3 pos, out Vector3 zemlya)
+    {
+        zemlya = pos;
+        float blizhe = float.MaxValue;
+        bool found = false;
+        RaycastHit[] hits = Physics.RaycastAll(pos + Vector3.up * 5f, Vector3.down, 10f, maskaZemli, QueryTriggerInteraction.Ignore);
+        foreach (var hit in hits)
+        {
+            if (hit.collider.GetComponentInParent<Nasazhdenie>() != null ||
+                hit.collider.GetComponentInParent<KlumbaTile>() != null ||
+                hit.collider.GetComponentInParent<UniversalSekciya>() != null ||
+                hit.collider.GetComponentInParent<GazonTile>() != null) continue;
+            float distance = Mathf.Abs(hit.point.y - pos.y);
+            if (distance >= blizhe) continue;
+            blizhe = distance;
+            zemlya = hit.point;
+            found = true;
+        }
+        return found;
     }
 
     private bool MestoSvobodno(Vector3 pos)
