@@ -45,15 +45,19 @@ public class InventarDeystviy : MonoBehaviour
 
     public void UstanovitTekushiyObyekt(Nasazhdenie novyiObyekt)
     {
-        tekushiyObyekt = novyiObyekt;
         ZakonchitRezhimy();
+        tekushiyObyekt = novyiObyekt;
 
         bool chto_to_vybrano = (tekushiyObyekt != null);
 
-        knopkaPovernut.interactable = chto_to_vybrano;
+        bool mozhnoMenjat = chto_to_vybrano && !tekushiyObyekt.ZafiksirovanoVHierarhii();
+        knopkaPovernut.interactable = mozhnoMenjat;
         knopkaZafiksirovat.interactable = chto_to_vybrano;
-        knopkaUdalit.interactable = chto_to_vybrano;
-        knopkaZamenitVid.interactable = chto_to_vybrano;
+        knopkaUdalit.interactable = mozhnoMenjat;
+        knopkaZamenitVid.interactable = mozhnoMenjat;
+        knopkaRastyanut.interactable = mozhnoMenjat;
+        if (knopkaSmenitTsvet != null) knopkaSmenitTsvet.interactable = mozhnoMenjat;
+        slaiderRazmer.interactable = mozhnoMenjat;
         panelRazmer.SetActive(chto_to_vybrano);
 
         if (chto_to_vybrano)
@@ -111,15 +115,15 @@ public class InventarDeystviy : MonoBehaviour
 
     private void Povernut()
     {
-        if (tekushiyObyekt == null) return;
-        if (rezhimRastyagivaniya) { rezhimRastyagivaniya = false; ObnovitTekstRastyanut(); }
+        if (tekushiyObyekt == null || tekushiyObyekt.ZafiksirovanoVHierarhii()) return;
+        if (rezhimRastyagivaniya) ZakonchitRezhimy();
         rezhimVrascheniya = !rezhimVrascheniya;
         ObnovitTekstPovernut();
     }
 
     public void Vrashat(float gradusy)
     {
-        if (tekushiyObyekt != null && rezhimVrascheniya) tekushiyObyekt.transform.Rotate(Vector3.up, gradusy, Space.World);
+        if (tekushiyObyekt != null && !tekushiyObyekt.ZafiksirovanoVHierarhii() && rezhimVrascheniya) tekushiyObyekt.transform.Rotate(Vector3.up, gradusy, Space.World);
     }
 
     public void ZakonchitVrashenie() { rezhimVrascheniya = false; ObnovitTekstPovernut(); }
@@ -127,9 +131,9 @@ public class InventarDeystviy : MonoBehaviour
 
     private void IzmenitRazmer(float znachenie)
     {
-        if (tekushiyObyekt != null)
+        if (tekushiyObyekt != null && !tekushiyObyekt.ZafiksirovanoVHierarhii())
         {
-            float mnozhitel = Mathf.Pow(maksimalnoeIzmenenieRazmera, (znachenie - 0.5f) * 2f);
+            float mnozhitel = Mathf.Pow(Mathf.Max(1f, maksimalnoeIzmenenieRazmera), (znachenie - 0.5f) * 2f);
             tekushiyObyekt.transform.localScale = tekushiyObyekt.ishodnyiRazmer * mnozhitel;
 
             // Åñëè ìàñøòàáèðóåì ñåêöèþ - ïðèæèìàåì äåðåâüÿ è êóñòû ê çåìëå,
@@ -141,7 +145,7 @@ public class InventarDeystviy : MonoBehaviour
 
     private void Rastyanut()
     {
-        if (tekushiyObyekt == null) return;
+        if (tekushiyObyekt == null || tekushiyObyekt.ZafiksirovanoVHierarhii()) return;
 
         bool isGazon = tekushiyObyekt.TryGetComponent<GazonTile>(out var gt);
 
@@ -169,7 +173,7 @@ public class InventarDeystviy : MonoBehaviour
 
     private void SmenitTsvet()
     {
-        if (tekushiyObyekt != null && tekushiyObyekt.TryGetComponent<KlumbaTile>(out var kt))
+        if (tekushiyObyekt != null && !tekushiyObyekt.ZafiksirovanoVHierarhii() && tekushiyObyekt.TryGetComponent<KlumbaTile>(out var kt))
         {
             kt.SmenitTsvet();
         }
@@ -178,7 +182,10 @@ public class InventarDeystviy : MonoBehaviour
     private void PereklyuchitFiksatsiyu()
     {
         if (tekushiyObyekt == null) return;
+        tekushiyObyekt.zafiksirovano = !tekushiyObyekt.zafiksirovano;
+        ZakonchitRezhimy();
         if (vybor != null) vybor.SbrositVydelenie();
+        else UstanovitTekushiyObyekt(null);
         if (pereklyuchatelInventarya != null) pereklyuchatelInventarya.Zakryt();
     }
 
@@ -186,7 +193,7 @@ public class InventarDeystviy : MonoBehaviour
 
     private void Udalit()
     {
-        if (tekushiyObyekt != null)
+        if (tekushiyObyekt != null && !tekushiyObyekt.ZafiksirovanoVHierarhii())
         {
             if (tekushiyObyekt.kategoriya == "Цветы" && vybor != null)
             {
@@ -201,5 +208,5 @@ public class InventarDeystviy : MonoBehaviour
         }
     }
 
-    private void ZamenitVid() { if (tekushiyObyekt != null && navigator != null) navigator.OtkrytPanelZameny(tekushiyObyekt); }
+    private void ZamenitVid() { if (tekushiyObyekt != null && !tekushiyObyekt.ZafiksirovanoVHierarhii() && navigator != null) navigator.OtkrytPanelZameny(tekushiyObyekt); }
 }

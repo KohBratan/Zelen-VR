@@ -262,7 +262,7 @@ public class VyborNasazhdeniya : MonoBehaviour
                 foreach (var col in cols)
                 {
                     Nasazhdenie nas = col.GetComponentInParent<Nasazhdenie>();
-                    if (nas != null && nas.kategoriya == "Цветы")
+                    if (nas != null && !nas.ZafiksirovanoVHierarhii() && nas.kategoriya == "Цветы")
                     {
                         Destroy(nas.gameObject);
                         if (inventar != null && inventar.tekushiyObyekt == nas)
@@ -288,7 +288,7 @@ public class VyborNasazhdeniya : MonoBehaviour
 
     private void NazhatieGrip(InputAction.CallbackContext ctx)
     {
-        if (!SostoyanieMenyu.InventoryOpen || navedennoe == null || rezhimLastika) return;
+        if (!SostoyanieMenyu.InventoryOpen || navedennoe == null || navedennoe.ZafiksirovanoVHierarhii() || rezhimLastika) return;
 
         if (inventar != null && inventar.RezhimRastyagivaniya && estTochka)
         {

@@ -341,7 +341,7 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
     public void PrimenitZamenu(GameObject prefabNovogoVida)
     {
         if (prefabNovogoVida == null) return;
-        if (zamenyaemyiObyekt != null)
+        if (zamenyaemyiObyekt != null && !zamenyaemyiObyekt.ZafiksirovanoVHierarhii())
         {
             Transform t = zamenyaemyiObyekt.transform;
             Vector3 pos = t.position;
