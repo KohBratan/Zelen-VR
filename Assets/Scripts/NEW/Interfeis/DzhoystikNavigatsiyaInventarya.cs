@@ -64,6 +64,10 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
             deistvieDzhoystika.canceled -= SobytieDzhoystikaSbros;
         }
         if (deistvieKlika != null) deistvieKlika.performed -= NazhatieKlika;
+        SostoyanieMenyu.InventoryOpen = false;
+        zhdyomNeytral = false;
+        panelByloOtkrytoProshlyiKadr = false;
+        if (rezhimZameny) ZakrytPanelZameny();
     }
 
     void Awake()
@@ -411,6 +415,14 @@ public static class SostoyanieMenyu
     public static bool AnyMenuOpen
     {
         get { return inventoryOpen || toolsMenuOpen; }
+    }
+
+    public static void UstanovitMenyu(bool inventar, bool instrumenty)
+    {
+        bool byloOtkryto = AnyMenuOpen;
+        inventoryOpen = inventar;
+        toolsMenuOpen = instrumenty;
+        if (!byloOtkryto && AnyMenuOpen) MenyuOtkrylos?.Invoke();
     }
 
     private static void Ustanovit(ref bool pole, bool znachenie)

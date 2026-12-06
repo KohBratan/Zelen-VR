@@ -429,6 +429,7 @@ public class MenyuInstrumentov : MonoBehaviour
         ZapomnitIndeks();
         if (pereklyuchatelMenyu != null) pereklyuchatelMenyu.Zakryt();
         else if (panelMenu != null) panelMenu.SetActive(false);
+        SostoyanieMenyu.ToolsMenuOpen = panelMenu != null && panelMenu.activeInHierarchy;
     }
 
     // ===== Öèêëû low/mid/high =====

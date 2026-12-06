@@ -429,6 +429,8 @@ public class PereklyuchatelRezhimov : MonoBehaviour
 
         if (panelInventarya != null) panelInventarya.SetActive(panelInventarya == nuzhnayaPanel);
         if (panelInstrumentov != null) panelInstrumentov.SetActive(panelInstrumentov == nuzhnayaPanel);
+        SostoyanieMenyu.UstanovitMenyu(panelInventarya != null && panelInventarya.activeInHierarchy,
+            panelInstrumentov != null && panelInstrumentov.activeInHierarchy);
 
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
     }
@@ -439,6 +441,7 @@ public class PereklyuchatelRezhimov : MonoBehaviour
         if (inventar != null) inventar.ZakonchitRezhimy();
         if (panelInventarya != null) panelInventarya.SetActive(false);
         if (panelInstrumentov != null) panelInstrumentov.SetActive(false);
+        SostoyanieMenyu.UstanovitMenyu(false, false);
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
     }
 
