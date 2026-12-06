@@ -165,7 +165,8 @@ public class Cveti : MonoBehaviour
         if (VyborInstrumenta.TekushiyPrefab != null && popalNaPoverhnost)
         {
             Nasazhdenie nas = VyborInstrumenta.TekushiyPrefab.GetComponent<Nasazhdenie>();
-            if (nas != null && nas.kategoriya == "Цветы") PosaditOdinochno(VyborInstrumenta.TekushiyPrefab, tochkaPopadaniya);
+            if (nas != null && nas.kategoriya == "Цветы" && MestoSvobodno(tochkaPopadaniya))
+                PosaditOdinochno(VyborInstrumenta.TekushiyPrefab, tochkaPopadaniya);
         }
     }
 
@@ -212,16 +213,20 @@ public class Cveti : MonoBehaviour
             if (!nashelZemlyu) continue;
             mirovayaTochka = new Vector3(mirovayaTochka.x, minY, mirovayaTochka.z);
 
-            bool mestoSvobodno = true;
-            Collider[] overlapColliders = Physics.OverlapSphere(mirovayaTochka, minimalnoeRasstoyanie, ~0, QueryTriggerInteraction.Ignore);
-            foreach (var col in overlapColliders)
-            {
-                Nasazhdenie overlapNas = col.GetComponentInParent<Nasazhdenie>();
-                if (overlapNas != null && overlapNas.kategoriya == "Цветы") { mestoSvobodno = false; break; }
-            }
-
-            if (mestoSvobodno) { PosaditOdinochno(prefab, mirovayaTochka); break; }
+            if (MestoSvobodno(mirovayaTochka)) { PosaditOdinochno(prefab, mirovayaTochka); break; }
         }
+    }
+
+    private bool MestoSvobodno(Vector3 pos)
+    {
+        if (minimalnoeRasstoyanie <= 0f) return true;
+        Collider[] colliders = Physics.OverlapSphere(pos, minimalnoeRasstoyanie, ~0, QueryTriggerInteraction.Ignore);
+        foreach (var col in colliders)
+        {
+            Nasazhdenie nas = col.GetComponentInParent<Nasazhdenie>();
+            if (nas != null && nas.kategoriya == "Цветы") return false;
+        }
+        return true;
     }
 
     private void UstanovitTsvetLucha(Color c)
