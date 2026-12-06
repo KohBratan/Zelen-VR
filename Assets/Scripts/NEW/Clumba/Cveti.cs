@@ -51,6 +51,7 @@ public class Cveti : MonoBehaviour
         if (prefabIndikatoraKisti != null)
         {
             indikatorKisti = Instantiate(prefabIndikatoraKisti);
+            foreach (var col in indikatorKisti.GetComponentsInChildren<Collider>(true)) col.enabled = false;
             indikatorKisti.SetActive(false);
         }
     }
@@ -65,6 +66,11 @@ public class Cveti : MonoBehaviour
     }
 
     void LateUpdate()
+    {
+        ObnovitPozitsiyu();
+    }
+
+    private void ObnovitPozitsiyu()
     {
         if (SostoyanieMenyu.AnyMenuOpen)
         {
@@ -112,7 +118,8 @@ public class Cveti : MonoBehaviour
                     konets = hit.point;
                 }
             }
-            else
+            else if (sek != null || gazon != null || (hitNas != null && hitNas.kategoriya == "Цветы") ||
+                     (maskaZemli.value & (1 << hit.collider.gameObject.layer)) != 0)
             {
                 popalNaPoverhnost = true;
                 tochkaPopadaniya = hit.point;
@@ -160,6 +167,9 @@ public class Cveti : MonoBehaviour
         GameObject prefab = VyborInstrumenta.TekushiyPrefab;
         Nasazhdenie nas = prefab != null ? prefab.GetComponent<Nasazhdenie>() : null;
         if (nas == null || nas.kategoriya != "Цветы") return;
+        risuem = false;
+        Physics.SyncTransforms();
+        ObnovitPozitsiyu();
         risuem = true;
         vremyaSleduyuscheyPosadki = Time.time;
         if (popalNaPoverhnost && prefabPrizrak == prefab && MestoSvobodno(tochkaPopadaniya))
