@@ -96,6 +96,10 @@ public class PereklyuchatelRezhimov : MonoBehaviour
     {
         L($"Awake на '{name}', activeInHierarchy={gameObject.activeInHierarchy}");
 
+        // Оба меню скрыты до первого открытия.
+        if (panelInventarya != null) panelInventarya.SetActive(false);
+        if (panelInstrumentov != null) panelInstrumentov.SetActive(false);
+
         if (naborDeistvii == null)
         {
             Debug.LogWarning(TEG + "naborDeistvii не назначен!", this);
@@ -425,7 +429,15 @@ public class PereklyuchatelRezhimov : MonoBehaviour
     private void OtkrytRezhim(GameObject nuzhnayaPanel)
     {
         L($"OtkrytRezhim('{(nuzhnayaPanel ? nuzhnayaPanel.name : "NULL")}')");
-        if (inventar != null) inventar.ZakonchitRezhimy();
+
+        // Снимаем выбор с текущего объекта при открытии любого меню.
+        if (inventar != null)
+        {
+            inventar.ZakonchitRezhimy();
+            if (inventar.vybor != null) inventar.vybor.SbrositVydelenie();
+            else inventar.UstanovitTekushiyObyekt(null);
+        }
+        VyborInstrumenta.TekushiyPrefab = null;
 
         if (panelInventarya != null) panelInventarya.SetActive(panelInventarya == nuzhnayaPanel);
         if (panelInstrumentov != null) panelInstrumentov.SetActive(panelInstrumentov == nuzhnayaPanel);

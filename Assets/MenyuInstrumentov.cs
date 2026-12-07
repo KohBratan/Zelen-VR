@@ -11,7 +11,7 @@ using UnityEngine.UI;
 //
 // ”правление (левый стик):
 //   вверх/вниз   Ч листать категории
-//   вправо       Ч войти в категорию (открыть строку)
+//   влево        Ч войти в категорию (открыть строку; если предмет один Ч сразу разместить)
 //   влево/вправо Ч шагать по строке; с любого кра€ строки Ч назад к категори€м
 //   клик стиком  Ч подтвердить (предмет: выбрать + закрыть меню; цикл: переключить)
 //
@@ -243,7 +243,7 @@ public class MenyuInstrumentov : MonoBehaviour
         {
             if (gorizontal)
             {
-                if (napravlenie.x > 0) VoytiVKategoriyu();
+                if (napravlenie.x < 0) VoytiVKategoriyu();
             }
             else
             {
@@ -277,6 +277,14 @@ public class MenyuInstrumentov : MonoBehaviour
 
         PostroitStroku(kategorii[tekushayaKategoriya]);
         if (stroka.Kolichestvo == 0) return;
+
+        // ≈сли в категории один объект Ч пропускаем сетку и сразу размещаем.
+        if (stroka.Kolichestvo == 1 &&
+            stroka.Knopki[0] != null && stroka.Knopki[0].tip == KnopkaPredmeta.TipKnopki.Predmet)
+        {
+            stroka.Podtverdit();
+            return;
+        }
 
         vnutriKategorii = true;
 
