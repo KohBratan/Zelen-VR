@@ -50,6 +50,7 @@ public class PosadkaDereva : MonoBehaviour
     private Vector3 tochkaPopadaniya;
 
     private UniversalSekciya tekushayaSekciya = null; // Запоминаем секцию
+    private KlumbaTile tekushayaKlumba = null;
 
     void Awake()
     {
@@ -122,7 +123,7 @@ public class PosadkaDereva : MonoBehaviour
         Vector3 nachalo = start.position, napravlenie = start.forward;
         Vector3 konets = nachalo + napravlenie * dlinaLucha;
 
-        KlumbaTile tekushayaKlumba = null;
+        tekushayaKlumba = null;
 
         RaycastHit[] hits = Physics.RaycastAll(nachalo, napravlenie, dlinaLucha, ~0, QueryTriggerInteraction.Ignore);
         if (hits.Length > 0)
@@ -260,6 +261,12 @@ public class PosadkaDereva : MonoBehaviour
             if (tekushayaSekciya != null && (nasazhdenie.kategoriya == "Деревья" || nasazhdenie.kategoriya == "Кусты"))
             {
                 tekushayaSekciya.DobavitRastenie(novoe);
+            }
+            // Если навели на клумбу - растение становится частью клумбы
+            // и перетаскивается вместе с ней.
+            else if (tekushayaKlumba != null && (nasazhdenie.kategoriya == "Деревья" || nasazhdenie.kategoriya == "Кусты" || nasazhdenie.kategoriya == "Цветы"))
+            {
+                tekushayaKlumba.DobavitRastenie(novoe);
             }
         }
     }
