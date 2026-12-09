@@ -1135,6 +1135,18 @@ MonoBehaviour:
     - prefab: {fileID: 2147888317724812742, guid: 7c81df8ef84bcf54d861fcb86063c8af, type: 3}
       ikonka: {fileID: 21300000, guid: f87069c4fae312946811ad8b673a2560, type: 3}
       nazvanie: 
+    - prefab: {fileID: 277862369306619786, guid: 064cd2b609555e2499f6361286ba8953, type: 3}
+      ikonka: {fileID: 21300000, guid: 5d3b9a25af2bb7b4fac8ac14f171b5e5, type: 3}
+      nazvanie: 
+    - prefab: {fileID: 2455748928451717727, guid: 52bcfd2f78e8d314ebfd13f97704087e, type: 3}
+      ikonka: {fileID: 21300000, guid: 1ad4bb57dd876324ea811e0cad02273b, type: 3}
+      nazvanie: 
+    - prefab: {fileID: 4782266828888180893, guid: c807d2f1b7aa41b4f84b4b0b86623fcc, type: 3}
+      ikonka: {fileID: 21300000, guid: f87069c4fae312946811ad8b673a2560, type: 3}
+      nazvanie: 
+    - prefab: {fileID: 4831029385353770467, guid: 4157a656b7de4664288bdba7733850b9, type: 3}
+      ikonka: {fileID: 21300000, guid: abbbcdeee10b69a48bd50c67e4b34e07, type: 3}
+      nazvanie: 
   - nazvanie: "\u0426\u0432\u0435\u0442\u044B"
     knopkaKategorii: {fileID: 5623496665500952301}
     rezhim: 1
@@ -2471,9 +2483,9 @@ RectTransform:
   - {fileID: 4144404970586961744}
   m_Father: {fileID: 170326846}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 0, y: -195.63959}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 370.31778, y: 67.17763}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &353771499595740594
@@ -3194,9 +3206,9 @@ RectTransform:
   - {fileID: 4362382454991239736}
   m_Father: {fileID: 170326846}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 0, y: -33.588814}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 370.31778, y: 67.17763}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!223 &1402641341952087610
@@ -4019,9 +4031,9 @@ RectTransform:
   - {fileID: 6082330829463454985}
   m_Father: {fileID: 170326846}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 0, y: -357.69034}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 370.31778, y: 67.17763}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &3012489159901910399
@@ -4281,7 +4293,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 100, y: -491.1523}
-  m_SizeDelta: {x: 100, y: 10}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!1 &3511386611056451311
 GameObject:
@@ -4431,9 +4443,9 @@ RectTransform:
   - {fileID: 6444760893737525989}
   m_Father: {fileID: 170326846}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 0, y: -276.66495}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 370.31778, y: 67.17763}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!224 &4120256173682825436
@@ -4526,9 +4538,9 @@ RectTransform:
   - {fileID: 4120256173682825436}
   m_Father: {fileID: 170326846}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 0, y: -438.71573}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 370.31778, y: 67.17763}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &4150874754794226117
@@ -4554,9 +4566,9 @@ RectTransform:
   - {fileID: 4061121332348262494}
   m_Father: {fileID: 170326846}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 0, y: -114.6142}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 370.31778, y: 67.17763}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!224 &4362382454991239736
