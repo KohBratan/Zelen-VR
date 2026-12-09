@@ -1,4 +1,5 @@
 {
+    "version": 1,
     "name": "XRI Default Input Actions",
     "maps": [
         {
@@ -1031,7 +1032,7 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "ToggleHelp",
+                    "name": "ToggleHelp1",
                     "type": "Button",
                     "id": "51f67d53-15e2-44b5-9817-e674b4292835",
                     "expectedControlType": "",
@@ -1455,7 +1456,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "ToggleHelp",
+                    "action": "ToggleHelp1",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -1466,7 +1467,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "ToggleHelp",
+                    "action": "ToggleHelp1",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -1477,7 +1478,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "ToggleHelp",
+                    "action": "ToggleHelp1",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -1488,7 +1489,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "ToggleHelp",
+                    "action": "ToggleHelp1",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -2758,8 +2759,19 @@
                 },
                 {
                     "name": "",
-                    "id": "50d39841-3cb1-424e-8690-bab8f4f6333f",
-                    "path": "<XRController>{RightHand}/{PrimaryButton}",
+                    "id": "0203b264-ee64-4318-b5b1-26f259c5e6ff",
+                    "path": "<XRController>{RightHand}/{TriggerButton}",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "MenuConfirm",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3793d81b-8e9e-433c-a2b6-018a1f6099a1",
+                    "path": "<XRController>{RightHand}/{MenuButton}",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -2769,8 +2781,19 @@
                 },
                 {
                     "name": "",
-                    "id": "9d3c9add-ce05-4797-b6aa-a895be86b599",
-                    "path": "<XRController>{RightHand}/{SecondaryButton}",
+                    "id": "1ce48a7f-fbcc-4e5d-b05e-acd804f79e4d",
+                    "path": "<XRController>{RightHand}/primaryButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ModeInventory",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f8f00887-04a8-4bd7-993e-21e4fa988e07",
+                    "path": "<XRController>{LeftHand}/{MenuButton}",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -2780,12 +2803,12 @@
                 },
                 {
                     "name": "",
-                    "id": "0203b264-ee64-4318-b5b1-26f259c5e6ff",
-                    "path": "<XRController>{RightHand}/{TriggerButton}",
+                    "id": "06d98a58-c35b-44e5-96ef-e93bd81a10d2",
+                    "path": "<XRController>{RightHand}/secondaryButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "MenuConfirm",
+                    "action": "ModeTools",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

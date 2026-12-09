@@ -27,6 +27,13 @@ public class UniversalSekciya : MonoBehaviour
     private List<GameObject> derevya = new List<GameObject>();
     private List<GameObject> kusty = new List<GameObject>();
 
+    // === КЭШИРОВАНИЕ СОСТОЯНИЯ ===
+    // Локальные копии настроек, взятые из меню в момент создания секции.
+    // После этого секция игнорирует изменения в меню (ползунки плотности и ассортимента).
+    private List<GameObject> lokalnyeDerevya = new List<GameObject>();
+    private List<GameObject> lokalnyeKusty = new List<GameObject>();
+    private float lokalnayaPlotnost = 0.5f;
+
     private bool rastyagivaem = false;
     private GranRastyagivaniya gran = GranRastyagivaniya.Net;
     private Vector3 ishodnayaPozitsiya;
@@ -46,7 +53,17 @@ public class UniversalSekciya : MonoBehaviour
     {
         PostroitPodlozhku();
         ObnovitKollayder();
-        if (!etoPrizrak) ZapolnitPustotu();
+
+        if (!etoPrizrak)
+        {
+            // Копируем настройки из меню в локальные переменные.
+            // Теперь, если игрок потом покрутит ползунок в меню, на этой секции это не отразится.
+            lokalnyeDerevya = new List<GameObject>(VyborSekcii.Derevya);
+            lokalnyeKusty = new List<GameObject>(VyborSekcii.Kusty);
+            lokalnayaPlotnost = VyborSekcii.Plotnost;
+
+            ZapolnitPustotu();
+        }
     }
 
     // ����� �����: ���������� ��������, ����������� �������
@@ -127,10 +144,11 @@ public class UniversalSekciya : MonoBehaviour
         int maxTreesSlots = Mathf.FloorToInt(area / (shagDerevya * shagDerevya));
         int maxBushesSlots = Mathf.FloorToInt(area / (shagKusty * shagKusty));
 
-        int targetTrees = Mathf.RoundToInt(maxTreesSlots * VyborSekcii.Plotnost);
-        int targetBushes = Mathf.RoundToInt(maxBushesSlots * VyborSekcii.Plotnost);
+        // Используем кэшированную плотность секции, а не текущее значение в меню.
+        int targetTrees = Mathf.RoundToInt(maxTreesSlots * lokalnayaPlotnost);
+        int targetBushes = Mathf.RoundToInt(maxBushesSlots * lokalnayaPlotnost);
 
-        if (VyborSekcii.Derevya.Count > 0)
+        if (lokalnyeDerevya.Count > 0)
         {
             int treesToAdd = targetTrees - derevya.Count;
             int attempts = 0;
@@ -150,7 +168,7 @@ public class UniversalSekciya : MonoBehaviour
 
                 if (!tooClose)
                 {
-                    GameObject prefab = VyborSekcii.Derevya[Random.Range(0, VyborSekcii.Derevya.Count)];
+                    GameObject prefab = lokalnyeDerevya[Random.Range(0, lokalnyeDerevya.Count)];
                     if (prefab != null)
                     {
                         GameObject obj = Instantiate(prefab, pos, Quaternion.Euler(0, Random.Range(0f, 360f), 0), transform);
@@ -161,7 +179,7 @@ public class UniversalSekciya : MonoBehaviour
             }
         }
 
-        if (VyborSekcii.Kusty.Count > 0)
+        if (lokalnyeKusty.Count > 0)
         {
             int bushesToAdd = targetBushes - kusty.Count;
             int attempts = 0;
@@ -189,7 +207,7 @@ public class UniversalSekciya : MonoBehaviour
 
                 if (!tooClose)
                 {
-                    GameObject prefab = VyborSekcii.Kusty[Random.Range(0, VyborSekcii.Kusty.Count)];
+                    GameObject prefab = lokalnyeKusty[Random.Range(0, lokalnyeKusty.Count)];
                     if (prefab != null)
                     {
                         GameObject obj = Instantiate(prefab, pos, Quaternion.Euler(0, Random.Range(0f, 360f), 0), transform);
@@ -288,7 +306,8 @@ public class UniversalSekciya : MonoBehaviour
         }
 
         Vector3 novayaMirovayaPozitsiya = ishodnayaPozitsiya + ishodnyyRotation * novyyLokalnyyCentr;
-        novayaMirovayaPozitsiya.y = PoluchitVisotuTerreina(novayaMirovayaPozitsiya);
+        // Keep Y fixed during stretching so the section does not slide on sloped terrain.
+        novayaMirovayaPozitsiya.y = ishodnayaPozitsiya.y;
 
         // �������� �� ������� � ��������
         if (tmpShirina > shirina || tmpDlina > dlina)

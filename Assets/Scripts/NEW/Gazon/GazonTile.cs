@@ -110,6 +110,14 @@ public class GazonTile : MonoBehaviour
         ObnovitKollayder();
     }
 
+    // ѕоставить газон на рельеф и перестроить его после перетаскивани€.
+    public void PostroitNaTerreine()
+    {
+        Vector3 centr = transform.position;
+        transform.position = new Vector3(centr.x, PoluchitVisotuTerreina(centr), centr.z);
+        Postroit();
+    }
+
     // ѕересечение луча с горизонтальной плоскостью газона на высоте transform.position.y.
     public Vector3 ProektirovatLuchNaPloskost(Vector3 nachalo, Vector3 napravlenie)
     {
