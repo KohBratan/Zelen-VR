@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Один вариант замены: имя, префаб растения, картинка для кнопки.
+// ГЋГ¤ГЁГ­ ГўГ Г°ГЁГ Г­ГІ Г§Г Г¬ГҐГ­Г»: ГЁГ¬Гї, ГЇГ°ГҐГґГ ГЎ Г°Г Г±ГІГҐГ­ГЁГї, ГЄГ Г°ГІГЁГ­ГЄГ  Г¤Г«Гї ГЄГ­Г®ГЇГЄГЁ.
 [System.Serializable]
 public class VariantZameny
 {
@@ -10,28 +10,28 @@ public class VariantZameny
     public Sprite kartinka;
 }
 
-// Группа вариантов для одной категории ("Деревья", "Кусты", "Цветы"...).
+// ГѓГ°ГіГЇГЇГ  ГўГ Г°ГЁГ Г­ГІГ®Гў Г¤Г«Гї Г®Г¤Г­Г®Г© ГЄГ ГІГҐГЈГ®Г°ГЁГЁ ("Г„ГҐГ°ГҐГўГјГї", "ГЉГіГ±ГІГ»", "Г–ГўГҐГІГ»"...).
 [System.Serializable]
 public class KategoriyaZameny
 {
-    [Tooltip("Должно точно совпадать с Nasazhdenie.kategoriya")]
+    [Tooltip("Г„Г®Г«Г¦Г­Г® ГІГ®Г·Г­Г® Г±Г®ГўГЇГ Г¤Г ГІГј Г± Nasazhdenie.kategoriya")]
     public string kategoriya;
-    [Tooltip("0 = количество колонок берётся из GridLayoutGroup")]
+    [Tooltip("0 = ГЄГ®Г«ГЁГ·ГҐГ±ГІГўГ® ГЄГ®Г«Г®Г­Г®ГЄ ГЎГҐГ°ВёГІГ±Гї ГЁГ§ GridLayoutGroup")]
     public int kolonok = 0;
     public VariantZameny[] varianty;
 }
 
-// Префаб кнопки варианта. Навигатор сам создаёт копии,
-// заполняет картинку/подпись и подписывается на клик.
+// ГЏГ°ГҐГґГ ГЎ ГЄГ­Г®ГЇГЄГЁ ГўГ Г°ГЁГ Г­ГІГ . ГЌГ ГўГЁГЈГ ГІГ®Г° Г±Г Г¬ Г±Г®Г§Г¤Г ВёГІ ГЄГ®ГЇГЁГЁ,
+// Г§Г ГЇГ®Г«Г­ГїГҐГІ ГЄГ Г°ГІГЁГ­ГЄГі/ГЇГ®Г¤ГЇГЁГ±Гј ГЁ ГЇГ®Г¤ГЇГЁГ±Г»ГўГ ГҐГІГ±Гї Г­Г  ГЄГ«ГЁГЄ.
 public class KnopkaZamenyVida : MonoBehaviour
 {
-    [Header("Картинка вида (если пусто — возьмётся Image на этом объекте)")]
+    [Header("ГЉГ Г°ГІГЁГ­ГЄГ  ГўГЁГ¤Г  (ГҐГ±Г«ГЁ ГЇГіГ±ГІГ® вЂ” ГўГ®Г§ГјГ¬ВёГІГ±Гї Image Г­Г  ГЅГІГ®Г¬ Г®ГЎГєГҐГЄГІГҐ)")]
     public Image kartinka;
 
-    [Header("Подпись имени, необязательно")]
+    [Header("ГЏГ®Г¤ГЇГЁГ±Гј ГЁГ¬ГҐГ­ГЁ, Г­ГҐГ®ГЎГїГ§Г ГІГҐГ«ГјГ­Г®")]
     public Text podpis;
 
-    [Header("Метка 'текущий вид' (галочка/рамка), необязательно")]
+    [Header("ГЊГҐГІГЄГ  'ГІГҐГЄГіГ№ГЁГ© ГўГЁГ¤' (ГЈГ Г«Г®Г·ГЄГ /Г°Г Г¬ГЄГ ), Г­ГҐГ®ГЎГїГ§Г ГІГҐГ«ГјГ­Г®")]
     public GameObject metkaVybrano;
 
     private Button knopka;
@@ -60,6 +60,6 @@ public class KnopkaZamenyVida : MonoBehaviour
 
     public void Nazhat()
     {
-        if (Knopka != null && Knopka.interactable) Knopka.onClick.Invoke();
+        if (Knopka != null && Knopka.isActiveAndEnabled && Knopka.IsInteractable()) Knopka.onClick.Invoke();
     }
 }

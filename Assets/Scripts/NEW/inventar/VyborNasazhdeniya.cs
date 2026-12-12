@@ -228,6 +228,14 @@ public class VyborNasazhdeniya : MonoBehaviour
         UstanovitTsvetLucha(obshiy != null ? tsvetNaNasazhdenii : tsvetPustoi);
     }
 
+    public void VybratPosleZameny(Nasazhdenie novoe)
+    {
+        SbrositVydelenie();
+        vybrannoe = novoe;
+        if (inventar != null) inventar.UstanovitTekushiyObyekt(novoe);
+        Podsvetit(novoe);
+    }
+
     public void SbrositVydelenie()
     {
         SnyatPodsvetku(navedennoe); SnyatPodsvetku(navedennayaChast); SnyatPodsvetku(vybrannoe);

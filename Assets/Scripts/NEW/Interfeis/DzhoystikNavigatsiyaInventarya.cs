@@ -276,7 +276,7 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
 
     public void OtkrytPanelZameny(Nasazhdenie tekushiy)
     {
-        if (tekushiy == null) return;
+        if (tekushiy == null || tekushiy.ZafiksirovanoVHierarhii()) return;
         if (panelZameny == null || prefabKnopkiZameny == null)
         {
             Debug.LogWarning("DzhoystikNavigatsiyaInventarya: не назначены panelZameny / prefabKnopkiZameny.");
@@ -292,13 +292,16 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
 
         RectTransform konteyner = konteynerKnopok != null ? konteynerKnopok : panelZameny.transform as RectTransform;
 
-        // Убираем кнопки прошлого открытия (деактивация сразу, чтобы сетка их не учитывала).
-        for (int i = konteyner.childCount - 1; i >= 0; i--)
+        if (konteyner == null) return;
+        var varianty = new System.Collections.Generic.List<VariantZameny>();
+        foreach (var variant in gruppa.varianty)
         {
-            GameObject staraya = konteyner.GetChild(i).gameObject;
-            staraya.SetActive(false);
-            Destroy(staraya);
+            if (variant == null || variant.prefabNasazhdeniya == null) continue;
+            Nasazhdenie nas = variant.prefabNasazhdeniya.GetComponent<Nasazhdenie>();
+            if (nas != null && nas.kategoriya == tekushiy.kategoriya) varianty.Add(variant);
         }
+        if (varianty.Count == 0) return;
+        OchistitKnopkiZameny();
 
         // Колонки: необязательное переопределение на категорию, иначе настройка сетки.
         GridLayoutGroup setka = konteyner.GetComponent<GridLayoutGroup>();
@@ -313,10 +316,10 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
         panelZameny.SetActive(true);
 
         int indeksTekushchego = 0;
-        tekushieKnopkiZameny = new KnopkaZamenyVida[gruppa.varianty.Length];
-        for (int i = 0; i < gruppa.varianty.Length; i++)
+        tekushieKnopkiZameny = new KnopkaZamenyVida[varianty.Count];
+        for (int i = 0; i < varianty.Count; i++)
         {
-            VariantZameny variant = gruppa.varianty[i];
+            VariantZameny variant = varianty[i];
             KnopkaZamenyVida knopka = Instantiate(prefabKnopkiZameny, konteyner);
             bool etoTekushiy = tekushiy.sourcePrefab != null && variant.prefabNasazhdeniya == tekushiy.sourcePrefab;
             if (etoTekushiy) indeksTekushchego = i;
@@ -337,11 +340,23 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
         Debug.Log("Замена вида (" + tekushiy.kategoriya + ") открыта для: " + tekushiy.vidNasazhdeniya);
     }
 
+    private void OchistitKnopkiZameny()
+    {
+        if (tekushieKnopkiZameny == null) return;
+        foreach (var knopka in tekushieKnopkiZameny)
+        {
+            if (knopka == null) continue;
+            knopka.gameObject.SetActive(false);
+            Destroy(knopka.gameObject);
+        }
+        tekushieKnopkiZameny = null;
+    }
+
     public void ZakrytPanelZameny()
     {
         rezhimZameny = false;
         zamenyaemyiObyekt = null;
-        tekushieKnopkiZameny = null;
+        OchistitKnopkiZameny();
         if (panelZameny != null) panelZameny.SetActive(false);
 
         bool menyuOtkryto = panelMenu != null && panelMenu.activeInHierarchy;
@@ -357,17 +372,22 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
     public void PrimenitZamenu(GameObject prefabNovogoVida)
     {
         if (prefabNovogoVida == null) return;
+        Nasazhdenie obrazec = prefabNovogoVida.GetComponent<Nasazhdenie>();
+        if (obrazec == null || zamenyaemyiObyekt == null || obrazec.kategoriya != zamenyaemyiObyekt.kategoriya) return;
+        if (prefabNovogoVida == zamenyaemyiObyekt.sourcePrefab) { ZakrytPanelZameny(); return; }
         if (zamenyaemyiObyekt != null && !zamenyaemyiObyekt.ZafiksirovanoVHierarhii())
         {
             Transform t = zamenyaemyiObyekt.transform;
             Vector3 pos = t.position;
             Quaternion rot = t.rotation;
             Vector3 scale = t.localScale;
+            Vector3 original = zamenyaemyiObyekt.ishodnyiRazmer;
+            float factor = Mathf.Abs(original.x) > 0.0001f ? scale.x / original.x : 1f;
             bool zafiks = zamenyaemyiObyekt.zafiksirovano;
             Transform parent = t.parent;
 
             GameObject novoe = Instantiate(prefabNovogoVida, pos, rot, parent);
-            novoe.transform.localScale = scale;
+            novoe.transform.localScale *= Mathf.Max(0.01f, factor);
             Nasazhdenie nas = novoe.GetComponent<Nasazhdenie>();
             if (nas != null)
             {
@@ -377,7 +397,11 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
             UniversalSekciya sekciya = zamenyaemyiObyekt.GetComponentInParent<UniversalSekciya>();
             if (sekciya != null && nas != null) sekciya.ZamenitRastenie(zamenyaemyiObyekt.gameObject, novoe);
             Destroy(zamenyaemyiObyekt.gameObject);
-            if (inventar != null && nas != null) inventar.UstanovitTekushiyObyekt(nas);
+            if (inventar != null && nas != null)
+            {
+                if (inventar.vybor != null) inventar.vybor.VybratPosleZameny(nas);
+                else inventar.UstanovitTekushiyObyekt(nas);
+            }
             Debug.Log("Заменено на вид: " + (nas != null ? nas.vidNasazhdeniya : novoe.name));
         }
         ZakrytPanelZameny();
@@ -400,7 +424,8 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
         if (setka.constraint == GridLayoutGroup.Constraint.FixedRowCount)
             return Mathf.Max(1, Mathf.CeilToInt(kolichestvo / (float)Mathf.Max(1, setka.constraintCount)));
         float shirina = konteyner.rect.width - setka.padding.horizontal;
-        return Mathf.Max(1, Mathf.FloorToInt((shirina + setka.spacing.x) / (setka.cellSize.x + setka.spacing.x)));
+        float shag = setka.cellSize.x + setka.spacing.x;
+        return shag > 0.001f ? Mathf.Max(1, Mathf.FloorToInt((shirina + setka.spacing.x) / shag)) : 1;
     }
 }
 
