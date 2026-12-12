@@ -105,7 +105,8 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
             }
             return;
         }
-        if (!panelByloOtkrytoProshlyiKadr) VybratElementPoIndeksu(NaytiPervyiDostupniyIndeks());
+        if (!panelByloOtkrytoProshlyiKadr || !ElementDostupen(tekushiyIndeks))
+            VybratElementPoIndeksu(NaytiPervyiDostupniyIndeks());
         else if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null)
             VybratElementPoIndeksu(tekushiyIndeks);
         panelByloOtkrytoProshlyiKadr = menyuOtkryto;
@@ -127,6 +128,11 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
         if (pokazyvatSyrieZnacheniya)
             Debug.Log("Джойстик: значение = " + znachenie + " (меню открыто: " + menyuOtkryto + ")");
         if (!menyuOtkryto) return;
+        if (znachenie.magnitude < porogNaklona * 0.6f)
+        {
+            zhdyomNeytral = false;
+            return;
+        }
         if (!zhdyomNeytral && znachenie.magnitude > porogNaklona)
         {
             ObrabotatNaklon(znachenie);
@@ -138,7 +144,11 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
     {
         if (rezhimZameny) { ObrabotatNaklonZameny(napravlenie); return; }
         bool gorizontal = Mathf.Abs(napravlenie.x) > Mathf.Abs(napravlenie.y);
-        if (gorizontal) IzmenitSlaiderEsliVybran(napravlenie.x > 0 ? shagSlaidera : -shagSlaidera);
+        if (gorizontal)
+        {
+            if (inventar == null || !inventar.RezhimVrascheniya)
+                IzmenitSlaiderEsliVybran(napravlenie.x > 0 ? shagSlaidera : -shagSlaidera);
+        }
         else PereklyuchitElement(napravlenie.y > 0 ? -1 : 1);
     }
 
@@ -164,7 +174,7 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
     {
         if (elementyMenu == null || elementyMenu.Length == 0) return;
         if (inventar != null) inventar.ZakonchitRezhimy();
-        int noviyIndeks = tekushiyIndeks;
+        int noviyIndeks = tekushiyIndeks < 0 ? (napravlenie > 0 ? -1 : 0) : tekushiyIndeks;
         for (int popytka = 0; popytka < elementyMenu.Length; popytka++)
         {
             noviyIndeks = (noviyIndeks + napravlenie + elementyMenu.Length) % elementyMenu.Length;
@@ -220,27 +230,29 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
 
     private bool ElementDostupen(int indeks)
     {
+        if (elementyMenu == null || indeks < 0 || indeks >= elementyMenu.Length) return false;
         Selectable element = elementyMenu[indeks];
         return element != null && element.isActiveAndEnabled && element.IsInteractable();
     }
 
     private int NaytiPervyiDostupniyIndeks()
     {
+        if (elementyMenu == null) return -1;
         for (int i = 0; i < elementyMenu.Length; i++)
             if (ElementDostupen(i)) return i;
-        return 0;
+        return -1;
     }
 
     private void VybratElementPoIndeksu(int indeks)
     {
-        tekushiyIndeks = indeks;
-        if (elementyMenu[indeks] != null && EventSystem.current != null)
-            EventSystem.current.SetSelectedGameObject(elementyMenu[indeks].gameObject);
+        tekushiyIndeks = ElementDostupen(indeks) ? indeks : -1;
+        if (EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(tekushiyIndeks >= 0 ? elementyMenu[tekushiyIndeks].gameObject : null);
     }
 
     private void IzmenitSlaiderEsliVybran(float izmenenie)
     {
-        if (elementyMenu == null || tekushiyIndeks >= elementyMenu.Length) return;
+        if (!ElementDostupen(tekushiyIndeks)) return;
         Slider slaider = elementyMenu[tekushiyIndeks] as Slider;
         if (slaider != null) slaider.value += izmenenie;
     }
@@ -255,7 +267,7 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
                 tekushieKnopkiZameny[tekushiyIndeksZameny].Nazhat();
             return;
         }
-        if (elementyMenu == null || tekushiyIndeks >= elementyMenu.Length) return;
+        if (!ElementDostupen(tekushiyIndeks)) return;
         Button knopka = elementyMenu[tekushiyIndeks] as Button;
         if (knopka != null && knopka.isActiveAndEnabled && knopka.IsInteractable()) knopka.onClick.Invoke();
     }
