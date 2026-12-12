@@ -155,18 +155,19 @@ public class VyborNasazhdeniya : MonoBehaviour
                     {
                         Vector3 localPos = rodKlumba.transform.InverseTransformPoint(targetPos);
                         float otstup = rodKlumba.tolshinaZabora + 0.02f;
-                        float maxX = (rodKlumba.shirina / 2f) - otstup;
-                        float maxZ = (rodKlumba.dlina / 2f) - otstup;
+                        float maxX = Mathf.Max(0f, (rodKlumba.shirina / 2f) - otstup);
+                        float maxZ = Mathf.Max(0f, (rodKlumba.dlina / 2f) - otstup);
 
                         localPos.x = Mathf.Clamp(localPos.x, -maxX, maxX);
                         localPos.z = Mathf.Clamp(localPos.z, -maxZ, maxZ);
 
                         targetPos = rodKlumba.transform.TransformPoint(localPos);
 
-                        if (Physics.Raycast(targetPos + Vector3.up * 5f, Vector3.down, out RaycastHit groundHit, 10f, maskaTerreina))
+                        if (Physics.Raycast(targetPos + Vector3.up * 5f, Vector3.down, out RaycastHit groundHit, 10f, maskaTerreina, QueryTriggerInteraction.Ignore))
                         {
                             targetPos.y = groundHit.point.y;
                         }
+                        else targetPos = peremeshchaemyi.transform.position;
                     }
                 }
                 else if (peremeshchaemyi.kategoriya == "Секции")
@@ -180,7 +181,8 @@ public class VyborNasazhdeniya : MonoBehaviour
                         dlinaSek = sek.dlina;
                     }
 
-                    Vector3 halfExtents = new Vector3(shirinaSek / 2f, 1f, dlinaSek / 2f);
+                    Vector3 scale = peremeshchaemyi.transform.lossyScale;
+                    Vector3 halfExtents = new Vector3(Mathf.Abs(shirinaSek * scale.x) / 2f, 1f, Mathf.Abs(dlinaSek * scale.z) / 2f);
                     Collider[] cols = Physics.OverlapBox(targetPos + Vector3.up * 0.5f, halfExtents, peremeshchaemyi.transform.rotation, ~0, QueryTriggerInteraction.Ignore);
 
                     bool zablokirovano = false;
@@ -188,16 +190,33 @@ public class VyborNasazhdeniya : MonoBehaviour
                     {
                         if (c.transform.IsChildOf(peremeshchaemyi.transform) || c.transform == peremeshchaemyi.transform) continue;
 
-                        if (c.GetComponentInParent<KlumbaTile>() != null) { zablokirovano = true; break; }
+                        if (c.GetComponentInParent<KlumbaTile>() != null || c.GetComponentInParent<UniversalSekciya>() != null) { zablokirovano = true; break; }
                     }
 
+                    if (!zablokirovano)
+                    {
+                        for (int x = -1; x <= 1; x += 2)
+                        for (int z = -1; z <= 1; z += 2)
+                        {
+                            Vector3 corner = targetPos + peremeshchaemyi.transform.rotation * new Vector3(x * halfExtents.x, 0f, z * halfExtents.z);
+                            if (!Physics.Raycast(corner + Vector3.up * 10f, Vector3.down, 20f, maskaTerreina, QueryTriggerInteraction.Ignore))
+                                zablokirovano = true;
+                        }
+                    }
                     if (zablokirovano) targetPos = peremeshchaemyi.transform.position;
                 }
 
                 konets = targetPos;
-                peremeshchaemyi.transform.position = targetPos;
-
-                if (peremeshchaemyi.TryGetComponent<GazonTile>(out var gt)) gt.PerestroiMeshIKollayder();
+                if ((peremeshchaemyi.transform.position - targetPos).sqrMagnitude > 0.0001f)
+                {
+                    peremeshchaemyi.transform.position = targetPos;
+                    if (peremeshchaemyi.TryGetComponent<GazonTile>(out var gt)) gt.PerestroiMeshIKollayder();
+                    if (peremeshchaemyi.TryGetComponent<UniversalSekciya>(out var sek))
+                    {
+                        sek.ObnovitPodlozhku();
+                        sek.PrizhatRasteniyaKZemle();
+                    }
+                }
             }
 
             luch.enabled = true; luch.SetPosition(0, nachalo); luch.SetPosition(1, konets);
@@ -291,6 +310,7 @@ public class VyborNasazhdeniya : MonoBehaviour
             return;
         }
 
+        ObnovitTochkuVybora();
         if (navedennoe == null) return;
         Nasazhdenie vybratChto = navedennoe;
         if (navedennayaChast != null && inventar != null && inventar.tekushiyObyekt == navedennoe) vybratChto = navedennayaChast;
@@ -303,7 +323,9 @@ public class VyborNasazhdeniya : MonoBehaviour
 
     private void NazhatieGrip(InputAction.CallbackContext ctx)
     {
-        if (!SostoyanieMenyu.InventoryOpen || navedennoe == null || navedennoe.ZafiksirovanoVHierarhii() || rezhimLastika) return;
+        if (!SostoyanieMenyu.InventoryOpen || rezhimLastika) return;
+        ObnovitTochkuVybora();
+        if (navedennoe == null || navedennoe.ZafiksirovanoVHierarhii()) return;
 
         if (inventar != null && inventar.RezhimRastyagivaniya && estTochka)
         {
@@ -315,7 +337,21 @@ public class VyborNasazhdeniya : MonoBehaviour
 
             if (navedennoe.TryGetComponent<KlumbaTile>(out var kt) && kt.NachatRastyagivanie(poslednyayaTochka)) { rastyagivaemayaKlumba = kt; return; }
         }
-        peremeshchaemyi = navedennoe;
+        Nasazhdenie kandidat = vybrannoe != null && vybrannoe == navedennayaChast ? vybrannoe : navedennoe;
+        if (!kandidat.ZafiksirovanoVHierarhii()) peremeshchaemyi = kandidat;
+    }
+
+    private void ObnovitTochkuVybora()
+    {
+        Transform start = tochkaStarta != null ? tochkaStarta : transform;
+        Physics.SyncTransforms();
+        estTochka = Physics.Raycast(start.position, start.forward, out RaycastHit hit, dlinaLucha, maskaPoiska, QueryTriggerInteraction.Ignore);
+        Nasazhdenie nas = estTochka ? hit.collider.GetComponentInParent<Nasazhdenie>() : null;
+        UniversalSekciya sek = nas != null ? nas.GetComponentInParent<UniversalSekciya>() : null;
+        Nasazhdenie obshiy = sek != null ? sek.GetComponent<Nasazhdenie>() : nas;
+        if (obshiy == null) obshiy = nas;
+        if (estTochka) poslednyayaTochka = hit.point;
+        ObnovitNavedenie(obshiy, nas != obshiy ? nas : null);
     }
 
     private void OtpuskanieGrip(InputAction.CallbackContext ctx)
