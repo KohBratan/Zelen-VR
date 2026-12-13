@@ -22,6 +22,7 @@ public class Cveti : MonoBehaviour
     public InputActionAsset naborDeistvii;
     public string imyaKarty = "XRI Left Interaction";
     public string imyaDeistviya = "PlaceFlower";
+    [SerializeField] private InputActionReference placeFlowerRef;
 
     private LineRenderer luch;
     private Material matLuchKopiya;

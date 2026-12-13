@@ -19,6 +19,7 @@ public class PanelPereklyuchatel : MonoBehaviour
 
     [Header("Имя самого действия, как оно написано в asset'е")]
     public string imyaDeistviya = "OpenToolsMenu";
+    [SerializeField] private InputActionReference togglePanelRef;
 
     private InputAction deistvieOtkrytiya;
     private bool panelOtkryta = false;

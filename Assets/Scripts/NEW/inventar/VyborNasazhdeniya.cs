@@ -19,6 +19,8 @@ public class VyborNasazhdeniya : MonoBehaviour
     public string imyaDeistviya = "PickTool";
     public string imyaKartyGrip = "XRI Right Interaction";
     public string imyaDeistviyaGrip = "MoveTool";
+    [SerializeField] private InputActionReference pickToolRef;
+    [SerializeField] private InputActionReference moveToolRef;
 
     [Header("=== Ластик для цветов ===")]
     public Cveti skriptPosadkiCvetov;

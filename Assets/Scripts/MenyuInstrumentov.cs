@@ -78,6 +78,8 @@ public class MenyuInstrumentov : MonoBehaviour
     public string imyaDeistviyaDzhoystika = "MenuJoystick";
     public string imyaKartyKlika = "XRI Left Interaction";
     public string imyaDeistviyaKlika = "MenuConfirm";
+    [SerializeField] private InputActionReference menuJoystickRef;
+    [SerializeField] private InputActionReference menuConfirmRef;
     public float porogNaklona = 0.5f;
     public bool pokazyvatSyrieZnacheniya = false;
 

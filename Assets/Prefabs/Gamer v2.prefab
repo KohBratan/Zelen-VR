@@ -2032,6 +2032,7 @@ MonoBehaviour:
   naborDeistvii: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   imyaKarty: XRI Left Interaction
   imyaDeistviya: PlaceFlower
+  placeFlowerRef: {fileID: 9174360455101091501, guid: c348712bda248c246b8c49b3db54643f, type: 3}
 --- !u!1 &1550167319540202081
 GameObject:
   m_ObjectHideFlags: 0
@@ -2468,6 +2469,7 @@ MonoBehaviour:
   naborDeistvii: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   imyaKarty: XRI Left Interaction
   imyaDeistviya: PlaceTool
+  placeToolRef: {fileID: -2536744483922628112, guid: c348712bda248c246b8c49b3db54643f, type: 3}
 --- !u!1 &1765094975033282376
 GameObject:
   m_ObjectHideFlags: 0
@@ -2811,6 +2813,7 @@ MonoBehaviour:
   naborDeistvii: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   imyaKarty: XRI Left Interaction
   imyaDeistviya: PaintGazon
+  paintGazonRef: {fileID: 340536334740274516, guid: c348712bda248c246b8c49b3db54643f, type: 3}
 --- !u!1 &2370982205024963748
 GameObject:
   m_ObjectHideFlags: 0
@@ -2867,6 +2870,8 @@ MonoBehaviour:
   imyaKarty: XRI Right Interaction
   imyaDeistviyaInventarya: ModeInventory
   imyaDeistviyaInstrumentov: ModeTools
+  modeInventoryRef: {fileID: 2958169450187258708, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  modeToolsRef: {fileID: 4371706151993797964, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   inventar: {fileID: 9094680372246917230}
   komponentyZahvata: []
   zakryvatPoVtornomuNazhatiyu: 1
@@ -2887,6 +2892,7 @@ MonoBehaviour:
   naborDeistvii: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   imyaKarty: XRI Right Interaction
   imyaDeistviya: OpenInventory
+  togglePanelRef: {fileID: 656237491070812075, guid: c348712bda248c246b8c49b3db54643f, type: 3}
 --- !u!114 &3724512025091267463
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2903,6 +2909,7 @@ MonoBehaviour:
   naborDeistvii: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   imyaKarty: XRI Right Interaction
   imyaDeistviya: CycleInventory
+  cycleTabRef: {fileID: 1890972619890510255, guid: c348712bda248c246b8c49b3db54643f, type: 3}
 --- !u!114 &6884472844404071295
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2931,6 +2938,8 @@ MonoBehaviour:
   imyaDeistviyaDzhoystika: MenuJoystick
   imyaKartyKlika: XRI Right Interaction
   imyaDeistviyaKlika: MenuConfirm
+  menuJoystickRef: {fileID: 764306646718963923, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  menuConfirmRef: {fileID: -7473124844155209416, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   komponentPovorota: {fileID: 2453105743314713839}
   komponentPeredvizheniya: {fileID: 1824525616449984777}
   pokazyvatSyrieZnacheniya: 1
@@ -3001,6 +3010,7 @@ MonoBehaviour:
   naborDeistvii: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   imyaKarty: XRI Right Interaction
   imyaDeistviya: MenuJoystick
+  menuJoystickRef: {fileID: 764306646718963923, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   skorostVrascheniya: 90
   mertvayaZona: 0.2
   porogVyhoda: 0.6
@@ -3020,6 +3030,7 @@ MonoBehaviour:
   naborDeistvii: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   imyaKarty: XRI Left Interaction
   imyaDeistviya: ToggleHelp
+  toggleHelpRef: {fileID: 0}
 --- !u!114 &954282450970119306
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4716,6 +4727,7 @@ MonoBehaviour:
   naborDeistvii: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   imyaKarty: XRI Left Interaction
   imyaDeistviya: PlaceTool
+  placeToolRef: {fileID: -2536744483922628112, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   sbrositPoslePostavki: 0
 --- !u!1 &4474685788362530022
 GameObject:
@@ -5473,6 +5485,8 @@ MonoBehaviour:
   imyaDeistviya: PickTool
   imyaKartyGrip: XRI Right Interaction
   imyaDeistviyaGrip: MoveTool
+  pickToolRef: {fileID: 8120911234723765049, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  moveToolRef: {fileID: -192497999652321469, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   skriptPosadkiCvetov: {fileID: 2067980110216800098}
   prefabIndikatoraLastika: {fileID: 1935058474507390714, guid: 0e62d53bdaff0b4438a067623bb4125b, type: 3}
 --- !u!1 &6215432766280794412
@@ -6645,6 +6659,8 @@ MonoBehaviour:
   imyaDeistviyaDzhoystika: MenuJoystick
   imyaKartyKlika: XRI Right Interaction
   imyaDeistviyaKlika: MenuConfirm
+  menuJoystickRef: {fileID: 764306646718963923, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  menuConfirmRef: {fileID: -7473124844155209416, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   porogNaklona: 0.5
   pokazyvatSyrieZnacheniya: 0
 --- !u!1 &7910250012318762800

@@ -12,6 +12,7 @@ public class ToggleInstrukcii : MonoBehaviour
     [Header("Карта и действие для кнопки 'Меню' (Button)")]
     public string imyaKarty = "XRI Left Interaction";
     public string imyaDeistviya = "ToggleHelp";
+    [SerializeField] private InputActionReference toggleHelpRef;
 
     private InputAction deistvie;
 

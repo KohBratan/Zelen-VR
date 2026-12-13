@@ -16,6 +16,7 @@ public class PereklyuchenieKnopkoy : MonoBehaviour
 
     [Header("Имя действия переключения, как оно написано в asset'е")]
     public string imyaDeistviya = "CycleToolsMenu";
+    [SerializeField] private InputActionReference cycleTabRef;
 
     private InputAction deistviePereklyucheniya;
 

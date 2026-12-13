@@ -20,6 +20,7 @@ public class VrashenieDereva : MonoBehaviour
     [Header("Карта и действие джойстика правой руки (Vector2, то же, что у навигации инвентаря)")]
     public string imyaKarty = "XRI Right Interaction";
     public string imyaDeistviya = "MenuJoystick";
+    [SerializeField] private InputActionReference menuJoystickRef;
 
     [Header("Скорость поворота, градусов в секунду при полном наклоне (минус - поменять направление)")]
     public float skorostVrascheniya = 90f;

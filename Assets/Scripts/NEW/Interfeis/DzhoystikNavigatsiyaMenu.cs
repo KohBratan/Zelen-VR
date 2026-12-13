@@ -34,6 +34,8 @@ public class DzhoystikNavigatsiyaMenu : MonoBehaviour
     [Header("Карта и имя действия для клика стиком (кнопка)")]
     public string imyaKartyKlika = "XRI Left Interaction";
     public string imyaDeistviyaKlika = "MenuConfirm";
+    [SerializeField] private InputActionReference menuJoystickRef;
+    [SerializeField] private InputActionReference menuConfirmRef;
 
     [Header("Порог наклона, после которого засчитывается шаг")]
     public float porogNaklona = 0.5f;

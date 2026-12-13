@@ -15,6 +15,8 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
     public string imyaDeistviyaDzhoystika = "MenuJoystick";
     public string imyaKartyKlika = "XRI Right Interaction";
     public string imyaDeistviyaKlika = "MenuConfirm";
+    [SerializeField] private InputActionReference menuJoystickRef;
+    [SerializeField] private InputActionReference menuConfirmRef;
     public Behaviour komponentPovorota;
     public Behaviour komponentPeredvizheniya;
     public bool pokazyvatSyrieZnacheniya = false;
@@ -383,50 +385,5 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
             return Mathf.Max(1, Mathf.CeilToInt(kolichestvo / (float)Mathf.Max(1, setka.constraintCount)));
         float shirina = konteyner.rect.width - setka.padding.horizontal;
         return Mathf.Max(1, Mathf.FloorToInt((shirina + setka.spacing.x) / (setka.cellSize.x + setka.spacing.x)));
-    }
-}
-
-public static class SostoyanieMenyu
-{
-    // Вызывается в момент перехода: все меню закрыты -> любое меню открылось
-    public static event System.Action MenyuOtkrylos;
-
-    private static bool inventoryOpen;
-    private static bool toolsMenuOpen;
-
-    public static bool InventoryOpen
-    {
-        get { return inventoryOpen; }
-        set { Ustanovit(ref inventoryOpen, value); }
-    }
-
-    public static bool ToolsMenuOpen
-    {
-        get { return toolsMenuOpen; }
-        set { Ustanovit(ref toolsMenuOpen, value); }
-    }
-
-    public static bool AnyMenuOpen
-    {
-        get { return inventoryOpen || toolsMenuOpen; }
-    }
-
-    private static void Ustanovit(ref bool pole, bool znachenie)
-    {
-        if (pole == znachenie) return;
-
-        bool byloOtkryto = AnyMenuOpen;
-        pole = znachenie;
-
-        if (!byloOtkryto && AnyMenuOpen && MenyuOtkrylos != null)
-            MenyuOtkrylos();
-    }
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void Sbrosit()
-    {
-        inventoryOpen = false;
-        toolsMenuOpen = false;
-        MenyuOtkrylos = null;
     }
 }

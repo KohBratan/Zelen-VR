@@ -248,6 +248,7 @@ MonoBehaviour:
   naborDeistvii: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   imyaKarty: XRI Right Interaction
   imyaDeistviya: OpenInventory
+  togglePanelRef: {fileID: 656237491070812075, guid: c348712bda248c246b8c49b3db54643f, type: 3}
 --- !u!114 &5635019945367354426
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -264,6 +265,7 @@ MonoBehaviour:
   naborDeistvii: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   imyaKarty: XRI Right Interaction
   imyaDeistviya: CycleInventory
+  cycleTabRef: {fileID: 1890972619890510255, guid: c348712bda248c246b8c49b3db54643f, type: 3}
 --- !u!114 &4979490870522447364
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -292,6 +294,8 @@ MonoBehaviour:
   imyaDeistviyaDzhoystika: MenuJoystick
   imyaKartyKlika: XRI Right Interaction
   imyaDeistviyaKlika: MenuConfirm
+  menuJoystickRef: {fileID: 764306646718963923, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  menuConfirmRef: {fileID: -7473124844155209416, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   porogNaklona: 0.5
   pokazyvatSyrieZnacheniya: 1
 --- !u!1 &603396542213393893
@@ -2053,6 +2057,7 @@ MonoBehaviour:
   naborDeistvii: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   imyaKarty: XRI Left Interaction
   imyaDeistviya: OpenToolsMenu
+  togglePanelRef: {fileID: 7931097144752153509, guid: c348712bda248c246b8c49b3db54643f, type: 3}
 --- !u!114 &5621456843417115125
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2077,6 +2082,8 @@ MonoBehaviour:
   imyaDeistviyaDzhoystika: Move
   imyaKartyKlika: XRI Left Interaction
   imyaDeistviyaKlika: MenuConfirm
+  menuJoystickRef: {fileID: 6972639530819350904, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  menuConfirmRef: {fileID: 2764069037771144434, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   porogNaklona: 0.5
   pokazyvatSyrieZnacheniya: 0
   shagSlaidera: 0.1

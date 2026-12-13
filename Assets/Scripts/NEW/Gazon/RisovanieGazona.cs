@@ -37,6 +37,7 @@ public class RisovanieGazona : MonoBehaviour
     [Header("Карта и имя действия триггера (Button)")]
     public string imyaKarty = "XRI Left Interaction";
     public string imyaDeistviya = "PaintGazon";
+    [SerializeField] private InputActionReference paintGazonRef;
 
     private InputAction deistvieRisovaniya;
     private bool risuem = false;

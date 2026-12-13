@@ -36,6 +36,7 @@ public class PosadkaDereva : MonoBehaviour
     public InputActionAsset naborDeistvii;
     public string imyaKarty = "XRI Left Interaction";
     public string imyaDeistviya = "PlaceTool";
+    [SerializeField] private InputActionReference placeToolRef;
 
     private LineRenderer luch;
     private Material materialLuchaKopiya;

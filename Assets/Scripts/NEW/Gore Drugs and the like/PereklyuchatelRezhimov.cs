@@ -21,6 +21,8 @@ public class PereklyuchatelRezhimov : MonoBehaviour
     public string imyaKarty = "XRI Right Interaction";
     public string imyaDeistviyaInventarya = "ModeInventory";
     public string imyaDeistviyaInstrumentov = "ModeTools";
+    [SerializeField] private InputActionReference modeInventoryRef;
+    [SerializeField] private InputActionReference modeToolsRef;
 
     [Header("Инвентарь (гасим режим поворота при переключении)")]
     public InventarDeystviy inventar;
