@@ -1,20 +1,20 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// По нажатию кнопки на контроллере (Y слева или A справа) переключает
-// вкладку/слот в указанном MenuVkladki на следующий по кругу.
+// РџРѕ РЅР°Р¶Р°С‚РёСЋ РєРЅРѕРїРєРё РЅР° РєРѕРЅС‚СЂРѕР»Р»РµСЂРµ (Y СЃР»РµРІР° РёР»Рё A СЃРїСЂР°РІР°) РїРµСЂРµРєР»СЋС‡Р°РµС‚
+// РІРєР»Р°РґРєСѓ/СЃР»РѕС‚ РІ СѓРєР°Р·Р°РЅРЅРѕРј MenuVkladki РЅР° СЃР»РµРґСѓСЋС‰РёР№ РїРѕ РєСЂСѓРіСѓ.
 public class PereklyuchenieKnopkoy : MonoBehaviour
 {
-    [Header("Меню, вкладки которого переключаем")]
+    [Header("РњРµРЅСЋ, РІРєР»Р°РґРєРё РєРѕС‚РѕСЂРѕРіРѕ РїРµСЂРµРєР»СЋС‡Р°РµРј")]
     public MenuVkladki menu;
 
-    [Header("Весь asset с действиями (например, XRI Default Input Actions)")]
+    [Header("Р’РµСЃСЊ asset СЃ РґРµР№СЃС‚РІРёСЏРјРё (РЅР°РїСЂРёРјРµСЂ, XRI Default Input Actions)")]
     public InputActionAsset naborDeistvii;
 
-    [Header("Имя карты действий, как оно написано в asset'е")]
+    [Header("РРјСЏ РєР°СЂС‚С‹ РґРµР№СЃС‚РІРёР№, РєР°Рє РѕРЅРѕ РЅР°РїРёСЃР°РЅРѕ РІ asset'Рµ")]
     public string imyaKarty = "XRI Left Interaction";
 
-    [Header("Имя действия переключения, как оно написано в asset'е")]
+    [Header("РРјСЏ РґРµР№СЃС‚РІРёСЏ РїРµСЂРµРєР»СЋС‡РµРЅРёСЏ, РєР°Рє РѕРЅРѕ РЅР°РїРёСЃР°РЅРѕ РІ asset'Рµ")]
     public string imyaDeistviya = "CycleToolsMenu";
 
     private InputAction deistviePereklyucheniya;
@@ -23,21 +23,21 @@ public class PereklyuchenieKnopkoy : MonoBehaviour
     {
         if (naborDeistvii == null)
         {
-            Debug.LogWarning("PereklyuchenieKnopkoy: naborDeistvii не назначен в инспекторе!");
+            Debug.LogWarning("PereklyuchenieKnopkoy: naborDeistvii РЅРµ РЅР°Р·РЅР°С‡РµРЅ РІ РёРЅСЃРїРµРєС‚РѕСЂРµ!");
             return;
         }
 
         var karta = naborDeistvii.FindActionMap(imyaKarty);
         if (karta == null)
         {
-            Debug.LogWarning("PereklyuchenieKnopkoy: карта действий с именем '" + imyaKarty + "' не найдена.");
+            Debug.LogWarning("PereklyuchenieKnopkoy: РєР°СЂС‚Р° РґРµР№СЃС‚РІРёР№ СЃ РёРјРµРЅРµРј '" + imyaKarty + "' РЅРµ РЅР°Р№РґРµРЅР°.");
             return;
         }
 
         deistviePereklyucheniya = karta.FindAction(imyaDeistviya);
         if (deistviePereklyucheniya == null)
         {
-            Debug.LogWarning("PereklyuchenieKnopkoy: действие с именем '" + imyaDeistviya + "' не найдено в карте '" + imyaKarty + "'.");
+            Debug.LogWarning("PereklyuchenieKnopkoy: РґРµР№СЃС‚РІРёРµ СЃ РёРјРµРЅРµРј '" + imyaDeistviya + "' РЅРµ РЅР°Р№РґРµРЅРѕ РІ РєР°СЂС‚Рµ '" + imyaKarty + "'.");
         }
     }
 

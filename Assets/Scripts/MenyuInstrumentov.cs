@@ -3,19 +3,19 @@ using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// Новое меню инструментов. Заменяет MenuVkladki, DzhoystikNavigatsiyaMenu,
-// PanelSekcii и все заранее расставленные панели предметов.
+// РќРѕРІРѕРµ РјРµРЅСЋ РёРЅСЃС‚СЂСѓРјРµРЅС‚РѕРІ. Р—Р°РјРµРЅСЏРµС‚ MenuVkladki, DzhoystikNavigatsiyaMenu,
+// PanelSekcii Рё РІСЃРµ Р·Р°СЂР°РЅРµРµ СЂР°СЃСЃС‚Р°РІР»РµРЅРЅС‹Рµ РїР°РЅРµР»Рё РїСЂРµРґРјРµС‚РѕРІ.
 //
-// Справа — столбик категорий. При входе в категорию влево от её кнопки
-// плавно выезжает ОДНА строка кнопок, сгенерированная из префаба.
+// РЎРїСЂР°РІР° вЂ” СЃС‚РѕР»Р±РёРє РєР°С‚РµРіРѕСЂРёР№. РџСЂРё РІС…РѕРґРµ РІ РєР°С‚РµРіРѕСЂРёСЋ РІР»РµРІРѕ РѕС‚ РµС‘ РєРЅРѕРїРєРё
+// РїР»Р°РІРЅРѕ РІС‹РµР·Р¶Р°РµС‚ РћР”РќРђ СЃС‚СЂРѕРєР° РєРЅРѕРїРѕРє, СЃРіРµРЅРµСЂРёСЂРѕРІР°РЅРЅР°СЏ РёР· РїСЂРµС„Р°Р±Р°.
 //
-// Управление (левый стик):
-//   вверх/вниз   — листать категории
-//   влево        — войти в категорию (открыть строку; если предмет один — сразу разместить)
-//   влево/вправо — шагать по строке; с любого края строки — назад к категориям
-//   клик стиком  — подтвердить (предмет: выбрать + закрыть меню; цикл: переключить)
+// РЈРїСЂР°РІР»РµРЅРёРµ (Р»РµРІС‹Р№ СЃС‚РёРє):
+//   РІРІРµСЂС…/РІРЅРёР·   вЂ” Р»РёСЃС‚Р°С‚СЊ РєР°С‚РµРіРѕСЂРёРё
+//   РІР»РµРІРѕ        вЂ” РІРѕР№С‚Рё РІ РєР°С‚РµРіРѕСЂРёСЋ (РѕС‚РєСЂС‹С‚СЊ СЃС‚СЂРѕРєСѓ; РµСЃР»Рё РїСЂРµРґРјРµС‚ РѕРґРёРЅ вЂ” СЃСЂР°Р·Сѓ СЂР°Р·РјРµСЃС‚РёС‚СЊ)
+//   РІР»РµРІРѕ/РІРїСЂР°РІРѕ вЂ” С€Р°РіР°С‚СЊ РїРѕ СЃС‚СЂРѕРєРµ; СЃ Р»СЋР±РѕРіРѕ РєСЂР°СЏ СЃС‚СЂРѕРєРё вЂ” РЅР°Р·Р°Рґ Рє РєР°С‚РµРіРѕСЂРёСЏРј
+//   РєР»РёРє СЃС‚РёРєРѕРј  вЂ” РїРѕРґС‚РІРµСЂРґРёС‚СЊ (РїСЂРµРґРјРµС‚: РІС‹Р±СЂР°С‚СЊ + Р·Р°РєСЂС‹С‚СЊ РјРµРЅСЋ; С†РёРєР»: РїРµСЂРµРєР»СЋС‡РёС‚СЊ)
 //
-// ВАЖНО: вешать на ToolsMenuManager — объект, который НЕ выключается вместе с меню.
+// Р’РђР–РќРћ: РІРµС€Р°С‚СЊ РЅР° ToolsMenuManager вЂ” РѕР±СЉРµРєС‚, РєРѕС‚РѕСЂС‹Р№ РќР• РІС‹РєР»СЋС‡Р°РµС‚СЃСЏ РІРјРµСЃС‚Рµ СЃ РјРµРЅСЋ.
 public class MenyuInstrumentov : MonoBehaviour
 {
     public enum RezhimKategorii { Obychnaya, Cveti, Sekcii }
@@ -25,7 +25,7 @@ public class MenyuInstrumentov : MonoBehaviour
     {
         public GameObject prefab;
         public Sprite ikonka;
-        [Tooltip("Необязательно. Если пусто — берётся Nasazhdenie.vidNasazhdeniya или имя префаба")]
+        [Tooltip("РќРµРѕР±СЏР·Р°С‚РµР»СЊРЅРѕ. Р•СЃР»Рё РїСѓСЃС‚Рѕ вЂ” Р±РµСЂС‘С‚СЃСЏ Nasazhdenie.vidNasazhdeniya РёР»Рё РёРјСЏ РїСЂРµС„Р°Р±Р°")]
         public string nazvanie;
     }
 
@@ -38,41 +38,41 @@ public class MenyuInstrumentov : MonoBehaviour
         public PredmetMenyu[] predmety;
     }
 
-    [Header("Корень меню (объект, который включается/выключается при открытии меню)")]
+    [Header("РљРѕСЂРµРЅСЊ РјРµРЅСЋ (РѕР±СЉРµРєС‚, РєРѕС‚РѕСЂС‹Р№ РІРєР»СЋС‡Р°РµС‚СЃСЏ/РІС‹РєР»СЋС‡Р°РµС‚СЃСЏ РїСЂРё РѕС‚РєСЂС‹С‚РёРё РјРµРЅСЋ)")]
     public GameObject panelMenu;
 
-    [Header("Категории по порядку сверху вниз")]
+    [Header("РљР°С‚РµРіРѕСЂРёРё РїРѕ РїРѕСЂСЏРґРєСѓ СЃРІРµСЂС…Сѓ РІРЅРёР·")]
     public KategoriyaMenyu[] kategorii;
 
-    [Header("Строка предметов (контейнер с HorizontalLayoutGroup)")]
+    [Header("РЎС‚СЂРѕРєР° РїСЂРµРґРјРµС‚РѕРІ (РєРѕРЅС‚РµР№РЅРµСЂ СЃ HorizontalLayoutGroup)")]
     public StrokaPredmetov stroka;
 
-    [Header("Скрипт закрытия меню (PanelPereklyuchatel на ToolsMenuManager)")]
+    [Header("РЎРєСЂРёРїС‚ Р·Р°РєСЂС‹С‚РёСЏ РјРµРЅСЋ (PanelPereklyuchatel РЅР° ToolsMenuManager)")]
     public PanelPereklyuchatel pereklyuchatelMenyu;
 
-    [Header("Секции")]
+    [Header("РЎРµРєС†РёРё")]
     public GameObject prefabUniversalnoySekcii;
-    [Tooltip("Иконки плотности по уровням: редко / средне / густо")]
+    [Tooltip("РРєРѕРЅРєРё РїР»РѕС‚РЅРѕСЃС‚Рё РїРѕ СѓСЂРѕРІРЅСЏРј: СЂРµРґРєРѕ / СЃСЂРµРґРЅРµ / РіСѓСЃС‚Рѕ")]
     public Sprite[] ikonkiPlotnosti = new Sprite[3];
     public Sprite ikonkaStarta;
     public float[] urovniPlotnosti = { 0.25f, 0.5f, 1f };
-    public string[] podpisiPlotnosti = { "редко", "средне", "густо" };
+    public string[] podpisiPlotnosti = { "СЂРµРґРєРѕ", "СЃСЂРµРґРЅРµ", "РіСѓСЃС‚Рѕ" };
 
-    [Header("Цветы: куда применять радиус и скорость (назначь тот скрипт, что реально на сцене)")]
+    [Header("Р¦РІРµС‚С‹: РєСѓРґР° РїСЂРёРјРµРЅСЏС‚СЊ СЂР°РґРёСѓСЃ Рё СЃРєРѕСЂРѕСЃС‚СЊ (РЅР°Р·РЅР°С‡СЊ С‚РѕС‚ СЃРєСЂРёРїС‚, С‡С‚Рѕ СЂРµР°Р»СЊРЅРѕ РЅР° СЃС†РµРЅРµ)")]
     public Cveti posadkaCvetov;
     public PosadkaCvetov posadkaCvetovStaraya;
-    [Tooltip("Иконки радиуса по уровням: малый / средний / большой")]
+    [Tooltip("РРєРѕРЅРєРё СЂР°РґРёСѓСЃР° РїРѕ СѓСЂРѕРІРЅСЏРј: РјР°Р»С‹Р№ / СЃСЂРµРґРЅРёР№ / Р±РѕР»СЊС€РѕР№")]
     public Sprite[] ikonkiRadiusa = new Sprite[3];
-    [Tooltip("Иконки скорости по уровням: медленно / средне / быстро")]
+    [Tooltip("РРєРѕРЅРєРё СЃРєРѕСЂРѕСЃС‚Рё РїРѕ СѓСЂРѕРІРЅСЏРј: РјРµРґР»РµРЅРЅРѕ / СЃСЂРµРґРЅРµ / Р±С‹СЃС‚СЂРѕ")]
     public Sprite[] ikonkiSkorosti = new Sprite[3];
-    [Tooltip("Диаметр кисти: малый / средний / большой")]
+    [Tooltip("Р”РёР°РјРµС‚СЂ РєРёСЃС‚Рё: РјР°Р»С‹Р№ / СЃСЂРµРґРЅРёР№ / Р±РѕР»СЊС€РѕР№")]
     public float[] urovniRadiusa = { 0.3f, 0.7f, 1.5f };
-    public string[] podpisiRadiusa = { "малый", "средний", "большой" };
-    [Tooltip("Задержка между точками, сек: медленно / средне / быстро (меньше = быстрее)")]
+    public string[] podpisiRadiusa = { "РјР°Р»С‹Р№", "СЃСЂРµРґРЅРёР№", "Р±РѕР»СЊС€РѕР№" };
+    [Tooltip("Р—Р°РґРµСЂР¶РєР° РјРµР¶РґСѓ С‚РѕС‡РєР°РјРё, СЃРµРє: РјРµРґР»РµРЅРЅРѕ / СЃСЂРµРґРЅРµ / Р±С‹СЃС‚СЂРѕ (РјРµРЅСЊС€Рµ = Р±С‹СЃС‚СЂРµРµ)")]
     public float[] urovniSkorosti = { 0.25f, 0.08f, 0.02f };
-    public string[] podpisiSkorosti = { "медленно", "средне", "быстро" };
+    public string[] podpisiSkorosti = { "РјРµРґР»РµРЅРЅРѕ", "СЃСЂРµРґРЅРµ", "Р±С‹СЃС‚СЂРѕ" };
 
-    [Header("Ввод (левый стик)")]
+    [Header("Р’РІРѕРґ (Р»РµРІС‹Р№ СЃС‚РёРє)")]
     public InputActionAsset naborDeistvii;
     public string imyaKartyDzhoystika = "XRI Left Interaction";
     public string imyaDeistviyaDzhoystika = "MenuJoystick";
@@ -105,7 +105,7 @@ public class MenyuInstrumentov : MonoBehaviour
 
         if (naborDeistvii == null)
         {
-            Debug.LogWarning("MenyuInstrumentov: naborDeistvii не назначен!");
+            Debug.LogWarning("MenyuInstrumentov: naborDeistvii РЅРµ РЅР°Р·РЅР°С‡РµРЅ!");
             return;
         }
         var kartaDzhoystika = naborDeistvii.FindActionMap(imyaKartyDzhoystika);
@@ -113,13 +113,13 @@ public class MenyuInstrumentov : MonoBehaviour
         var kartaKlika = naborDeistvii.FindActionMap(imyaKartyKlika);
         if (kartaKlika != null) deistvieKlika = kartaKlika.FindAction(imyaDeistviyaKlika);
 
-        if (deistvieDzhoystika == null) Debug.LogWarning("MenyuInstrumentov: действие '" + imyaDeistviyaDzhoystika + "' не найдено.");
-        if (deistvieKlika == null) Debug.LogWarning("MenyuInstrumentov: действие '" + imyaDeistviyaKlika + "' не найдено.");
+        if (deistvieDzhoystika == null) Debug.LogWarning("MenyuInstrumentov: РґРµР№СЃС‚РІРёРµ '" + imyaDeistviyaDzhoystika + "' РЅРµ РЅР°Р№РґРµРЅРѕ.");
+        if (deistvieKlika == null) Debug.LogWarning("MenyuInstrumentov: РґРµР№СЃС‚РІРёРµ '" + imyaDeistviyaKlika + "' РЅРµ РЅР°Р№РґРµРЅРѕ.");
     }
 
     void Start()
     {
-        // Клик лучом по кнопке категории сразу открывает её строку
+        // РљР»РёРє Р»СѓС‡РѕРј РїРѕ РєРЅРѕРїРєРµ РєР°С‚РµРіРѕСЂРёРё СЃСЂР°Р·Сѓ РѕС‚РєСЂС‹РІР°РµС‚ РµС‘ СЃС‚СЂРѕРєСѓ
         for (int i = 0; i < kategorii.Length; i++)
         {
             int nomer = i;
@@ -135,7 +135,7 @@ public class MenyuInstrumentov : MonoBehaviour
             });
         }
 
-        // Применяем стартовые значения циклов
+        // РџСЂРёРјРµРЅСЏРµРј СЃС‚Р°СЂС‚РѕРІС‹Рµ Р·РЅР°С‡РµРЅРёСЏ С†РёРєР»РѕРІ
         PrimenitRadius();
         PrimenitSkorost();
         PrimenitPlotnost();
@@ -197,14 +197,14 @@ public class MenyuInstrumentov : MonoBehaviour
         ObnovitMetki();
     }
 
-    // ===== Ввод =====
+    // ===== Р’РІРѕРґ =====
 
     private void SobytieDzhoystika(InputAction.CallbackContext context)
     {
         if (panelMenu == null || !panelMenu.activeInHierarchy) return;
 
         Vector2 znachenie = context.ReadValue<Vector2>();
-        if (pokazyvatSyrieZnacheniya) Debug.Log("ToolsMenu: стик = " + znachenie);
+        if (pokazyvatSyrieZnacheniya) Debug.Log("ToolsMenu: СЃС‚РёРє = " + znachenie);
 
         if (!zhdyomNeytral && znachenie.magnitude > porogNaklona)
         {
@@ -234,7 +234,7 @@ public class MenyuInstrumentov : MonoBehaviour
             }
             else
             {
-                // Теперь есть 2 строки — вверх/вниз переключает строку
+                // РўРµРїРµСЂСЊ РµСЃС‚СЊ 2 СЃС‚СЂРѕРєРё вЂ” РІРІРµСЂС…/РІРЅРёР· РїРµСЂРµРєР»СЋС‡Р°РµС‚ СЃС‚СЂРѕРєСѓ
                 if (napravlenie.y > 0) stroka.ShagVverkh();
                 else stroka.ShagVniz();
             }
@@ -262,7 +262,7 @@ public class MenyuInstrumentov : MonoBehaviour
         else VoytiVKategoriyu();
     }
 
-    // ===== Категории / строка =====
+    // ===== РљР°С‚РµРіРѕСЂРёРё / СЃС‚СЂРѕРєР° =====
 
     private void PodsvetitKategoriyu()
     {
@@ -278,7 +278,7 @@ public class MenyuInstrumentov : MonoBehaviour
         PostroitStroku(kategorii[tekushayaKategoriya]);
         if (stroka.Kolichestvo == 0) return;
 
-        // Если в категории один объект — пропускаем сетку и сразу размещаем.
+        // Р•СЃР»Рё РІ РєР°С‚РµРіРѕСЂРёРё РѕРґРёРЅ РѕР±СЉРµРєС‚ вЂ” РїСЂРѕРїСѓСЃРєР°РµРј СЃРµС‚РєСѓ Рё СЃСЂР°Р·Сѓ СЂР°Р·РјРµС‰Р°РµРј.
         if (stroka.Kolichestvo == 1 &&
             stroka.Knopki[0] != null && stroka.Knopki[0].tip == KnopkaPredmeta.TipKnopki.Predmet)
         {
@@ -288,7 +288,7 @@ public class MenyuInstrumentov : MonoBehaviour
 
         vnutriKategorii = true;
 
-        int indeks = zapomonennyeIndeksy[tekushayaKategoriya]; // -1 = вход на правую верхнюю кнопку
+        int indeks = zapomonennyeIndeksy[tekushayaKategoriya]; // -1 = РІС…РѕРґ РЅР° РїСЂР°РІСѓСЋ РІРµСЂС…РЅСЋСЋ РєРЅРѕРїРєСѓ
 
         RectTransform rectKnopki = kategorii[tekushayaKategoriya].knopkaKategorii != null
             ? kategorii[tekushayaKategoriya].knopkaKategorii.GetComponent<RectTransform>()
@@ -326,28 +326,28 @@ public class MenyuInstrumentov : MonoBehaviour
         knopkaSkorosti = null;
         knopkaPlotnosti = null;
 
-        // Циклы/действия — слева, предметы — справа (вход в строку попадает на предмет)
+        // Р¦РёРєР»С‹/РґРµР№СЃС‚РІРёСЏ вЂ” СЃР»РµРІР°, РїСЂРµРґРјРµС‚С‹ вЂ” СЃРїСЂР°РІР° (РІС…РѕРґ РІ СЃС‚СЂРѕРєСѓ РїРѕРїР°РґР°РµС‚ РЅР° РїСЂРµРґРјРµС‚)
         if (kat.rezhim == RezhimKategorii.Cveti)
         {
             knopkaRadiusa = stroka.DobavitKnopku();
-            knopkaRadiusa.NastroitCikl(IkonkaUrovnya(ikonkiRadiusa, urovenRadiusa), "Радиус");
+            knopkaRadiusa.NastroitCikl(IkonkaUrovnya(ikonkiRadiusa, urovenRadiusa), "Р Р°РґРёСѓСЃ");
             knopkaRadiusa.UstanovitZnachenie(podpisiRadiusa[urovenRadiusa]);
             knopkaRadiusa.knopka.onClick.AddListener(CiklRadiusa);
 
             knopkaSkorosti = stroka.DobavitKnopku();
-            knopkaSkorosti.NastroitCikl(IkonkaUrovnya(ikonkiSkorosti, urovenSkorosti), "Скорость");
+            knopkaSkorosti.NastroitCikl(IkonkaUrovnya(ikonkiSkorosti, urovenSkorosti), "РЎРєРѕСЂРѕСЃС‚СЊ");
             knopkaSkorosti.UstanovitZnachenie(podpisiSkorosti[urovenSkorosti]);
             knopkaSkorosti.knopka.onClick.AddListener(CiklSkorosti);
         }
         else if (kat.rezhim == RezhimKategorii.Sekcii)
         {
             knopkaPlotnosti = stroka.DobavitKnopku();
-            knopkaPlotnosti.NastroitCikl(IkonkaUrovnya(ikonkiPlotnosti, urovenPlotnosti), "Плотность");
+            knopkaPlotnosti.NastroitCikl(IkonkaUrovnya(ikonkiPlotnosti, urovenPlotnosti), "РџР»РѕС‚РЅРѕСЃС‚СЊ");
             knopkaPlotnosti.UstanovitZnachenie(podpisiPlotnosti[urovenPlotnosti]);
             knopkaPlotnosti.knopka.onClick.AddListener(CiklPlotnosti);
 
             KnopkaPredmeta start = stroka.DobavitKnopku();
-            start.NastroitDeystvie(ikonkaStarta, "Поставить");
+            start.NastroitDeystvie(ikonkaStarta, "РџРѕСЃС‚Р°РІРёС‚СЊ");
             start.knopka.onClick.AddListener(PostavitSekciyu);
         }
 
@@ -356,7 +356,7 @@ public class MenyuInstrumentov : MonoBehaviour
             if (p == null || p.prefab == null) continue;
             KnopkaPredmeta k = stroka.DobavitKnopku();
             k.NastroitPredmet(p.prefab, p.ikonka, ImyaPredmeta(p));
-            GameObject prefab = p.prefab; // захват для замыкания
+            GameObject prefab = p.prefab; // Р·Р°С…РІР°С‚ РґР»СЏ Р·Р°РјС‹РєР°РЅРёСЏ
             RezhimKategorii rezhim = kat.rezhim;
             k.knopka.onClick.AddListener(() => NazhatiePredmeta(rezhim, prefab));
         }
@@ -370,22 +370,22 @@ public class MenyuInstrumentov : MonoBehaviour
         return p.prefab.name;
     }
 
-    // ===== Логика кнопок =====
+    // ===== Р›РѕРіРёРєР° РєРЅРѕРїРѕРє =====
 
     private void NazhatiePredmeta(RezhimKategorii rezhim, GameObject prefab)
     {
         if (rezhim == RezhimKategorii.Sekcii)
         {
-            // Мультивыбор: включаем/выключаем растение в смеси секции
+            // РњСѓР»СЊС‚РёРІС‹Р±РѕСЂ: РІРєР»СЋС‡Р°РµРј/РІС‹РєР»СЋС‡Р°РµРј СЂР°СЃС‚РµРЅРёРµ РІ СЃРјРµСЃРё СЃРµРєС†РёРё
             Nasazhdenie nas = prefab.GetComponent<Nasazhdenie>();
-            bool etoKust = nas != null && nas.kategoriya == "Кусты";
+            bool etoKust = nas != null && nas.kategoriya == "РљСѓСЃС‚С‹";
             var spisok = etoKust ? VyborSekcii.Kusty : VyborSekcii.Derevya;
             if (spisok.Contains(prefab)) spisok.Remove(prefab);
             else spisok.Add(prefab);
-            return; // меню остаётся открытым
+            return; // РјРµРЅСЋ РѕСЃС‚Р°С‘С‚СЃСЏ РѕС‚РєСЂС‹С‚С‹Рј
         }
 
-        // Одиночный выбор: инструмент в руку, меню закрывается, включается луч посадки
+        // РћРґРёРЅРѕС‡РЅС‹Р№ РІС‹Р±РѕСЂ: РёРЅСЃС‚СЂСѓРјРµРЅС‚ РІ СЂСѓРєСѓ, РјРµРЅСЋ Р·Р°РєСЂС‹РІР°РµС‚СЃСЏ, РІРєР»СЋС‡Р°РµС‚СЃСЏ Р»СѓС‡ РїРѕСЃР°РґРєРё
         VyborInstrumenta.TekushiyPrefab = prefab;
         ZakrytMenyu();
     }
@@ -394,12 +394,12 @@ public class MenyuInstrumentov : MonoBehaviour
     {
         if (!VyborSekcii.EstVybor())
         {
-            Debug.LogWarning("Выберите хотя бы одно растение для секции!");
+            Debug.LogWarning("Р’С‹Р±РµСЂРёС‚Рµ С…РѕС‚СЏ Р±С‹ РѕРґРЅРѕ СЂР°СЃС‚РµРЅРёРµ РґР»СЏ СЃРµРєС†РёРё!");
             return;
         }
         if (prefabUniversalnoySekcii == null)
         {
-            Debug.LogError("MenyuInstrumentov: не назначен prefabUniversalnoySekcii!");
+            Debug.LogError("MenyuInstrumentov: РЅРµ РЅР°Р·РЅР°С‡РµРЅ prefabUniversalnoySekcii!");
             return;
         }
         VyborInstrumenta.TekushiyPrefab = prefabUniversalnoySekcii;
@@ -413,7 +413,7 @@ public class MenyuInstrumentov : MonoBehaviour
         else if (panelMenu != null) panelMenu.SetActive(false);
     }
 
-    // ===== Циклы low/mid/high =====
+    // ===== Р¦РёРєР»С‹ low/mid/high =====
 
     private void CiklRadiusa()
     {
@@ -470,15 +470,15 @@ public class MenyuInstrumentov : MonoBehaviour
         VyborSekcii.Plotnost = urovniPlotnosti[urovenPlotnosti];
     }
 
-    // Безопасно берёт иконку уровня: пустой массив -> null (иконка скроется),
-    // массив короче числа уровней -> берётся последняя иконка
+    // Р‘РµР·РѕРїР°СЃРЅРѕ Р±РµСЂС‘С‚ РёРєРѕРЅРєСѓ СѓСЂРѕРІРЅСЏ: РїСѓСЃС‚РѕР№ РјР°СЃСЃРёРІ -> null (РёРєРѕРЅРєР° СЃРєСЂРѕРµС‚СЃСЏ),
+    // РјР°СЃСЃРёРІ РєРѕСЂРѕС‡Рµ С‡РёСЃР»Р° СѓСЂРѕРІРЅРµР№ -> Р±РµСЂС‘С‚СЃСЏ РїРѕСЃР»РµРґРЅСЏСЏ РёРєРѕРЅРєР°
     private Sprite IkonkaUrovnya(Sprite[] massiv, int uroven)
     {
         if (massiv == null || massiv.Length == 0) return null;
         return massiv[Mathf.Clamp(uroven, 0, massiv.Length - 1)];
     }
 
-    // ===== Метки 'выбрано' =====
+    // ===== РњРµС‚РєРё 'РІС‹Р±СЂР°РЅРѕ' =====
 
     private void ObnovitMetki()
     {

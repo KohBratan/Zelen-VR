@@ -6,17 +6,17 @@ public class UniversalSekciya : MonoBehaviour
 {
     public enum GranRastyagivaniya { Net, Pered, Zad, Levo, Pravo }
 
-    [Header("Размеры секции")]
+    [Header("Р Р°Р·РјРµСЂС‹ СЃРµРєС†РёРё")]
     public float shirina = 20f;
     public float dlina = 20f;
     public float minRazmer = 5f;
     public float maxRazmer = 100f;
 
-    [Header("Минимальное расстояние между растениями")]
+    [Header("РњРёРЅРёРјР°Р»СЊРЅРѕРµ СЂР°СЃСЃС‚РѕСЏРЅРёРµ РјРµР¶РґСѓ СЂР°СЃС‚РµРЅРёСЏРјРё")]
     public float shagDerevya = 3f;
     public float shagKusty = 1f;
 
-    [Header("Слой террейна")]
+    [Header("РЎР»РѕР№ С‚РµСЂСЂРµР№РЅР°")]
     public LayerMask maskaTerreina;
 
     public bool etoPrizrak = false;
@@ -66,14 +66,14 @@ public class UniversalSekciya : MonoBehaviour
         }
     }
 
-    // НОВЫЙ МЕТОД: Добавление растения, посаженного вручную
+    // РќРћР’Р«Р™ РњР•РўРћР”: Р”РѕР±Р°РІР»РµРЅРёРµ СЂР°СЃС‚РµРЅРёСЏ, РїРѕСЃР°Р¶РµРЅРЅРѕРіРѕ РІСЂСѓС‡РЅСѓСЋ
     public void DobavitRastenie(GameObject obj)
     {
         Nasazhdenie nas = obj.GetComponent<Nasazhdenie>();
         if (nas != null)
         {
-            if (nas.kategoriya == "Деревья") derevya.Add(obj);
-            else if (nas.kategoriya == "Кусты") kusty.Add(obj);
+            if (nas.kategoriya == "Р”РµСЂРµРІСЊСЏ") derevya.Add(obj);
+            else if (nas.kategoriya == "РљСѓСЃС‚С‹") kusty.Add(obj);
 
             obj.transform.SetParent(transform);
         }
@@ -309,7 +309,7 @@ public class UniversalSekciya : MonoBehaviour
         // Keep Y fixed during stretching so the section does not slide on sloped terrain.
         novayaMirovayaPozitsiya.y = ishodnayaPozitsiya.y;
 
-        // ПРОВЕРКА НА ПУСТОТУ И КОЛЛИЗИИ
+        // РџР РћР’Р•Р РљРђ РќРђ РџРЈРЎРўРћРўРЈ Р РљРћР›Р›РР—РР
         if (tmpShirina > shirina || tmpDlina > dlina)
         {
             Vector3 halfSize = new Vector3(tmpShirina / 2f - 0.5f, 1f, tmpDlina / 2f - 0.5f);
@@ -350,10 +350,10 @@ public class UniversalSekciya : MonoBehaviour
         ZapolnitPustotu();
     }
 
-    // Прижимает все деревья и кусты секции к поверхности земли.
-    // Нужно после масштабирования секции слайдером размера: при увеличении
-    // масштаба локальные координаты растений умножаются, и они начинают
-    // висеть в воздухе.
+    // РџСЂРёР¶РёРјР°РµС‚ РІСЃРµ РґРµСЂРµРІСЊСЏ Рё РєСѓСЃС‚С‹ СЃРµРєС†РёРё Рє РїРѕРІРµСЂС…РЅРѕСЃС‚Рё Р·РµРјР»Рё.
+    // РќСѓР¶РЅРѕ РїРѕСЃР»Рµ РјР°СЃС€С‚Р°Р±РёСЂРѕРІР°РЅРёСЏ СЃРµРєС†РёРё СЃР»Р°Р№РґРµСЂРѕРј СЂР°Р·РјРµСЂР°: РїСЂРё СѓРІРµР»РёС‡РµРЅРёРё
+    // РјР°СЃС€С‚Р°Р±Р° Р»РѕРєР°Р»СЊРЅС‹Рµ РєРѕРѕСЂРґРёРЅР°С‚С‹ СЂР°СЃС‚РµРЅРёР№ СѓРјРЅРѕР¶Р°СЋС‚СЃСЏ, Рё РѕРЅРё РЅР°С‡РёРЅР°СЋС‚
+    // РІРёСЃРµС‚СЊ РІ РІРѕР·РґСѓС…Рµ.
     public void PrizhatRasteniyaKZemle()
     {
         PrizhatSpisokKZemle(derevya);
@@ -371,8 +371,8 @@ public class UniversalSekciya : MonoBehaviour
         }
     }
 
-    // Высота земли под точкой: луч вниз, игнорируя любые насаждения
-    // (чтобы не встать на крону дерева, забор клумбы или подложку секции)
+    // Р’С‹СЃРѕС‚Р° Р·РµРјР»Рё РїРѕРґ С‚РѕС‡РєРѕР№: Р»СѓС‡ РІРЅРёР·, РёРіРЅРѕСЂРёСЂСѓСЏ Р»СЋР±С‹Рµ РЅР°СЃР°Р¶РґРµРЅРёСЏ
+    // (С‡С‚РѕР±С‹ РЅРµ РІСЃС‚Р°С‚СЊ РЅР° РєСЂРѕРЅСѓ РґРµСЂРµРІР°, Р·Р°Р±РѕСЂ РєР»СѓРјР±С‹ РёР»Рё РїРѕРґР»РѕР¶РєСѓ СЃРµРєС†РёРё)
     private float PoluchitVisotuZemli(Vector3 mirovaya)
     {
         RaycastHit[] hits = Physics.RaycastAll(mirovaya + Vector3.up * 100f, Vector3.down, 200f, ~0, QueryTriggerInteraction.Ignore);

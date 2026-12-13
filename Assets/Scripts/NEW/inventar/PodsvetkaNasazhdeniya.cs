@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-// Подсветка насаждения через подмену материалов.
+// РџРѕРґСЃРІРµС‚РєР° РЅР°СЃР°Р¶РґРµРЅРёСЏ С‡РµСЂРµР· РїРѕРґРјРµРЅСѓ РјР°С‚РµСЂРёР°Р»РѕРІ.
 public class PodsvetkaNasazhdeniya : MonoBehaviour
 {
     private Material materialPodsvetki;
@@ -54,7 +54,7 @@ public class PodsvetkaNasazhdeniya : MonoBehaviour
         }
     }
 
-    // ИСПРАВЛЕНИЕ: Теперь принимает массив рендереров, чтобы не трогать подложку
+    // РРЎРџР РђР’Р›Р•РќРР•: РўРµРїРµСЂСЊ РїСЂРёРЅРёРјР°РµС‚ РјР°СЃСЃРёРІ СЂРµРЅРґРµСЂРµСЂРѕРІ, С‡С‚РѕР±С‹ РЅРµ С‚СЂРѕРіР°С‚СЊ РїРѕРґР»РѕР¶РєСѓ
     public void ObnovitKesh(Renderer[] celRenderery, Material noviyMat)
     {
         if (!podsvecheno || noviyMat == null || celRenderery == null) return;
@@ -63,12 +63,12 @@ public class PodsvetkaNasazhdeniya : MonoBehaviour
         {
             if (r != null && ishodnye.ContainsKey(r))
             {
-                // Запоминаем новый материал как оригинальный
+                // Р—Р°РїРѕРјРёРЅР°РµРј РЅРѕРІС‹Р№ РјР°С‚РµСЂРёР°Р» РєР°Рє РѕСЂРёРіРёРЅР°Р»СЊРЅС‹Р№
                 Material[] mats = new Material[r.sharedMaterials.Length];
                 for (int i = 0; i < mats.Length; i++) mats[i] = noviyMat;
                 ishodnye[r] = mats;
 
-                // И возвращаем желтую подсветку
+                // Р РІРѕР·РІСЂР°С‰Р°РµРј Р¶РµР»С‚СѓСЋ РїРѕРґСЃРІРµС‚РєСѓ
                 Material[] yellow = new Material[r.sharedMaterials.Length];
                 for (int i = 0; i < yellow.Length; i++) yellow[i] = materialPodsvetki;
                 r.sharedMaterials = yellow;

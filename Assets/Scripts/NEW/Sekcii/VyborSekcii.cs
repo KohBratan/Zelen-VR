@@ -6,7 +6,7 @@ public static class VyborSekcii
     public static List<GameObject> Derevya = new List<GameObject>();
     public static List<GameObject> Kusty = new List<GameObject>();
 
-    // Плотность (0 - пусто, 0.5 - стандарт, 1 - густо)
+    // РџР»РѕС‚РЅРѕСЃС‚СЊ (0 - РїСѓСЃС‚Рѕ, 0.5 - СЃС‚Р°РЅРґР°СЂС‚, 1 - РіСѓСЃС‚Рѕ)
     public static float Plotnost = 0.5f;
 
     public static bool EstVybor()

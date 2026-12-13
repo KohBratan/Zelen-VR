@@ -3,31 +3,31 @@ using UnityEngine.UI;
 
 public class UpravlenieKistyu : MonoBehaviour
 {
-    [Header("Ссылка на скрипт посадки цветов")]
+    [Header("РЎСЃС‹Р»РєР° РЅР° СЃРєСЂРёРїС‚ РїРѕСЃР°РґРєРё С†РІРµС‚РѕРІ")]
     public Cveti posadka;
 
-    [Header("Слайдеры в VR-меню")]
+    [Header("РЎР»Р°Р№РґРµСЂС‹ РІ VR-РјРµРЅСЋ")]
     public Slider slaiderDiametra;
     public Slider slaiderSkorosti;
 
     void Start()
     {
-        // Настройка слайдера диаметра
+        // РќР°СЃС‚СЂРѕР№РєР° СЃР»Р°Р№РґРµСЂР° РґРёР°РјРµС‚СЂР°
         if (slaiderDiametra != null)
         {
             slaiderDiametra.minValue = 0.2f;
             slaiderDiametra.maxValue = 3.0f;
-            slaiderDiametra.value = 0.5f; // Стартовый размер
+            slaiderDiametra.value = 0.5f; // РЎС‚Р°СЂС‚РѕРІС‹Р№ СЂР°Р·РјРµСЂ
             slaiderDiametra.onValueChanged.AddListener(IzmenitDiametr);
             IzmenitDiametr(slaiderDiametra.value);
         }
 
-        // Настройка слайдера скорости
+        // РќР°СЃС‚СЂРѕР№РєР° СЃР»Р°Р№РґРµСЂР° СЃРєРѕСЂРѕСЃС‚Рё
         if (slaiderSkorosti != null)
         {
             slaiderSkorosti.minValue = 0f;
             slaiderSkorosti.maxValue = 1f;
-            slaiderSkorosti.value = 0.5f; // Стартовая скорость (довольно быстро)
+            slaiderSkorosti.value = 0.5f; // РЎС‚Р°СЂС‚РѕРІР°СЏ СЃРєРѕСЂРѕСЃС‚СЊ (РґРѕРІРѕР»СЊРЅРѕ Р±С‹СЃС‚СЂРѕ)
             slaiderSkorosti.onValueChanged.AddListener(IzmenitSkorost);
             IzmenitSkorost(slaiderSkorosti.value);
         }
@@ -42,8 +42,8 @@ public class UpravlenieKistyu : MonoBehaviour
     {
         if (posadka != null)
         {
-            // Инвертируем значение: ползунок вправо (1) = маленькая задержка (0.01с), 
-            // ползунок влево (0) = большая задержка (0.3с)
+            // РРЅРІРµСЂС‚РёСЂСѓРµРј Р·РЅР°С‡РµРЅРёРµ: РїРѕР»Р·СѓРЅРѕРє РІРїСЂР°РІРѕ (1) = РјР°Р»РµРЅСЊРєР°СЏ Р·Р°РґРµСЂР¶РєР° (0.01СЃ), 
+            // РїРѕР»Р·СѓРЅРѕРє РІР»РµРІРѕ (0) = Р±РѕР»СЊС€Р°СЏ Р·Р°РґРµСЂР¶РєР° (0.3СЃ)
             posadka.skorostPosadki = Mathf.Lerp(0.3f, 0.01f, val);
         }
     }

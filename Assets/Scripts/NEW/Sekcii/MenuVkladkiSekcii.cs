@@ -5,21 +5,21 @@ public class MenuVkladkiSekcii : MenuVkladki
     public override void ShagVniz()
     {
         int current = TekushayaVkladka;
-        if (current == 9) return; // Слайдер не листаем вниз
+        if (current == 9) return; // РЎР»Р°Р№РґРµСЂ РЅРµ Р»РёСЃС‚Р°РµРј РІРЅРёР·
 
         if (current == 0) OtkrytVkladku(1);
         else
         {
             int next = current + 2;
             if (next < 9) OtkrytVkladku(next);
-            else OtkrytVkladku(current % 2 == 1 ? 1 : 2); // По кругу
+            else OtkrytVkladku(current % 2 == 1 ? 1 : 2); // РџРѕ РєСЂСѓРіСѓ
         }
     }
 
     public override void ShagVverkh()
     {
         int current = TekushayaVkladka;
-        if (current == 9) return; // Слайдер не листаем вверх
+        if (current == 9) return; // РЎР»Р°Р№РґРµСЂ РЅРµ Р»РёСЃС‚Р°РµРј РІРІРµСЂС…
 
         if (current == 1 || current == 2) OtkrytVkladku(0);
         else if (current > 2) OtkrytVkladku(current - 2);
@@ -30,12 +30,12 @@ public class MenuVkladkiSekcii : MenuVkladki
         int current = TekushayaVkladka;
         if (current == 0 || current == 9) return false;
 
-        if (current % 2 == 1) // Из левой колонки в правую
+        if (current % 2 == 1) // РР· Р»РµРІРѕР№ РєРѕР»РѕРЅРєРё РІ РїСЂР°РІСѓСЋ
         {
             OtkrytVkladku(current + 1);
             return true;
         }
-        else if (current % 2 == 0) // Из правой колонки на слайдер
+        else if (current % 2 == 0) // РР· РїСЂР°РІРѕР№ РєРѕР»РѕРЅРєРё РЅР° СЃР»Р°Р№РґРµСЂ
         {
             OtkrytVkladku(9);
             return true;
@@ -48,13 +48,13 @@ public class MenuVkladkiSekcii : MenuVkladki
         int current = TekushayaVkladka;
         if (current == 0) return false;
 
-        if (current == 9) // Со слайдера в правую колонку
+        if (current == 9) // РЎРѕ СЃР»Р°Р№РґРµСЂР° РІ РїСЂР°РІСѓСЋ РєРѕР»РѕРЅРєСѓ
         {
             OtkrytVkladku(8);
             return true;
         }
 
-        if (current % 2 == 0) // Из правой колонки в левую
+        if (current % 2 == 0) // РР· РїСЂР°РІРѕР№ РєРѕР»РѕРЅРєРё РІ Р»РµРІСѓСЋ
         {
             OtkrytVkladku(current - 1);
             return true;

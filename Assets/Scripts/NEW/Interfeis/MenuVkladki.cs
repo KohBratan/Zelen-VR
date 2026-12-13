@@ -2,29 +2,29 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
-// Переключает текущий выбранный элемент в списке (вкладки категорий,
-// или вперемешку кнопки и слайдер внутри категории - например, Кисть/Ластик/Плотность).
+// РџРµСЂРµРєР»СЋС‡Р°РµС‚ С‚РµРєСѓС‰РёР№ РІС‹Р±СЂР°РЅРЅС‹Р№ СЌР»РµРјРµРЅС‚ РІ СЃРїРёСЃРєРµ (РІРєР»Р°РґРєРё РєР°С‚РµРіРѕСЂРёР№,
+// РёР»Рё РІРїРµСЂРµРјРµС€РєСѓ РєРЅРѕРїРєРё Рё СЃР»Р°Р№РґРµСЂ РІРЅСѓС‚СЂРё РєР°С‚РµРіРѕСЂРёРё - РЅР°РїСЂРёРјРµСЂ, РљРёСЃС‚СЊ/Р›Р°СЃС‚РёРє/РџР»РѕС‚РЅРѕСЃС‚СЊ).
 public class MenuVkladki : MonoBehaviour
 {
-    [Header("Элементы списка по порядку (кнопки и/или слайдеры)")]
+    [Header("Р­Р»РµРјРµРЅС‚С‹ СЃРїРёСЃРєР° РїРѕ РїРѕСЂСЏРґРєСѓ (РєРЅРѕРїРєРё Рё/РёР»Рё СЃР»Р°Р№РґРµСЂС‹)")]
     public Selectable[] elementyVkladok;
 
-    [Header("Панели, которые показываются/прячутся по индексу (необязательно, может быть короче elementyVkladok или вообще пустым)")]
+    [Header("РџР°РЅРµР»Рё, РєРѕС‚РѕСЂС‹Рµ РїРѕРєР°Р·С‹РІР°СЋС‚СЃСЏ/РїСЂСЏС‡СѓС‚СЃСЏ РїРѕ РёРЅРґРµРєСЃСѓ (РЅРµРѕР±СЏР·Р°С‚РµР»СЊРЅРѕ, РјРѕР¶РµС‚ Р±С‹С‚СЊ РєРѕСЂРѕС‡Рµ elementyVkladok РёР»Рё РІРѕРѕР±С‰Рµ РїСѓСЃС‚С‹Рј)")]
     public GameObject[] paneliVkladok;
 
-    [Header("Номер элемента, который выбран при старте")]
+    [Header("РќРѕРјРµСЂ СЌР»РµРјРµРЅС‚Р°, РєРѕС‚РѕСЂС‹Р№ РІС‹Р±СЂР°РЅ РїСЂРё СЃС‚Р°СЂС‚Рµ")]
     public int nachalnayaVkladka = 0;
 
-    [Header("Сколько колонок, если элементы лежат сеткой (0 или 1 = обычный список столбиком)")]
+    [Header("РЎРєРѕР»СЊРєРѕ РєРѕР»РѕРЅРѕРє, РµСЃР»Рё СЌР»РµРјРµРЅС‚С‹ Р»РµР¶Р°С‚ СЃРµС‚РєРѕР№ (0 РёР»Рё 1 = РѕР±С‹С‡РЅС‹Р№ СЃРїРёСЃРѕРє СЃС‚РѕР»Р±РёРєРѕРј)")]
     public int kolonokVSetke = 1;
 
-    // Добавь это поле в самый конец списка переменных перед методами:
-    [Header("Слайдер вертикальный (менять вверх-вниз)?")]
+    // Р”РѕР±Р°РІСЊ СЌС‚Рѕ РїРѕР»Рµ РІ СЃР°РјС‹Р№ РєРѕРЅРµС† СЃРїРёСЃРєР° РїРµСЂРµРјРµРЅРЅС‹С… РїРµСЂРµРґ РјРµС‚РѕРґР°РјРё:
+    [Header("РЎР»Р°Р№РґРµСЂ РІРµСЂС‚РёРєР°Р»СЊРЅС‹Р№ (РјРµРЅСЏС‚СЊ РІРІРµСЂС…-РІРЅРёР·)?")]
     public bool etoVertikalnyySlaider = false;
 
     private int tekushayaVkladka;
 
-    // Позволяет другим скриптам узнать, какой элемент сейчас выбран
+    // РџРѕР·РІРѕР»СЏРµС‚ РґСЂСѓРіРёРј СЃРєСЂРёРїС‚Р°Рј СѓР·РЅР°С‚СЊ, РєР°РєРѕР№ СЌР»РµРјРµРЅС‚ СЃРµР№С‡Р°СЃ РІС‹Р±СЂР°РЅ
     public int TekushayaVkladka
     {
         get { return tekushayaVkladka; }
@@ -32,12 +32,12 @@ public class MenuVkladki : MonoBehaviour
 
     void Start()
     {
-        // Вешаем обработчик клика на каждую кнопку (у слайдеров onClick нет - пропускаем их)
+        // Р’РµС€Р°РµРј РѕР±СЂР°Р±РѕС‚С‡РёРє РєР»РёРєР° РЅР° РєР°Р¶РґСѓСЋ РєРЅРѕРїРєСѓ (Сѓ СЃР»Р°Р№РґРµСЂРѕРІ onClick РЅРµС‚ - РїСЂРѕРїСѓСЃРєР°РµРј РёС…)
         if (elementyVkladok != null)
         {
             for (int i = 0; i < elementyVkladok.Length; i++)
             {
-                int nomerVkladki = i; // локальная копия, чтобы каждая кнопка запомнила свой номер
+                int nomerVkladki = i; // Р»РѕРєР°Р»СЊРЅР°СЏ РєРѕРїРёСЏ, С‡С‚РѕР±С‹ РєР°Р¶РґР°СЏ РєРЅРѕРїРєР° Р·Р°РїРѕРјРЅРёР»Р° СЃРІРѕР№ РЅРѕРјРµСЂ
                 Button knopka = elementyVkladok[i] as Button;
                 if (knopka != null)
                 {
@@ -49,7 +49,7 @@ public class MenuVkladki : MonoBehaviour
         OtkrytVkladku(nachalnayaVkladka);
     }
 
-    // Сколько всего пунктов в списке
+    // РЎРєРѕР»СЊРєРѕ РІСЃРµРіРѕ РїСѓРЅРєС‚РѕРІ РІ СЃРїРёСЃРєРµ
     private int KolichestvoVkladok()
     {
         if (elementyVkladok != null && elementyVkladok.Length > 0)
@@ -60,9 +60,9 @@ public class MenuVkladki : MonoBehaviour
         return paneliVkladok != null ? paneliVkladok.Length : 0;
     }
 
-    // Делает текущим элемент с указанным номером. Панели (если заданы) показываются/прячутся
-    // по своему индексу, но их может быть МЕНЬШЕ, чем элементов (например, у Газона
-    // элементов три - Кисть/Ластик/Плотность, а отдельной панели для переключения вообще нет)
+    // Р”РµР»Р°РµС‚ С‚РµРєСѓС‰РёРј СЌР»РµРјРµРЅС‚ СЃ СѓРєР°Р·Р°РЅРЅС‹Рј РЅРѕРјРµСЂРѕРј. РџР°РЅРµР»Рё (РµСЃР»Рё Р·Р°РґР°РЅС‹) РїРѕРєР°Р·С‹РІР°СЋС‚СЃСЏ/РїСЂСЏС‡СѓС‚СЃСЏ
+    // РїРѕ СЃРІРѕРµРјСѓ РёРЅРґРµРєСЃСѓ, РЅРѕ РёС… РјРѕР¶РµС‚ Р±С‹С‚СЊ РњР•РќР¬РЁР•, С‡РµРј СЌР»РµРјРµРЅС‚РѕРІ (РЅР°РїСЂРёРјРµСЂ, Сѓ Р“Р°Р·РѕРЅР°
+    // СЌР»РµРјРµРЅС‚РѕРІ С‚СЂРё - РљРёСЃС‚СЊ/Р›Р°СЃС‚РёРє/РџР»РѕС‚РЅРѕСЃС‚СЊ, Р° РѕС‚РґРµР»СЊРЅРѕР№ РїР°РЅРµР»Рё РґР»СЏ РїРµСЂРµРєР»СЋС‡РµРЅРёСЏ РІРѕРѕР±С‰Рµ РЅРµС‚)
     public void OtkrytVkladku(int nomerVkladki)
     {
         int vsego = KolichestvoVkladok();
@@ -82,14 +82,14 @@ public class MenuVkladki : MonoBehaviour
 
         tekushayaVkladka = nomerVkladki;
 
-        // Подсвечиваем сам элемент стандартным Selected Color Unity
+        // РџРѕРґСЃРІРµС‡РёРІР°РµРј СЃР°Рј СЌР»РµРјРµРЅС‚ СЃС‚Р°РЅРґР°СЂС‚РЅС‹Рј Selected Color Unity
         if (elementyVkladok != null && nomerVkladki < elementyVkladok.Length && elementyVkladok[nomerVkladki] != null && EventSystem.current != null)
         {
             EventSystem.current.SetSelectedGameObject(elementyVkladok[nomerVkladki].gameObject);
         }
     }
 
-    // Переключает на следующий элемент по кругу
+    // РџРµСЂРµРєР»СЋС‡Р°РµС‚ РЅР° СЃР»РµРґСѓСЋС‰РёР№ СЌР»РµРјРµРЅС‚ РїРѕ РєСЂСѓРіСѓ
     public void SleduyuschayaVkladka()
     {
         int vsego = KolichestvoVkladok();
@@ -99,7 +99,7 @@ public class MenuVkladki : MonoBehaviour
         OtkrytVkladku(noviyNomer);
     }
 
-    // Переключает на предыдущий элемент по кругу
+    // РџРµСЂРµРєР»СЋС‡Р°РµС‚ РЅР° РїСЂРµРґС‹РґСѓС‰РёР№ СЌР»РµРјРµРЅС‚ РїРѕ РєСЂСѓРіСѓ
     public void PredydushayaVkladka()
     {
         int vsego = KolichestvoVkladok();
@@ -109,13 +109,13 @@ public class MenuVkladki : MonoBehaviour
         OtkrytVkladku(noviyNomer);
     }
 
-    // Есть ли у этого меню сетка (больше одной колонки)
+    // Р•СЃС‚СЊ Р»Рё Сѓ СЌС‚РѕРіРѕ РјРµРЅСЋ СЃРµС‚РєР° (Р±РѕР»СЊС€Рµ РѕРґРЅРѕР№ РєРѕР»РѕРЅРєРё)
     public bool EToSetka()
     {
         return kolonokVSetke > 1;
     }
 
-    // Шаг вниз. В обычном списке - следующий элемент, в сетке - вниз по колонке (по кругу)
+    // РЁР°Рі РІРЅРёР·. Р’ РѕР±С‹С‡РЅРѕРј СЃРїРёСЃРєРµ - СЃР»РµРґСѓСЋС‰РёР№ СЌР»РµРјРµРЅС‚, РІ СЃРµС‚РєРµ - РІРЅРёР· РїРѕ РєРѕР»РѕРЅРєРµ (РїРѕ РєСЂСѓРіСѓ)
     public virtual void ShagVniz()
     {
         if (!EToSetka())
@@ -127,7 +127,7 @@ public class MenuVkladki : MonoBehaviour
         ShagPoKolonke(1);
     }
 
-    // Шаг вверх. В обычном списке - предыдущий элемент, в сетке - вверх по колонке (по кругу)
+    // РЁР°Рі РІРІРµСЂС…. Р’ РѕР±С‹С‡РЅРѕРј СЃРїРёСЃРєРµ - РїСЂРµРґС‹РґСѓС‰РёР№ СЌР»РµРјРµРЅС‚, РІ СЃРµС‚РєРµ - РІРІРµСЂС… РїРѕ РєРѕР»РѕРЅРєРµ (РїРѕ РєСЂСѓРіСѓ)
     public virtual void ShagVverkh()
     {
         if (!EToSetka())
@@ -139,7 +139,7 @@ public class MenuVkladki : MonoBehaviour
         ShagPoKolonke(-1);
     }
 
-    // Шаг вправо по ряду. Возвращает true, если курсор реально сдвинулся
+    // РЁР°Рі РІРїСЂР°РІРѕ РїРѕ СЂСЏРґСѓ. Р’РѕР·РІСЂР°С‰Р°РµС‚ true, РµСЃР»Рё РєСѓСЂСЃРѕСЂ СЂРµР°Р»СЊРЅРѕ СЃРґРІРёРЅСѓР»СЃСЏ
     public virtual bool ShagVpravo()
     {
         int vsego = KolichestvoVkladok();
@@ -159,8 +159,8 @@ public class MenuVkladki : MonoBehaviour
         return false;
     }
 
-    // Шаг влево по ряду. Возвращает true, если курсор реально сдвинулся
-    // (false = стоим в левой колонке, сдвигаться некуда - значит, можно выходить из категории)
+    // РЁР°Рі РІР»РµРІРѕ РїРѕ СЂСЏРґСѓ. Р’РѕР·РІСЂР°С‰Р°РµС‚ true, РµСЃР»Рё РєСѓСЂСЃРѕСЂ СЂРµР°Р»СЊРЅРѕ СЃРґРІРёРЅСѓР»СЃСЏ
+    // (false = СЃС‚РѕРёРј РІ Р»РµРІРѕР№ РєРѕР»РѕРЅРєРµ, СЃРґРІРёРіР°С‚СЊСЃСЏ РЅРµРєСѓРґР° - Р·РЅР°С‡РёС‚, РјРѕР¶РЅРѕ РІС‹С…РѕРґРёС‚СЊ РёР· РєР°С‚РµРіРѕСЂРёРё)
     public virtual bool ShagVlevo()
     {
         if (!EToSetka() || KolichestvoVkladok() == 0)
@@ -178,7 +178,7 @@ public class MenuVkladki : MonoBehaviour
         return false;
     }
 
-    // Движение по колонке вверх/вниз по кругу (napravlenie = 1 вниз, -1 вверх)
+    // Р”РІРёР¶РµРЅРёРµ РїРѕ РєРѕР»РѕРЅРєРµ РІРІРµСЂС…/РІРЅРёР· РїРѕ РєСЂСѓРіСѓ (napravlenie = 1 РІРЅРёР·, -1 РІРІРµСЂС…)
     private void ShagPoKolonke(int napravlenie)
     {
         int vsego = KolichestvoVkladok();
@@ -190,7 +190,7 @@ public class MenuVkladki : MonoBehaviour
 
         int noviyNomer = tekushayaVkladka;
 
-        // Если в последней строке не хватает ячейки в нашей колонке - перескакиваем её
+        // Р•СЃР»Рё РІ РїРѕСЃР»РµРґРЅРµР№ СЃС‚СЂРѕРєРµ РЅРµ С…РІР°С‚Р°РµС‚ СЏС‡РµР№РєРё РІ РЅР°С€РµР№ РєРѕР»РѕРЅРєРµ - РїРµСЂРµСЃРєР°РєРёРІР°РµРј РµС‘
         for (int popytka = 0; popytka < strokVsego; popytka++)
         {
             stroka = (stroka + napravlenie + strokVsego) % strokVsego;
@@ -206,8 +206,8 @@ public class MenuVkladki : MonoBehaviour
         OtkrytVkladku(noviyNomer);
     }
 
-    // Подтверждает текущий выбор - если это кнопка, вызывает её клик.
-    // Если это слайдер - ничего не делает (слайдер двигается наклоном, не кликом).
+    // РџРѕРґС‚РІРµСЂР¶РґР°РµС‚ С‚РµРєСѓС‰РёР№ РІС‹Р±РѕСЂ - РµСЃР»Рё СЌС‚Рѕ РєРЅРѕРїРєР°, РІС‹Р·С‹РІР°РµС‚ РµС‘ РєР»РёРє.
+    // Р•СЃР»Рё СЌС‚Рѕ СЃР»Р°Р№РґРµСЂ - РЅРёС‡РµРіРѕ РЅРµ РґРµР»Р°РµС‚ (СЃР»Р°Р№РґРµСЂ РґРІРёРіР°РµС‚СЃСЏ РЅР°РєР»РѕРЅРѕРј, РЅРµ РєР»РёРєРѕРј).
     public void PodtverditViybor()
     {
         Debug.Log("[MenuVkladki] PodtverditViybor fired. selected=" +
@@ -226,7 +226,7 @@ public class MenuVkladki : MonoBehaviour
         }
     }
 
-    // Проверяет, является ли сейчас выбранный элемент слайдером
+    // РџСЂРѕРІРµСЂСЏРµС‚, СЏРІР»СЏРµС‚СЃСЏ Р»Рё СЃРµР№С‡Р°СЃ РІС‹Р±СЂР°РЅРЅС‹Р№ СЌР»РµРјРµРЅС‚ СЃР»Р°Р№РґРµСЂРѕРј
     public bool TekushiyElementEstSlider()
     {
         if (elementyVkladok == null || tekushayaVkladka >= elementyVkladok.Length)
@@ -237,7 +237,7 @@ public class MenuVkladki : MonoBehaviour
         return elementyVkladok[tekushayaVkladka] is Slider;
     }
 
-    // Если текущий элемент - слайдер, двигает его значение на величину izmenenie
+    // Р•СЃР»Рё С‚РµРєСѓС‰РёР№ СЌР»РµРјРµРЅС‚ - СЃР»Р°Р№РґРµСЂ, РґРІРёРіР°РµС‚ РµРіРѕ Р·РЅР°С‡РµРЅРёРµ РЅР° РІРµР»РёС‡РёРЅСѓ izmenenie
     public void IzmenitSlaiderEsliVybran(float izmenenie)
     {
         if (elementyVkladok == null || tekushayaVkladka >= elementyVkladok.Length)

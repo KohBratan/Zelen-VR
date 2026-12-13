@@ -6,33 +6,33 @@ public class SekciyaNasazhdeniy : MonoBehaviour
 {
     public enum GranRastyagivaniya { Net, Pered, Zad, Levo, Pravo }
 
-    [Header("Контейнеры внутри префаба (положи туда по 1 объекту для шаблона)")]
+    [Header("РљРѕРЅС‚РµР№РЅРµСЂС‹ РІРЅСѓС‚СЂРё РїСЂРµС„Р°Р±Р° (РїРѕР»РѕР¶Рё С‚СѓРґР° РїРѕ 1 РѕР±СЉРµРєС‚Сѓ РґР»СЏ С€Р°Р±Р»РѕРЅР°)")]
     public Transform containerDerevya;
     public Transform containerKusty;
 
-    [Header("Шаг сетки (расстояние между объектами)")]
+    [Header("РЁР°Рі СЃРµС‚РєРё (СЂР°СЃСЃС‚РѕСЏРЅРёРµ РјРµР¶РґСѓ РѕР±СЉРµРєС‚Р°РјРё)")]
     public float shagX = 2f;
     public float shagZ = 2f;
 
-    [Header("Текущие размеры секции")]
+    [Header("РўРµРєСѓС‰РёРµ СЂР°Р·РјРµСЂС‹ СЃРµРєС†РёРё")]
     public float shirina = 4f;
     public float dlinaDerevya = 2f;
     public float dlinaKusty = 2f;
 
-    [Header("Минимальные размеры")]
+    [Header("РњРёРЅРёРјР°Р»СЊРЅС‹Рµ СЂР°Р·РјРµСЂС‹")]
     public float minShirina = 2f;
     public float minDlina = 1f;
 
-    [Header("Слой террейна")]
+    [Header("РЎР»РѕР№ С‚РµСЂСЂРµР№РЅР°")]
     public LayerMask maskaTerreina;
 
-    [Header("Сколько подквадратов по каждой оси (для подложки)")]
+    [Header("РЎРєРѕР»СЊРєРѕ РїРѕРґРєРІР°РґСЂР°С‚РѕРІ РїРѕ РєР°Р¶РґРѕР№ РѕСЃРё (РґР»СЏ РїРѕРґР»РѕР¶РєРё)")]
     public int podrazbienie = 4;
 
-    [Header("Толщина коллайдера (тонкий, чтобы можно было ходить)")]
+    [Header("РўРѕР»С‰РёРЅР° РєРѕР»Р»Р°Р№РґРµСЂР° (С‚РѕРЅРєРёР№, С‡С‚РѕР±С‹ РјРѕР¶РЅРѕ Р±С‹Р»Рѕ С…РѕРґРёС‚СЊ)")]
     public float vysotaKollaydera = 0.03f;
 
-    // Флаг для призрака (предпросмотра)
+    // Р¤Р»Р°Рі РґР»СЏ РїСЂРёР·СЂР°РєР° (РїСЂРµРґРїСЂРѕСЃРјРѕС‚СЂР°)
     public bool etoPrizrak = false;
 
     private Mesh mesh;
@@ -49,7 +49,7 @@ public class SekciyaNasazhdeniy : MonoBehaviour
     private Vector3 ishodnayaPozitsiya;
     private Quaternion ishodnyyRotation;
 
-    // ВОТ ОНИ, НАШИ ЯКОРЯ
+    // Р’РћРў РћРќР, РќРђРЁР РЇРљРћР РЇ
     private float yakorLokalnyyX;
     private float yakorLokalnyyZ;
 
@@ -211,7 +211,7 @@ public class SekciyaNasazhdeniy : MonoBehaviour
         {
             float x = startX + col * shagX;
 
-            // Деревья
+            // Р”РµСЂРµРІСЊСЏ
             int treeIndex = col * kolvoRyadovDerevya;
             for (int row = 0; row < kolvoRyadovDerevya; row++)
             {
@@ -223,7 +223,7 @@ public class SekciyaNasazhdeniy : MonoBehaviour
                 spisokDerevya[treeIndex + row].transform.position = worldPos;
             }
 
-            // Кусты
+            // РљСѓСЃС‚С‹
             int bushIndex = col * kolvoRyadovKusty;
             for (int row = 0; row < kolvoRyadovKusty; row++)
             {
@@ -286,7 +286,7 @@ public class SekciyaNasazhdeniy : MonoBehaviour
         ishodnayaPozitsiya = transform.position;
         ishodnyyRotation = transform.rotation;
 
-        // ИСПРАВЛЕНИЕ: Добавили инициализацию якорей для всех сторон
+        // РРЎРџР РђР’Р›Р•РќРР•: Р”РѕР±Р°РІРёР»Рё РёРЅРёС†РёР°Р»РёР·Р°С†РёСЋ СЏРєРѕСЂРµР№ РґР»СЏ РІСЃРµС… СЃС‚РѕСЂРѕРЅ
         if (gran == GranRastyagivaniya.Pravo) yakorLokalnyyX = -shirina / 2f;
         else if (gran == GranRastyagivaniya.Levo) yakorLokalnyyX = shirina / 2f;
         else if (gran == GranRastyagivaniya.Pered) yakorLokalnyyZ = dlinaDerevya;
@@ -339,11 +339,11 @@ public class SekciyaNasazhdeniy : MonoBehaviour
 
         if (tmpShirina > shirina || novayaObshayaDlina > starayaObshayaDlina)
         {
-            // ИСПРАВЛЕНИЕ: Вычисляем реальный центр меша (со смещением centerZ), а не просто позицию Transform
+            // РРЎРџР РђР’Р›Р•РќРР•: Р’С‹С‡РёСЃР»СЏРµРј СЂРµР°Р»СЊРЅС‹Р№ С†РµРЅС‚СЂ РјРµС€Р° (СЃРѕ СЃРјРµС‰РµРЅРёРµРј centerZ), Р° РЅРµ РїСЂРѕСЃС‚Рѕ РїРѕР·РёС†РёСЋ Transform
             float newCenterZ = (tmpDlinaDerevya - tmpDlinaKusty) / 2f;
             Vector3 realCenter = novayaMirovayaPozitsiya + ishodnyyRotation * new Vector3(0f, 0f, newCenterZ);
 
-            // Передаем реальный центр в проверку
+            // РџРµСЂРµРґР°РµРј СЂРµР°Р»СЊРЅС‹Р№ С†РµРЅС‚СЂ РІ РїСЂРѕРІРµСЂРєСѓ
             if (ProveritKolliziyu(realCenter, tmpShirina, novayaObshayaDlina))
             {
                 return;

@@ -1,18 +1,18 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Вешается на каждую кнопку-картинку в списке (дерево, куст, газон и т.д.).
-// Клик по кнопке выбирает префаб. Повторный клик по уже выбранной кнопке
-// снимает выбор (инструмент убирается из руки).
+// Р’РµС€Р°РµС‚СЃСЏ РЅР° РєР°Р¶РґСѓСЋ РєРЅРѕРїРєСѓ-РєР°СЂС‚РёРЅРєСѓ РІ СЃРїРёСЃРєРµ (РґРµСЂРµРІРѕ, РєСѓСЃС‚, РіР°Р·РѕРЅ Рё С‚.Рґ.).
+// РљР»РёРє РїРѕ РєРЅРѕРїРєРµ РІС‹Р±РёСЂР°РµС‚ РїСЂРµС„Р°Р±. РџРѕРІС‚РѕСЂРЅС‹Р№ РєР»РёРє РїРѕ СѓР¶Рµ РІС‹Р±СЂР°РЅРЅРѕР№ РєРЅРѕРїРєРµ
+// СЃРЅРёРјР°РµС‚ РІС‹Р±РѕСЂ (РёРЅСЃС‚СЂСѓРјРµРЅС‚ СѓР±РёСЂР°РµС‚СЃСЏ РёР· СЂСѓРєРё).
 public class KnopkaNasazhdeniya : MonoBehaviour
 {
-    [Header("Префаб, который будет ставиться на сцену, когда выбрана эта кнопка")]
+    [Header("РџСЂРµС„Р°Р±, РєРѕС‚РѕСЂС‹Р№ Р±СѓРґРµС‚ СЃС‚Р°РІРёС‚СЊСЃСЏ РЅР° СЃС†РµРЅСѓ, РєРѕРіРґР° РІС‹Р±СЂР°РЅР° СЌС‚Р° РєРЅРѕРїРєР°")]
     public GameObject prefabNasazhdeniya;
 
-    [Header("Метка 'выбрано' (галочка или рамка), необязательно")]
+    [Header("РњРµС‚РєР° 'РІС‹Р±СЂР°РЅРѕ' (РіР°Р»РѕС‡РєР° РёР»Рё СЂР°РјРєР°), РЅРµРѕР±СЏР·Р°С‚РµР»СЊРЅРѕ")]
     public GameObject metkaVybrano;
 
-    [Header("Забывать выбор, когда панель скрывается (смена категории или закрытие меню)")]
+    [Header("Р—Р°Р±С‹РІР°С‚СЊ РІС‹Р±РѕСЂ, РєРѕРіРґР° РїР°РЅРµР»СЊ СЃРєСЂС‹РІР°РµС‚СЃСЏ (СЃРјРµРЅР° РєР°С‚РµРіРѕСЂРёРё РёР»Рё Р·Р°РєСЂС‹С‚РёРµ РјРµРЅСЋ)")]
     public bool sbrasyvatPriSkrytii = true;
 
     private Button knopka;
@@ -41,21 +41,21 @@ public class KnopkaNasazhdeniya : MonoBehaviour
     {
         if (prefabNasazhdeniya == null)
         {
-            Debug.LogWarning("У кнопки '" + gameObject.name + "' не назначен prefabNasazhdeniya!");
+            Debug.LogWarning("РЈ РєРЅРѕРїРєРё '" + gameObject.name + "' РЅРµ РЅР°Р·РЅР°С‡РµРЅ prefabNasazhdeniya!");
             return;
         }
 
         if (VyborInstrumenta.TekushiyPrefab == prefabNasazhdeniya)
         {
-            // Уже выбрано - снимаем выбор
+            // РЈР¶Рµ РІС‹Р±СЂР°РЅРѕ - СЃРЅРёРјР°РµРј РІС‹Р±РѕСЂ
             VyborInstrumenta.TekushiyPrefab = null;
-            Debug.Log("Выбор сброшен (повторный клик): " + prefabNasazhdeniya.name);
+            Debug.Log("Р’С‹Р±РѕСЂ СЃР±СЂРѕС€РµРЅ (РїРѕРІС‚РѕСЂРЅС‹Р№ РєР»РёРє): " + prefabNasazhdeniya.name);
         }
         else
         {
-            // Не выбрано - выбираем
+            // РќРµ РІС‹Р±СЂР°РЅРѕ - РІС‹Р±РёСЂР°РµРј
             VyborInstrumenta.TekushiyPrefab = prefabNasazhdeniya;
-            Debug.Log("Выбрано насаждение: " + prefabNasazhdeniya.name);
+            Debug.Log("Р’С‹Р±СЂР°РЅРѕ РЅР°СЃР°Р¶РґРµРЅРёРµ: " + prefabNasazhdeniya.name);
         }
     }
 

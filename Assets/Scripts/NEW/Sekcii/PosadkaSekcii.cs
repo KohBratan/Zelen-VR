@@ -65,7 +65,7 @@ public class PosadkaSekcii : MonoBehaviour
 
         if (maskaTerreina == 0) { luch.enabled = true; luch.SetPosition(0, nachalo); luch.SetPosition(1, nachalo + napravlenie * dlinaLucha); UstanovitTsvet(luch.material, Color.red); return; }
 
-        // Стреляем в землю
+        // РЎС‚СЂРµР»СЏРµРј РІ Р·РµРјР»СЋ
         if (Physics.Raycast(nachalo, napravlenie, out RaycastHit hit, dlinaLucha, maskaTerreina, QueryTriggerInteraction.Ignore))
         {
             tochkaPopadaniya = hit.point;
@@ -83,7 +83,7 @@ public class PosadkaSekcii : MonoBehaviour
             {
                 UstanovitTsvet(luch.material, Color.red);
             }
-            PokazatPrizrak(prefabSekcii, tochkaPopadaniya); // Показываем призрак в любом случае, но он будет красным
+            PokazatPrizrak(prefabSekcii, tochkaPopadaniya); // РџРѕРєР°Р·С‹РІР°РµРј РїСЂРёР·СЂР°Рє РІ Р»СЋР±РѕРј СЃР»СѓС‡Р°Рµ, РЅРѕ РѕРЅ Р±СѓРґРµС‚ РєСЂР°СЃРЅС‹Рј
         }
         else
         {
@@ -95,7 +95,7 @@ public class PosadkaSekcii : MonoBehaviour
 
     private bool ProveritMesto(Vector3 centr, UniversalSekciya sek)
     {
-        // 1. Проверка на пустоту (свисание с края) - 4 луча по углам
+        // 1. РџСЂРѕРІРµСЂРєР° РЅР° РїСѓСЃС‚РѕС‚Сѓ (СЃРІРёСЃР°РЅРёРµ СЃ РєСЂР°СЏ) - 4 Р»СѓС‡Р° РїРѕ СѓРіР»Р°Рј
         Vector3 halfSize = new Vector3(sek.shirina / 2f - 0.5f, 1f, sek.dlina / 2f - 0.5f);
         Vector3[] corners = {
             centr + new Vector3(halfSize.x, 0, halfSize.z), centr + new Vector3(-halfSize.x, 0, halfSize.z),
@@ -104,10 +104,10 @@ public class PosadkaSekcii : MonoBehaviour
         foreach (var corner in corners)
         {
             if (!Physics.Raycast(corner + Vector3.up * 10f, Vector3.down, out _, 20f, maskaTerreina))
-                return false; // Угол висит в воздухе
+                return false; // РЈРіРѕР» РІРёСЃРёС‚ РІ РІРѕР·РґСѓС…Рµ
         }
 
-        // 2. Проверка на пересечение с другими секциями/клумбами
+        // 2. РџСЂРѕРІРµСЂРєР° РЅР° РїРµСЂРµСЃРµС‡РµРЅРёРµ СЃ РґСЂСѓРіРёРјРё СЃРµРєС†РёСЏРјРё/РєР»СѓРјР±Р°РјРё
         Collider[] hits = Physics.OverlapBox(centr + Vector3.up * 1f, new Vector3(sek.shirina / 2f - 0.5f, 1f, sek.dlina / 2f - 0.5f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
         foreach (var h in hits)
         {
@@ -118,7 +118,7 @@ public class PosadkaSekcii : MonoBehaviour
         return true;
     }
 
-    [Header("Сбрасывать инструмент после успешной установки?")]
+    [Header("РЎР±СЂР°СЃС‹РІР°С‚СЊ РёРЅСЃС‚СЂСѓРјРµРЅС‚ РїРѕСЃР»Рµ СѓСЃРїРµС€РЅРѕР№ СѓСЃС‚Р°РЅРѕРІРєРё?")]
     public bool sbrositPoslePostavki = false;
 
     private void Postavit(InputAction.CallbackContext ctx)
@@ -143,7 +143,7 @@ public class PosadkaSekcii : MonoBehaviour
             UniversalSekciya sek = prizrak.GetComponent<UniversalSekciya>();
             if (sek != null) sek.etoPrizrak = true;
 
-            // ОТКЛЮЧАЕМ КОЛЛАЙДЕРЫ ПРИЗРАКА (Чтобы он сам себя не блокировал)
+            // РћРўРљР›Р®Р§РђР•Рњ РљРћР›Р›РђР™Р”Р•Р Р« РџР РР—Р РђРљРђ (Р§С‚РѕР±С‹ РѕРЅ СЃР°Рј СЃРµР±СЏ РЅРµ Р±Р»РѕРєРёСЂРѕРІР°Р»)
             Collider[] cols = prizrak.GetComponentsInChildren<Collider>(true);
             foreach (var c in cols) c.enabled = false;
 

@@ -1,33 +1,33 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Пока в инвентаре включён режим поворота (нажали "Повернуть"):
-// джойстик, зажатый вправо, крутит дерево против часовой стрелки (вид сверху),
-// зажатый влево - по часовой.
-// Как только игрок наклонит джойстик вверх/вниз (листает другие кнопки),
-// режим поворота выключается сам.
+// РџРѕРєР° РІ РёРЅРІРµРЅС‚Р°СЂРµ РІРєР»СЋС‡С‘РЅ СЂРµР¶РёРј РїРѕРІРѕСЂРѕС‚Р° (РЅР°Р¶Р°Р»Рё "РџРѕРІРµСЂРЅСѓС‚СЊ"):
+// РґР¶РѕР№СЃС‚РёРє, Р·Р°Р¶Р°С‚С‹Р№ РІРїСЂР°РІРѕ, РєСЂСѓС‚РёС‚ РґРµСЂРµРІРѕ РїСЂРѕС‚РёРІ С‡Р°СЃРѕРІРѕР№ СЃС‚СЂРµР»РєРё (РІРёРґ СЃРІРµСЂС…Сѓ),
+// Р·Р°Р¶Р°С‚С‹Р№ РІР»РµРІРѕ - РїРѕ С‡Р°СЃРѕРІРѕР№.
+// РљР°Рє С‚РѕР»СЊРєРѕ РёРіСЂРѕРє РЅР°РєР»РѕРЅРёС‚ РґР¶РѕР№СЃС‚РёРє РІРІРµСЂС…/РІРЅРёР· (Р»РёСЃС‚Р°РµС‚ РґСЂСѓРіРёРµ РєРЅРѕРїРєРё),
+// СЂРµР¶РёРј РїРѕРІРѕСЂРѕС‚Р° РІС‹РєР»СЋС‡Р°РµС‚СЃСЏ СЃР°Рј.
 //
-// Скрипт только читает значение джойстика, навигацию по кнопкам он не трогает.
-// Вешается на любой постоянно включённый объект (например, InventoryManager).
+// РЎРєСЂРёРїС‚ С‚РѕР»СЊРєРѕ С‡РёС‚Р°РµС‚ Р·РЅР°С‡РµРЅРёРµ РґР¶РѕР№СЃС‚РёРєР°, РЅР°РІРёРіР°С†РёСЋ РїРѕ РєРЅРѕРїРєР°Рј РѕРЅ РЅРµ С‚СЂРѕРіР°РµС‚.
+// Р’РµС€Р°РµС‚СЃСЏ РЅР° Р»СЋР±РѕР№ РїРѕСЃС‚РѕСЏРЅРЅРѕ РІРєР»СЋС‡С‘РЅРЅС‹Р№ РѕР±СЉРµРєС‚ (РЅР°РїСЂРёРјРµСЂ, InventoryManager).
 public class VrashenieDereva : MonoBehaviour
 {
-    [Header("Панель действий инвентаря (InventarDeystviy)")]
+    [Header("РџР°РЅРµР»СЊ РґРµР№СЃС‚РІРёР№ РёРЅРІРµРЅС‚Р°СЂСЏ (InventarDeystviy)")]
     public InventarDeystviy inventar;
 
-    [Header("Весь asset с действиями")]
+    [Header("Р’РµСЃСЊ asset СЃ РґРµР№СЃС‚РІРёСЏРјРё")]
     public InputActionAsset naborDeistvii;
 
-    [Header("Карта и действие джойстика правой руки (Vector2, то же, что у навигации инвентаря)")]
+    [Header("РљР°СЂС‚Р° Рё РґРµР№СЃС‚РІРёРµ РґР¶РѕР№СЃС‚РёРєР° РїСЂР°РІРѕР№ СЂСѓРєРё (Vector2, С‚Рѕ Р¶Рµ, С‡С‚Рѕ Сѓ РЅР°РІРёРіР°С†РёРё РёРЅРІРµРЅС‚Р°СЂСЏ)")]
     public string imyaKarty = "XRI Right Interaction";
     public string imyaDeistviya = "MenuJoystick";
 
-    [Header("Скорость поворота, градусов в секунду при полном наклоне (минус - поменять направление)")]
+    [Header("РЎРєРѕСЂРѕСЃС‚СЊ РїРѕРІРѕСЂРѕС‚Р°, РіСЂР°РґСѓСЃРѕРІ РІ СЃРµРєСѓРЅРґСѓ РїСЂРё РїРѕР»РЅРѕРј РЅР°РєР»РѕРЅРµ (РјРёРЅСѓСЃ - РїРѕРјРµРЅСЏС‚СЊ РЅР°РїСЂР°РІР»РµРЅРёРµ)")]
     public float skorostVrascheniya = 90f;
 
-    [Header("Мёртвая зона по горизонтали (слабее - не крутим)")]
+    [Header("РњС‘СЂС‚РІР°СЏ Р·РѕРЅР° РїРѕ РіРѕСЂРёР·РѕРЅС‚Р°Р»Рё (СЃР»Р°Р±РµРµ - РЅРµ РєСЂСѓС‚РёРј)")]
     public float mertvayaZona = 0.2f;
 
-    [Header("Наклон вверх/вниз, после которого режим поворота выключается")]
+    [Header("РќР°РєР»РѕРЅ РІРІРµСЂС…/РІРЅРёР·, РїРѕСЃР»Рµ РєРѕС‚РѕСЂРѕРіРѕ СЂРµР¶РёРј РїРѕРІРѕСЂРѕС‚Р° РІС‹РєР»СЋС‡Р°РµС‚СЃСЏ")]
     public float porogVyhoda = 0.6f;
 
     private InputAction deistvieDzhoystika;
@@ -36,7 +36,7 @@ public class VrashenieDereva : MonoBehaviour
     {
         if (naborDeistvii == null)
         {
-            Debug.LogWarning("VrashenieDereva: naborDeistvii не назначен!");
+            Debug.LogWarning("VrashenieDereva: naborDeistvii РЅРµ РЅР°Р·РЅР°С‡РµРЅ!");
             return;
         }
 
@@ -48,7 +48,7 @@ public class VrashenieDereva : MonoBehaviour
 
         if (deistvieDzhoystika == null)
         {
-            Debug.LogWarning("VrashenieDereva: действие '" + imyaDeistviya + "' не найдено в карте '" + imyaKarty + "'.");
+            Debug.LogWarning("VrashenieDereva: РґРµР№СЃС‚РІРёРµ '" + imyaDeistviya + "' РЅРµ РЅР°Р№РґРµРЅРѕ РІ РєР°СЂС‚Рµ '" + imyaKarty + "'.");
         }
     }
 
@@ -69,7 +69,7 @@ public class VrashenieDereva : MonoBehaviour
 
         Vector2 znachenie = deistvieDzhoystika.ReadValue<Vector2>();
 
-        // Наклон вверх/вниз - игрок листает кнопки, крутить больше не нужно
+        // РќР°РєР»РѕРЅ РІРІРµСЂС…/РІРЅРёР· - РёРіСЂРѕРє Р»РёСЃС‚Р°РµС‚ РєРЅРѕРїРєРё, РєСЂСѓС‚РёС‚СЊ Р±РѕР»СЊС€Рµ РЅРµ РЅСѓР¶РЅРѕ
         bool naklonVerticalniy = Mathf.Abs(znachenie.y) > porogVyhoda && Mathf.Abs(znachenie.y) > Mathf.Abs(znachenie.x);
         if (naklonVerticalniy)
         {
@@ -79,7 +79,7 @@ public class VrashenieDereva : MonoBehaviour
 
         if (Mathf.Abs(znachenie.x) > mertvayaZona)
         {
-            // Вправо (x > 0) - против часовой, поэтому знак минус
+            // Р’РїСЂР°РІРѕ (x > 0) - РїСЂРѕС‚РёРІ С‡Р°СЃРѕРІРѕР№, РїРѕСЌС‚РѕРјСѓ Р·РЅР°Рє РјРёРЅСѓСЃ
             float gradusy = -znachenie.x * skorostVrascheniya * Time.deltaTime;
             inventar.Vrashat(gradusy);
         }

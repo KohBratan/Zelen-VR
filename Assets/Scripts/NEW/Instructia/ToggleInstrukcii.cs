@@ -3,13 +3,13 @@ using UnityEngine.InputSystem;
 
 public class ToggleInstrukcii : MonoBehaviour
 {
-    [Header("Сама панель инструкции (Canvas)")]
+    [Header("РЎР°РјР° РїР°РЅРµР»СЊ РёРЅСЃС‚СЂСѓРєС†РёРё (Canvas)")]
     public InstrukciyaPanel panel;
 
-    [Header("Весь asset с действиями")]
+    [Header("Р’РµСЃСЊ asset СЃ РґРµР№СЃС‚РІРёСЏРјРё")]
     public InputActionAsset naborDeistvii;
 
-    [Header("Карта и действие для кнопки 'Меню' (Button)")]
+    [Header("РљР°СЂС‚Р° Рё РґРµР№СЃС‚РІРёРµ РґР»СЏ РєРЅРѕРїРєРё 'РњРµРЅСЋ' (Button)")]
     public string imyaKarty = "XRI Left Interaction";
     public string imyaDeistviya = "ToggleHelp";
 
@@ -43,13 +43,13 @@ public class ToggleInstrukcii : MonoBehaviour
     {
         if (panel == null) return;
 
-        // Если панель выключена - включаем и ставим перед игроком
+        // Р•СЃР»Рё РїР°РЅРµР»СЊ РІС‹РєР»СЋС‡РµРЅР° - РІРєР»СЋС‡Р°РµРј Рё СЃС‚Р°РІРёРј РїРµСЂРµРґ РёРіСЂРѕРєРѕРј
         if (!panel.gameObject.activeSelf)
         {
             panel.gameObject.SetActive(true);
             panel.PostavitPeredIgrokom();
         }
-        // Если включена - просто выключаем
+        // Р•СЃР»Рё РІРєР»СЋС‡РµРЅР° - РїСЂРѕСЃС‚Рѕ РІС‹РєР»СЋС‡Р°РµРј
         else
         {
             panel.gameObject.SetActive(false);
