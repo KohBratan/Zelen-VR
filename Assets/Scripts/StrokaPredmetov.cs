@@ -30,11 +30,11 @@ public class StrokaPredmetov : MonoBehaviour
     private GridLayoutGroup setka;
     private CanvasGroup gruppa;
     private readonly List<KnopkaPredmeta> knopki = new List<KnopkaPredmeta>();
-    private int tekushiyIndeks;
+    private readonly GridNavigation navigatsiya = new GridNavigation();
     private Coroutine animatsiya;
 
     public int Kolichestvo { get { return knopki.Count; } }
-    public int TekushiyIndeks { get { return tekushiyIndeks; } }
+    public int TekushiyIndeks { get { return navigatsiya.TekushiyIndeks; } }
     public List<KnopkaPredmeta> Knopki { get { return knopki; } }
 
     void Awake() { GarantirovatInitsializatsiyu(); }
@@ -67,7 +67,7 @@ public class StrokaPredmetov : MonoBehaviour
             }
         }
         knopki.Clear();
-        tekushiyIndeks = 0;
+        navigatsiya.Nastroit(0, 1);
     }
 
     public KnopkaPredmeta DobavitKnopku()
@@ -103,13 +103,6 @@ public class StrokaPredmetov : MonoBehaviour
         }
     }
 
-    private int KolonokVSetke()
-    {
-        if (knopki.Count == 0) return 1;
-        int strok = setka != null ? Mathf.Max(1, setka.constraintCount) : Mathf.Max(1, maksimalnoStrok);
-        return Mathf.Max(1, Mathf.CeilToInt(knopki.Count / (float)strok));
-    }
-
     // ===== Открытие / закрытие =====
 
     public void Otkryt(RectTransform knopkaKategorii, int indeksStarta)
@@ -124,12 +117,14 @@ public class StrokaPredmetov : MonoBehaviour
         GarantirovatInitsializatsiyu();
         gameObject.SetActive(true);
         PrimenitNastroykiSetki(knopki.Count);
+        int strok = setka != null ? Mathf.Max(1, setka.constraintCount) : 1;
+        navigatsiya.NastroitPoKolichestvuStrok(knopki.Count, strok);
         LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
         Pozitsionirovat(knopkaKategorii);
 
         // -1 = первый вход: правая верхняя кнопка (ближайшая к категории)
-        int indeks = indeksStarta >= 0 ? indeksStarta : KolonokVSetke() - 1;
-        tekushiyIndeks = Mathf.Clamp(indeks, 0, knopki.Count - 1);
+        int indeks = indeksStarta >= 0 ? indeksStarta : navigatsiya.Kolonok - 1;
+        navigatsiya.UstanovitIndeks(indeks);
         PodsvetitTekushiy();
         ZapustitAnimatsiyu(true);
     }
@@ -210,62 +205,41 @@ public class StrokaPredmetov : MonoBehaviour
 
     public bool ShagVpravo()
     {
-        int cols = KolonokVSetke();
-        int nachaloStroki = (tekushiyIndeks / cols) * cols;
-        int posledniyVRyadu = Mathf.Min(nachaloStroki + cols - 1, knopki.Count - 1);
-        if (tekushiyIndeks >= posledniyVRyadu) return false;
-        tekushiyIndeks++;
+        if (!navigatsiya.ShagVpravo()) return false;
         PodsvetitTekushiy();
         return true;
     }
 
     public bool ShagVlevo()
     {
-        int cols = KolonokVSetke();
-        if (tekushiyIndeks % cols <= 0) return false;
-        tekushiyIndeks--;
+        if (!navigatsiya.ShagVlevo()) return false;
         PodsvetitTekushiy();
         return true;
     }
 
     public void ShagVniz()
     {
-        int cols = KolonokVSetke();
-        int strok = setka != null ? Mathf.Max(1, setka.constraintCount) : 1;
-        int ryad = tekushiyIndeks / cols;
-        if (ryad >= strok - 1) return;
-
-        int kolonka = tekushiyIndeks % cols;
-        int target = (ryad + 1) * cols + kolonka;
-        if (target >= knopki.Count) target = knopki.Count - 1; // нижняя строка короче
-        tekushiyIndeks = target;
-        PodsvetitTekushiy();
+        if (navigatsiya.ShagVniz()) PodsvetitTekushiy();
     }
 
     public void ShagVverkh()
     {
-        int cols = KolonokVSetke();
-        int ryad = tekushiyIndeks / cols;
-        if (ryad <= 0) return;
-
-        int kolonka = tekushiyIndeks % cols;
-        int target = (ryad - 1) * cols + kolonka;
-        if (target >= knopki.Count) target = knopki.Count - 1;
-        tekushiyIndeks = target;
-        PodsvetitTekushiy();
+        if (navigatsiya.ShagVverkh()) PodsvetitTekushiy();
     }
 
     public void PodsvetitTekushiy()
     {
         if (EventSystem.current == null) return;
-        if (tekushiyIndeks >= 0 && tekushiyIndeks < knopki.Count && knopki[tekushiyIndeks] != null)
-            EventSystem.current.SetSelectedGameObject(knopki[tekushiyIndeks].gameObject);
+        int indeks = navigatsiya.TekushiyIndeks;
+        if (indeks >= 0 && indeks < knopki.Count && knopki[indeks] != null)
+            EventSystem.current.SetSelectedGameObject(knopki[indeks].gameObject);
     }
 
     public void Podtverdit()
     {
-        if (tekushiyIndeks < 0 || tekushiyIndeks >= knopki.Count) return;
-        KnopkaPredmeta k = knopki[tekushiyIndeks];
+        int indeks = navigatsiya.TekushiyIndeks;
+        if (indeks < 0 || indeks >= knopki.Count) return;
+        KnopkaPredmeta k = knopki[indeks];
         if (k != null && k.knopka != null && k.knopka.interactable)
             k.knopka.onClick.Invoke();
     }

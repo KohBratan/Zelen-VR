@@ -29,6 +29,8 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
 
     private System.IDisposable podpiskaDzhoystika;
     private System.IDisposable podpiskaKlika;
+    private readonly GridNavigation navigatsiyaSpiska = new GridNavigation();
+    private readonly GridNavigation navigatsiyaZameny = new GridNavigation();
     private int tekushiyIndeks = 0;
     private bool zhdyomNeytral = false;
     private bool panelByloOtkrytoProshlyiKadr = false;
@@ -135,50 +137,38 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
     {
         if (elementyMenu == null || elementyMenu.Length == 0) return;
         if (inventar != null) inventar.ZakonchitRezhimy();
-        int noviyIndeks = tekushiyIndeks;
-        for (int popytka = 0; popytka < elementyMenu.Length; popytka++)
-        {
-            noviyIndeks = (noviyIndeks + napravlenie + elementyMenu.Length) % elementyMenu.Length;
-            if (ElementDostupen(noviyIndeks)) { VybratElementPoIndeksu(noviyIndeks); return; }
-        }
+        // Вертикальный список: одна колонка, шаги по кругу с пропуском недоступных.
+        navigatsiyaSpiska.NastroitPoKolichestvuKolonok(elementyMenu.Length, 1, ElementDostupen);
+        navigatsiyaSpiska.UstanovitIndeks(tekushiyIndeks);
+        if (navigatsiyaSpiska.ShagVertikalnoTsiklicheski(napravlenie))
+            VybratElementPoIndeksu(navigatsiyaSpiska.TekushiyIndeks);
     }
 
     private void PereklyuchitElementZameny(int napravlenie)
     {
         if (tekushieKnopkiZameny == null || tekushieKnopkiZameny.Length == 0) return;
-        int noviy = (tekushiyIndeksZameny + napravlenie + tekushieKnopkiZameny.Length) % tekushieKnopkiZameny.Length;
-        VybratElementZameny(noviy);
+        navigatsiyaZameny.NastroitPoKolichestvuKolonok(tekushieKnopkiZameny.Length, 1);
+        navigatsiyaZameny.UstanovitIndeks(tekushiyIndeksZameny);
+        if (navigatsiyaZameny.ShagVertikalnoTsiklicheski(napravlenie))
+            VybratElementZameny(navigatsiyaZameny.TekushiyIndeks);
     }
 
     private void ShagPoKolonkeZameny(int napravlenie)
     {
-        int vsego = tekushieKnopkiZameny.Length;
-        if (vsego == 0) return;
-        int kolonka = tekushiyIndeksZameny % tekushieKolonkiZameny;
-        int stroka = tekushiyIndeksZameny / tekushieKolonkiZameny;
-        int strokVsego = (vsego + tekushieKolonkiZameny - 1) / tekushieKolonkiZameny;
-        int noviy = tekushiyIndeksZameny;
-        for (int popytka = 0; popytka < strokVsego; popytka++)
-        {
-            stroka = (stroka + napravlenie + strokVsego) % strokVsego;
-            int kandidat = stroka * tekushieKolonkiZameny + kolonka;
-            if (kandidat < vsego) { noviy = kandidat; break; }
-        }
-        VybratElementZameny(noviy);
+        if (tekushieKnopkiZameny == null || tekushieKnopkiZameny.Length == 0) return;
+        navigatsiyaZameny.NastroitPoKolichestvuKolonok(tekushieKnopkiZameny.Length, tekushieKolonkiZameny);
+        navigatsiyaZameny.UstanovitIndeks(tekushiyIndeksZameny);
+        if (navigatsiyaZameny.ShagVertikalnoTsiklicheski(napravlenie))
+            VybratElementZameny(navigatsiyaZameny.TekushiyIndeks);
     }
 
     private bool ShagPoRyaduZameny(int napravlenie)
     {
-        int vsego = tekushieKnopkiZameny.Length;
-        if (vsego == 0) return false;
-        int kolonka = tekushiyIndeksZameny % tekushieKolonkiZameny;
-        int kandidat = tekushiyIndeksZameny + napravlenie;
-        if (kandidat < 0 || kandidat >= vsego) return false;
-        int kandidatKolonka = kandidat % tekushieKolonkiZameny;
-        if (kandidatKolonka == 0 && napravlenie > 0) return false;
-        if (kandidatKolonka == tekushieKolonkiZameny - 1 && napravlenie < 0) return false;
-        if (Mathf.Abs(kandidatKolonka - kolonka) != 1) return false;
-        VybratElementZameny(kandidat);
+        if (tekushieKnopkiZameny == null || tekushieKnopkiZameny.Length == 0) return false;
+        navigatsiyaZameny.NastroitPoKolichestvuKolonok(tekushieKnopkiZameny.Length, tekushieKolonkiZameny);
+        navigatsiyaZameny.UstanovitIndeks(tekushiyIndeksZameny);
+        if (!navigatsiyaZameny.ShagGorizontalno(napravlenie)) return false;
+        VybratElementZameny(navigatsiyaZameny.TekushiyIndeks);
         return true;
     }
 
@@ -197,9 +187,10 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
 
     private int NaytiPervyiDostupniyIndeks()
     {
-        for (int i = 0; i < elementyMenu.Length; i++)
-            if (ElementDostupen(i)) return i;
-        return 0;
+        if (elementyMenu == null) return 0;
+        navigatsiyaSpiska.NastroitPoKolichestvuKolonok(elementyMenu.Length, 1, ElementDostupen);
+        int perviy = navigatsiyaSpiska.PervyDostupny();
+        return perviy >= 0 ? perviy : 0;
     }
 
     private void VybratElementPoIndeksu(int indeks)
@@ -318,24 +309,9 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
         if (prefabNovogoVida == null) return;
         if (zamenyaemyiObyekt != null)
         {
-            Transform t = zamenyaemyiObyekt.transform;
-            Vector3 pos = t.position;
-            Quaternion rot = t.rotation;
-            Vector3 scale = t.localScale;
-            bool zafiks = zamenyaemyiObyekt.zafiksirovano;
-            Transform parent = t.parent;
-
-            GameObject novoe = Instantiate(prefabNovogoVida, pos, rot, parent);
-            novoe.transform.localScale = scale;
-            Nasazhdenie nas = novoe.GetComponent<Nasazhdenie>();
-            if (nas != null)
-            {
-                nas.sourcePrefab = prefabNovogoVida;
-                nas.zafiksirovano = zafiks;
-            }
-            Destroy(zamenyaemyiObyekt.gameObject);
+            Nasazhdenie nas = SpeciesReplacementService.Zamenit(zamenyaemyiObyekt, prefabNovogoVida);
             if (inventar != null && nas != null) inventar.UstanovitTekushiyObyekt(nas);
-            Debug.Log("Заменено на вид: " + (nas != null ? nas.vidNasazhdeniya : novoe.name));
+            Debug.Log("Заменено на вид: " + (nas != null ? nas.vidNasazhdeniya : prefabNovogoVida.name));
         }
         ZakrytPanelZameny();
     }

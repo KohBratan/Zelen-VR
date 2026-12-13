@@ -62,7 +62,7 @@ public class InventarDeystviy : MonoBehaviour
 
             if (tekushiyObyekt.ishodnyiRazmer.x > 0.0001f && maksimalnoeIzmenenieRazmera > 1.0001f)
             {
-                float mnozhitel = tekushiyObyekt.transform.localScale.x / tekushiyObyekt.ishodnyiRazmer.x;
+                float mnozhitel = InventoryObjectCommands.MnozhitelRazmera(tekushiyObyekt);
                 if (mnozhitel > 0.0001f)
                     slaiderRazmer.SetValueWithoutNotify(Mathf.Clamp01(0.5f + Mathf.Log(mnozhitel, maksimalnoeIzmenenieRazmera) / 2f));
             }
@@ -95,16 +95,7 @@ public class InventarDeystviy : MonoBehaviour
         if (rezhimRastyagivaniya)
         {
             rezhimRastyagivaniya = false;
-            if (tekushiyObyekt != null)
-            {
-                if (tekushiyObyekt.TryGetComponent<GazonTile>(out var gt)) gt.ZakonchitRastyagivanie();
-
-                // Ищем UniversalSekciya на самом объекте или его родителях
-                UniversalSekciya sn = tekushiyObyekt.GetComponentInParent<UniversalSekciya>();
-                if (sn != null) sn.ZakonchitRastyagivanie();
-
-                if (tekushiyObyekt.TryGetComponent<KlumbaTile>(out var kt)) kt.ZakonchitRastyagivanie();
-            }
+            InventoryObjectCommands.ZakonchitRastyagivanie(tekushiyObyekt);
         }
         ObnovitTekstRastyanut();
     }
@@ -130,38 +121,20 @@ public class InventarDeystviy : MonoBehaviour
         if (tekushiyObyekt != null)
         {
             float mnozhitel = Mathf.Pow(maksimalnoeIzmenenieRazmera, (znachenie - 0.5f) * 2f);
-            tekushiyObyekt.transform.localScale = tekushiyObyekt.ishodnyiRazmer * mnozhitel;
-
-            // Если масштабируем секцию - прижимаем деревья и кусты к земле,
-            // чтобы они не висели в воздухе
-            UniversalSekciya sek = tekushiyObyekt.GetComponent<UniversalSekciya>();
-            if (sek != null) sek.PrizhatRasteniyaKZemle();
+            InventoryObjectCommands.UstanovitMnozhitelRazmera(tekushiyObyekt, mnozhitel);
         }
     }
 
     private void Rastyanut()
     {
         if (tekushiyObyekt == null) return;
-
-        bool isGazon = tekushiyObyekt.TryGetComponent<GazonTile>(out var gt);
-
-        // Ищем UniversalSekciya на самом объекте или его родителях
-        UniversalSekciya sn = tekushiyObyekt.GetComponentInParent<UniversalSekciya>();
-        bool isSekciya = (sn != null);
-
-        bool isKlumba = tekushiyObyekt.TryGetComponent<KlumbaTile>(out var kt);
-
-        if (!isGazon && !isSekciya && !isKlumba) return;
+        if (!InventoryObjectCommands.MozhnoRastyagivat(tekushiyObyekt)) return;
 
         if (rezhimVrascheniya) { rezhimVrascheniya = false; ObnovitTekstPovernut(); }
         rezhimRastyagivaniya = !rezhimRastyagivaniya;
 
         if (!rezhimRastyagivaniya)
-        {
-            if (isGazon && gt != null) gt.ZakonchitRastyagivanie();
-            if (isSekciya && sn != null) sn.ZakonchitRastyagivanie();
-            if (isKlumba && kt != null) kt.ZakonchitRastyagivanie();
-        }
+            InventoryObjectCommands.ZakonchitRastyagivanie(tekushiyObyekt);
         ObnovitTekstRastyanut();
     }
 

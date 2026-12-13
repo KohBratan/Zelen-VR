@@ -87,9 +87,9 @@ public class MenyuInstrumentov : MonoBehaviour
     private bool byloOtkryto = false;
     private int[] zapomonennyeIndeksy;
 
-    private int urovenRadiusa = 0;
-    private int urovenSkorosti = 0;
-    private int urovenPlotnosti = 0;
+    private CiklUrovnya ciklRadiusa;
+    private CiklUrovnya ciklSkorosti;
+    private CiklUrovnya ciklPlotnosti;
 
     private KnopkaPredmeta knopkaRadiusa;
     private KnopkaPredmeta knopkaSkorosti;
@@ -99,6 +99,10 @@ public class MenyuInstrumentov : MonoBehaviour
     {
         zapomonennyeIndeksy = new int[kategorii != null ? kategorii.Length : 0];
         for (int i = 0; i < zapomonennyeIndeksy.Length; i++) zapomonennyeIndeksy[i] = -1;
+
+        ciklRadiusa = new CiklUrovnya(urovniRadiusa, podpisiRadiusa);
+        ciklSkorosti = new CiklUrovnya(urovniSkorosti, podpisiSkorosti);
+        ciklPlotnosti = new CiklUrovnya(urovniPlotnosti, podpisiPlotnosti);
     }
 
     void Start()
@@ -305,20 +309,20 @@ public class MenyuInstrumentov : MonoBehaviour
         if (kat.rezhim == RezhimKategorii.Cveti)
         {
             knopkaRadiusa = stroka.DobavitKnopku();
-            knopkaRadiusa.NastroitCikl(IkonkaUrovnya(ikonkiRadiusa, urovenRadiusa), "Радиус");
-            knopkaRadiusa.UstanovitZnachenie(podpisiRadiusa[urovenRadiusa]);
+            knopkaRadiusa.NastroitCikl(IkonkaUrovnya(ikonkiRadiusa, ciklRadiusa.Uroven), "Радиус");
+            knopkaRadiusa.UstanovitZnachenie(ciklRadiusa.TekushchayaPodpis);
             knopkaRadiusa.knopka.onClick.AddListener(CiklRadiusa);
 
             knopkaSkorosti = stroka.DobavitKnopku();
-            knopkaSkorosti.NastroitCikl(IkonkaUrovnya(ikonkiSkorosti, urovenSkorosti), "Скорость");
-            knopkaSkorosti.UstanovitZnachenie(podpisiSkorosti[urovenSkorosti]);
+            knopkaSkorosti.NastroitCikl(IkonkaUrovnya(ikonkiSkorosti, ciklSkorosti.Uroven), "Скорость");
+            knopkaSkorosti.UstanovitZnachenie(ciklSkorosti.TekushchayaPodpis);
             knopkaSkorosti.knopka.onClick.AddListener(CiklSkorosti);
         }
         else if (kat.rezhim == RezhimKategorii.Sekcii)
         {
             knopkaPlotnosti = stroka.DobavitKnopku();
-            knopkaPlotnosti.NastroitCikl(IkonkaUrovnya(ikonkiPlotnosti, urovenPlotnosti), "Плотность");
-            knopkaPlotnosti.UstanovitZnachenie(podpisiPlotnosti[urovenPlotnosti]);
+            knopkaPlotnosti.NastroitCikl(IkonkaUrovnya(ikonkiPlotnosti, ciklPlotnosti.Uroven), "Плотность");
+            knopkaPlotnosti.UstanovitZnachenie(ciklPlotnosti.TekushchayaPodpis);
             knopkaPlotnosti.knopka.onClick.AddListener(CiklPlotnosti);
 
             KnopkaPredmeta start = stroka.DobavitKnopku();
@@ -353,10 +357,8 @@ public class MenyuInstrumentov : MonoBehaviour
         {
             // Мультивыбор: включаем/выключаем растение в смеси секции
             Nasazhdenie nas = prefab.GetComponent<Nasazhdenie>();
-            bool etoKust = nas != null && nas.kategoriya == "Кусты";
-            var spisok = etoKust ? VyborSekcii.Kusty : VyborSekcii.Derevya;
-            if (spisok.Contains(prefab)) spisok.Remove(prefab);
-            else spisok.Add(prefab);
+            string kategoriyaNas = nas != null ? nas.kategoriya : null;
+            SostavSekcii.Pereklyuchit(SostavSekcii.SpisokDlyaKategorii(kategoriyaNas), prefab);
             return; // меню остаётся открытым
         }
 
@@ -392,57 +394,57 @@ public class MenyuInstrumentov : MonoBehaviour
 
     private void CiklRadiusa()
     {
-        urovenRadiusa = (urovenRadiusa + 1) % urovniRadiusa.Length;
+        ciklRadiusa.Sleduyushchiy();
         PrimenitRadius();
         if (knopkaRadiusa != null)
         {
-            knopkaRadiusa.UstanovitIkonku(IkonkaUrovnya(ikonkiRadiusa, urovenRadiusa));
-            knopkaRadiusa.UstanovitZnachenie(podpisiRadiusa[urovenRadiusa]);
+            knopkaRadiusa.UstanovitIkonku(IkonkaUrovnya(ikonkiRadiusa, ciklRadiusa.Uroven));
+            knopkaRadiusa.UstanovitZnachenie(ciklRadiusa.TekushchayaPodpis);
         }
     }
 
     private void CiklSkorosti()
     {
-        urovenSkorosti = (urovenSkorosti + 1) % urovniSkorosti.Length;
+        ciklSkorosti.Sleduyushchiy();
         PrimenitSkorost();
         if (knopkaSkorosti != null)
         {
-            knopkaSkorosti.UstanovitIkonku(IkonkaUrovnya(ikonkiSkorosti, urovenSkorosti));
-            knopkaSkorosti.UstanovitZnachenie(podpisiSkorosti[urovenSkorosti]);
+            knopkaSkorosti.UstanovitIkonku(IkonkaUrovnya(ikonkiSkorosti, ciklSkorosti.Uroven));
+            knopkaSkorosti.UstanovitZnachenie(ciklSkorosti.TekushchayaPodpis);
         }
     }
 
     private void CiklPlotnosti()
     {
-        urovenPlotnosti = (urovenPlotnosti + 1) % urovniPlotnosti.Length;
+        ciklPlotnosti.Sleduyushchiy();
         PrimenitPlotnost();
         if (knopkaPlotnosti != null)
         {
-            knopkaPlotnosti.UstanovitIkonku(IkonkaUrovnya(ikonkiPlotnosti, urovenPlotnosti));
-            knopkaPlotnosti.UstanovitZnachenie(podpisiPlotnosti[urovenPlotnosti]);
+            knopkaPlotnosti.UstanovitIkonku(IkonkaUrovnya(ikonkiPlotnosti, ciklPlotnosti.Uroven));
+            knopkaPlotnosti.UstanovitZnachenie(ciklPlotnosti.TekushchayaPodpis);
         }
     }
 
     private void PrimenitRadius()
     {
-        if (urovniRadiusa.Length == 0) return;
-        float val = urovniRadiusa[urovenRadiusa];
+        if (ciklRadiusa.KolichestvoUrovney == 0) return;
+        float val = ciklRadiusa.TekushcheeZnachenie;
         if (posadkaCvetov != null) posadkaCvetov.diametrKisti = val;
         if (posadkaCvetovStaraya != null) posadkaCvetovStaraya.diametrKisti = val;
     }
 
     private void PrimenitSkorost()
     {
-        if (urovniSkorosti.Length == 0) return;
-        float val = urovniSkorosti[urovenSkorosti];
+        if (ciklSkorosti.KolichestvoUrovney == 0) return;
+        float val = ciklSkorosti.TekushcheeZnachenie;
         if (posadkaCvetov != null) posadkaCvetov.skorostPosadki = val;
         if (posadkaCvetovStaraya != null) posadkaCvetovStaraya.skorostPosadki = val;
     }
 
     private void PrimenitPlotnost()
     {
-        if (urovniPlotnosti.Length == 0) return;
-        VyborSekcii.Plotnost = urovniPlotnosti[urovenPlotnosti];
+        if (ciklPlotnosti.KolichestvoUrovney == 0) return;
+        VyborSekcii.Plotnost = ciklPlotnosti.TekushcheeZnachenie;
     }
 
     // Безопасно берёт иконку уровня: пустой массив -> null (иконка скроется),
@@ -464,7 +466,7 @@ public class MenyuInstrumentov : MonoBehaviour
         {
             if (k == null || k.tip != KnopkaPredmeta.TipKnopki.Predmet) continue;
             bool vybrano = multi
-                ? (VyborSekcii.Derevya.Contains(k.prefabPredmeta) || VyborSekcii.Kusty.Contains(k.prefabPredmeta))
+                ? SostavSekcii.Soderzhit(k.prefabPredmeta)
                 : (VyborInstrumenta.TekushiyPrefab == k.prefabPredmeta);
             k.UstanovitMetku(vybrano);
         }
