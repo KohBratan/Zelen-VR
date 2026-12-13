@@ -24,17 +24,10 @@ public class DzhoystikNavigatsiyaMenu : MonoBehaviour
     [Header("Меню видов внутри каждой категории (тот же порядок, что и категории)")]
     public MenuVkladki[] menuVidovPoKategoriyam;
 
-    [Header("Весь asset с действиями")]
-    public InputActionAsset naborDeistvii;
-
-    [Header("Карта и имя действия для самого джойстика (Vector2, без посторонних Interactions)")]
-    public string imyaKartyDzhoystika = "XRI Left Interaction";
-    public string imyaDeistviyaDzhoystika = "MenuJoystick";
-
-    [Header("Карта и имя действия для клика стиком (кнопка)")]
-    public string imyaKartyKlika = "XRI Left Interaction";
-    public string imyaDeistviyaKlika = "MenuConfirm";
+    [Header("Действие для самого джойстика (Vector2, без посторонних Interactions)")]
     [SerializeField] private InputActionReference menuJoystickRef;
+
+    [Header("Действие для клика стиком (кнопка)")]
     [SerializeField] private InputActionReference menuConfirmRef;
 
     [Header("Порог наклона, после которого засчитывается шаг")]
@@ -46,79 +39,26 @@ public class DzhoystikNavigatsiyaMenu : MonoBehaviour
     [Header("Шаг изменения слайдера за один наклон влево/вправо")]
     public float shagSlaidera = 0.1f;
 
-    private InputAction deistvieDzhoystika;
-    private InputAction deistvieKlika;
+    private System.IDisposable podpiskaDzhoystika;
+    private System.IDisposable podpiskaKlika;
 
     private bool vnutriKategorii = false;
     private bool zhdyomNeytral = false;
 
-    void Awake()
-    {
-        if (naborDeistvii == null)
-        {
-            Debug.LogWarning("DzhoystikNavigatsiyaMenu: naborDeistvii не назначен!");
-            return;
-        }
-
-        var kartaDzhoystika = naborDeistvii.FindActionMap(imyaKartyDzhoystika);
-        if (kartaDzhoystika != null)
-        {
-            deistvieDzhoystika = kartaDzhoystika.FindAction(imyaDeistviyaDzhoystika);
-        }
-
-        var kartaKlika = naborDeistvii.FindActionMap(imyaKartyKlika);
-        if (kartaKlika != null)
-        {
-            deistvieKlika = kartaKlika.FindAction(imyaDeistviyaKlika);
-        }
-
-        if (deistvieDzhoystika == null)
-        {
-            Debug.LogWarning("DzhoystikNavigatsiyaMenu: действие '" + imyaDeistviyaDzhoystika + "' не найдено в карте '" + imyaKartyDzhoystika + "'.");
-        }
-        else
-        {
-            Debug.Log("DzhoystikNavigatsiyaMenu: действие джойстика '" + imyaDeistviyaDzhoystika + "' найдено успешно.");
-        }
-
-        if (deistvieKlika == null)
-        {
-            Debug.LogWarning("DzhoystikNavigatsiyaMenu: действие '" + imyaDeistviyaKlika + "' не найдено в карте '" + imyaKartyKlika + "'.");
-        }
-        else
-        {
-            Debug.Log("DzhoystikNavigatsiyaMenu: действие клика '" + imyaDeistviyaKlika + "' найдено успешно.");
-        }
-    }
-
     void OnEnable()
     {
-        if (deistvieDzhoystika != null)
-        {
-            deistvieDzhoystika.performed += SobytieDzhoystika;
-            deistvieDzhoystika.canceled += SobytieDzhoystikaSbros;
-            deistvieDzhoystika.Enable();
-        }
-
-        if (deistvieKlika != null)
-        {
-            deistvieKlika.performed += NazhatieKlika;
-            deistvieKlika.Enable();
-        }
+        podpiskaDzhoystika?.Dispose();
+        podpiskaDzhoystika = VrInputRouter.Instance.Subscribe(this, menuJoystickRef, "Навигация по меню инструментов (стик)", SobytieDzhoystika, SobytieDzhoystikaSbros);
+        podpiskaKlika?.Dispose();
+        podpiskaKlika = VrInputRouter.Instance.Subscribe(this, menuConfirmRef, "Подтверждение выбора в меню инструментов", NazhatieKlika);
     }
 
     void OnDisable()
     {
-        if (deistvieDzhoystika != null)
-        {
-            deistvieDzhoystika.performed -= SobytieDzhoystika;
-            deistvieDzhoystika.canceled -= SobytieDzhoystikaSbros;
-        }
-
-        if (deistvieKlika != null)
-        {
-            deistvieKlika.performed -= NazhatieKlika;
-        }
+        podpiskaDzhoystika?.Dispose();
+        podpiskaDzhoystika = null;
+        podpiskaKlika?.Dispose();
+        podpiskaKlika = null;
     }
 
     void Update()

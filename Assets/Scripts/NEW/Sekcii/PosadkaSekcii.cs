@@ -15,13 +15,11 @@ public class PosadkaSekcii : MonoBehaviour
 
     public XRInteractorLineVisual[] standartnyeLuchi;
 
-    public InputActionAsset naborDeistvii;
-    public string imyaKarty = "XRI Left Interaction";
-    public string imyaDeistviya = "PlaceTool";
+    [Header("Действие установки секции (триггер)")]
     [SerializeField] private InputActionReference placeToolRef;
 
     private LineRenderer luch;
-    private InputAction deistvie;
+    private System.IDisposable podpiskaVvoda;
     private GameObject prizrak;
     private Vector3 tochkaPopadaniya;
     private GameObject prefabSekcii;
@@ -35,16 +33,21 @@ public class PosadkaSekcii : MonoBehaviour
 
         if (materialLucha != null) luch.material = materialLucha;
         else { Shader s = Shader.Find("Universal Render Pipeline/Unlit"); if (s != null) luch.material = new Material(s); }
-
-        if (naborDeistvii != null)
-        {
-            var k = naborDeistvii.FindActionMap(imyaKarty);
-            if (k != null) deistvie = k.FindAction(imyaDeistviya);
-        }
     }
 
-    void OnEnable() { if (deistvie != null) { deistvie.performed += Postavit; deistvie.Enable(); } }
-    void OnDisable() { if (deistvie != null) deistvie.performed -= Postavit; if (luch != null) luch.enabled = false; UnichtozhitPrizrak(); }
+    void OnEnable()
+    {
+        podpiskaVvoda?.Dispose();
+        podpiskaVvoda = VrInputRouter.Instance.Subscribe(this, placeToolRef, "Установка секции насаждений", Postavit);
+    }
+
+    void OnDisable()
+    {
+        podpiskaVvoda?.Dispose();
+        podpiskaVvoda = null;
+        if (luch != null) luch.enabled = false;
+        UnichtozhitPrizrak();
+    }
 
     void LateUpdate()
     {

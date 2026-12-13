@@ -1,15 +1,23 @@
+using System;
 using UnityEngine;
 
-// Общее место, где хранится, какое насаждение сейчас выбрано в меню.
-// Позже скрипт расстановки будет брать префаб отсюда.
 public static class VyborInstrumenta
 {
-    public static GameObject TekushiyPrefab;
+    public static GameObject TekushiyPrefab
+    {
+        get => ToolSelectionService.Instance.CurrentPrefab;
+        set => ToolSelectionService.Instance.Select(value);
+    }
 
-    // Сбрасываем выбор при старте игры (на случай отключённого Domain Reload)
+    public static event Action<GameObject> VyborIzmenilsya
+    {
+        add => ToolSelectionService.Instance.SelectionChanged += value;
+        remove => ToolSelectionService.Instance.SelectionChanged -= value;
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Sbrosit()
     {
-        TekushiyPrefab = null;
+        ToolSelectionService.ResetInstance();
     }
 }

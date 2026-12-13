@@ -6,38 +6,21 @@ public class ToggleInstrukcii : MonoBehaviour
     [Header("Сама панель инструкции (Canvas)")]
     public InstrukciyaPanel panel;
 
-    [Header("Весь asset с действиями")]
-    public InputActionAsset naborDeistvii;
-
-    [Header("Карта и действие для кнопки 'Меню' (Button)")]
-    public string imyaKarty = "XRI Left Interaction";
-    public string imyaDeistviya = "ToggleHelp";
+    [Header("Действие для кнопки 'Меню' (Button)")]
     [SerializeField] private InputActionReference toggleHelpRef;
 
-    private InputAction deistvie;
-
-    void Awake()
-    {
-        if (naborDeistvii == null) return;
-        var karta = naborDeistvii.FindActionMap(imyaKarty);
-        if (karta != null) deistvie = karta.FindAction(imyaDeistviya);
-    }
+    private System.IDisposable podpiskaVvoda;
 
     void OnEnable()
     {
-        if (deistvie != null)
-        {
-            deistvie.performed += Nazhatie;
-            deistvie.Enable();
-        }
+        podpiskaVvoda?.Dispose();
+        podpiskaVvoda = VrInputRouter.Instance.Subscribe(this, toggleHelpRef, "Открытие/закрытие панели инструкции", Nazhatie);
     }
 
     void OnDisable()
     {
-        if (deistvie != null)
-        {
-            deistvie.performed -= Nazhatie;
-        }
+        podpiskaVvoda?.Dispose();
+        podpiskaVvoda = null;
     }
 
     private void Nazhatie(InputAction.CallbackContext context)

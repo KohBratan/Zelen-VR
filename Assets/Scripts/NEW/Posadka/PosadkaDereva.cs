@@ -32,15 +32,12 @@ public class PosadkaDereva : MonoBehaviour
     public float radiusProverkiKusty = 0.5f;
     public float radiusProverkiKlumby = 0.5f;
 
-    [Header("Весь asset с действиями")]
-    public InputActionAsset naborDeistvii;
-    public string imyaKarty = "XRI Left Interaction";
-    public string imyaDeistviya = "PlaceTool";
+    [Header("Действие посадки (триггер)")]
     [SerializeField] private InputActionReference placeToolRef;
 
     private LineRenderer luch;
     private Material materialLuchaKopiya;
-    private InputAction deistvieTriggera;
+    private System.IDisposable podpiskaTriggera;
 
     private GameObject prizrak;
     private GameObject prefabPrizraka;
@@ -65,24 +62,18 @@ public class PosadkaDereva : MonoBehaviour
         if (materialLucha != null) luch.material = materialLucha;
         else { Shader shader = Shader.Find("Universal Render Pipeline/Unlit"); if (shader != null) luch.material = new Material(shader); }
         materialLuchaKopiya = luch.material;
-
-        if (naborDeistvii == null) return;
-        var karta = naborDeistvii.FindActionMap(imyaKarty);
-        if (karta != null) deistvieTriggera = karta.FindAction(imyaDeistviya);
     }
 
     void OnEnable()
     {
-        if (deistvieTriggera != null)
-        {
-            deistvieTriggera.performed += NazhatieTriggera;
-            deistvieTriggera.Enable();
-        }
+        podpiskaTriggera?.Dispose();
+        podpiskaTriggera = VrInputRouter.Instance.Subscribe(this, placeToolRef, "Посадка дерева/куста/клумбы", NazhatieTriggera);
     }
 
     void OnDisable()
     {
-        if (deistvieTriggera != null) deistvieTriggera.performed -= NazhatieTriggera;
+        podpiskaTriggera?.Dispose();
+        podpiskaTriggera = null;
         if (luch != null) luch.enabled = false;
         SpryatPrizrak();
     }

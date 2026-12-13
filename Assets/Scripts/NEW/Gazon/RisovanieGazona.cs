@@ -31,15 +31,10 @@ public class RisovanieGazona : MonoBehaviour
     public Color tsvetPopal = Color.green;
     public Color tsvetNePopal = Color.red;
 
-    [Header("Весь asset с действиями")]
-    public InputActionAsset naborDeistvii;
-
-    [Header("Карта и имя действия триггера (Button)")]
-    public string imyaKarty = "XRI Left Interaction";
-    public string imyaDeistviya = "PaintGazon";
+    [Header("Действие рисования газона (триггер)")]
     [SerializeField] private InputActionReference paintGazonRef;
 
-    private InputAction deistvieRisovaniya;
+    private System.IDisposable podpiskaRisovaniya;
     private bool risuem = false;
     private LineRenderer luch;
     private Material materialLuchaKopiya;
@@ -61,29 +56,18 @@ public class RisovanieGazona : MonoBehaviour
         if (materialLucha != null) luch.material = materialLucha;
         else { Shader shader = Shader.Find("Universal Render Pipeline/Unlit"); if (shader != null) luch.material = new Material(shader); }
         materialLuchaKopiya = luch.material;
-
-        if (naborDeistvii == null) return;
-        var karta = naborDeistvii.FindActionMap(imyaKarty);
-        if (karta != null) deistvieRisovaniya = karta.FindAction(imyaDeistviya);
     }
 
     void OnEnable()
     {
-        if (deistvieRisovaniya != null)
-        {
-            deistvieRisovaniya.performed += NachatRisovanie;
-            deistvieRisovaniya.canceled += ZakonchitRisovanie;
-            deistvieRisovaniya.Enable();
-        }
+        podpiskaRisovaniya?.Dispose();
+        podpiskaRisovaniya = VrInputRouter.Instance.Subscribe(this, paintGazonRef, "Рисование газона", NachatRisovanie, ZakonchitRisovanie);
     }
 
     void OnDisable()
     {
-        if (deistvieRisovaniya != null)
-        {
-            deistvieRisovaniya.performed -= NachatRisovanie;
-            deistvieRisovaniya.canceled -= ZakonchitRisovanie;
-        }
+        podpiskaRisovaniya?.Dispose();
+        podpiskaRisovaniya = null;
         if (luch != null) luch.enabled = false;
         SpryatatPrizrak();
     }

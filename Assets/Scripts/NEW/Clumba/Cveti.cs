@@ -19,14 +19,12 @@ public class Cveti : MonoBehaviour
     public GameObject prefabIndikatoraKisti;
     private GameObject indikatorKisti;
 
-    public InputActionAsset naborDeistvii;
-    public string imyaKarty = "XRI Left Interaction";
-    public string imyaDeistviya = "PlaceFlower";
+    [Header("Действие посадки цветов (триггер)")]
     [SerializeField] private InputActionReference placeFlowerRef;
 
     private LineRenderer luch;
     private Material matLuchKopiya;
-    private InputAction deistvie;
+    private System.IDisposable podpiskaVvoda;
     private GameObject prizrak;
     private GameObject prefabPrizrak;
     private KlumbaTile tekushayaKlumba;
@@ -43,11 +41,6 @@ public class Cveti : MonoBehaviour
         if (materialLucha != null) luch.material = materialLucha;
         else { Shader s = Shader.Find("Universal Render Pipeline/Unlit"); if (s != null) luch.material = new Material(s); }
         matLuchKopiya = luch.material;
-        if (naborDeistvii != null)
-        {
-            var k = naborDeistvii.FindActionMap(imyaKarty);
-            if (k != null) deistvie = k.FindAction(imyaDeistviya);
-        }
         if (prefabIndikatoraKisti != null)
         {
             indikatorKisti = Instantiate(prefabIndikatoraKisti);
@@ -55,8 +48,20 @@ public class Cveti : MonoBehaviour
         }
     }
 
-    void OnEnable() { if (deistvie != null) { deistvie.performed += NachatPosadku; deistvie.canceled += ZakonchitPosadku; deistvie.Enable(); } }
-    void OnDisable() { if (deistvie != null) { deistvie.performed -= NachatPosadku; deistvie.canceled -= ZakonchitPosadku; } if (luch != null) luch.enabled = false; SpryatatPrizrak(); if (indikatorKisti != null) indikatorKisti.SetActive(false); }
+    void OnEnable()
+    {
+        podpiskaVvoda?.Dispose();
+        podpiskaVvoda = VrInputRouter.Instance.Subscribe(this, placeFlowerRef, "Посадка цветов кистью", NachatPosadku, ZakonchitPosadku);
+    }
+
+    void OnDisable()
+    {
+        podpiskaVvoda?.Dispose();
+        podpiskaVvoda = null;
+        if (luch != null) luch.enabled = false;
+        SpryatatPrizrak();
+        if (indikatorKisti != null) indikatorKisti.SetActive(false);
+    }
 
     void LateUpdate()
     {

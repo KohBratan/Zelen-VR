@@ -72,19 +72,14 @@ public class MenyuInstrumentov : MonoBehaviour
     public float[] urovniSkorosti = { 0.25f, 0.08f, 0.02f };
     public string[] podpisiSkorosti = { "медленно", "средне", "быстро" };
 
-    [Header("Ввод (левый стик)")]
-    public InputActionAsset naborDeistvii;
-    public string imyaKartyDzhoystika = "XRI Left Interaction";
-    public string imyaDeistviyaDzhoystika = "MenuJoystick";
-    public string imyaKartyKlika = "XRI Left Interaction";
-    public string imyaDeistviyaKlika = "MenuConfirm";
+    [Header("Ввод (стик и клик меню)")]
     [SerializeField] private InputActionReference menuJoystickRef;
     [SerializeField] private InputActionReference menuConfirmRef;
     public float porogNaklona = 0.5f;
     public bool pokazyvatSyrieZnacheniya = false;
 
-    private InputAction deistvieDzhoystika;
-    private InputAction deistvieKlika;
+    private System.IDisposable podpiskaDzhoystika;
+    private System.IDisposable podpiskaKlika;
 
     private int tekushayaKategoriya = 0;
     private bool vnutriKategorii = false;
@@ -104,19 +99,6 @@ public class MenyuInstrumentov : MonoBehaviour
     {
         zapomonennyeIndeksy = new int[kategorii != null ? kategorii.Length : 0];
         for (int i = 0; i < zapomonennyeIndeksy.Length; i++) zapomonennyeIndeksy[i] = -1;
-
-        if (naborDeistvii == null)
-        {
-            Debug.LogWarning("MenyuInstrumentov: naborDeistvii не назначен!");
-            return;
-        }
-        var kartaDzhoystika = naborDeistvii.FindActionMap(imyaKartyDzhoystika);
-        if (kartaDzhoystika != null) deistvieDzhoystika = kartaDzhoystika.FindAction(imyaDeistviyaDzhoystika);
-        var kartaKlika = naborDeistvii.FindActionMap(imyaKartyKlika);
-        if (kartaKlika != null) deistvieKlika = kartaKlika.FindAction(imyaDeistviyaKlika);
-
-        if (deistvieDzhoystika == null) Debug.LogWarning("MenyuInstrumentov: действие '" + imyaDeistviyaDzhoystika + "' не найдено.");
-        if (deistvieKlika == null) Debug.LogWarning("MenyuInstrumentov: действие '" + imyaDeistviyaKlika + "' не найдено.");
     }
 
     void Start()
@@ -145,27 +127,18 @@ public class MenyuInstrumentov : MonoBehaviour
 
     void OnEnable()
     {
-        if (deistvieDzhoystika != null)
-        {
-            deistvieDzhoystika.performed += SobytieDzhoystika;
-            deistvieDzhoystika.canceled += SobytieDzhoystikaSbros;
-            deistvieDzhoystika.Enable();
-        }
-        if (deistvieKlika != null)
-        {
-            deistvieKlika.performed += NazhatieKlika;
-            deistvieKlika.Enable();
-        }
+        podpiskaDzhoystika?.Dispose();
+        podpiskaDzhoystika = VrInputRouter.Instance.Subscribe(this, menuJoystickRef, "Навигация по меню инструментов (стик)", SobytieDzhoystika, SobytieDzhoystikaSbros);
+        podpiskaKlika?.Dispose();
+        podpiskaKlika = VrInputRouter.Instance.Subscribe(this, menuConfirmRef, "Подтверждение выбора в меню инструментов", NazhatieKlika);
     }
 
     void OnDisable()
     {
-        if (deistvieDzhoystika != null)
-        {
-            deistvieDzhoystika.performed -= SobytieDzhoystika;
-            deistvieDzhoystika.canceled -= SobytieDzhoystikaSbros;
-        }
-        if (deistvieKlika != null) deistvieKlika.performed -= NazhatieKlika;
+        podpiskaDzhoystika?.Dispose();
+        podpiskaDzhoystika = null;
+        podpiskaKlika?.Dispose();
+        podpiskaKlika = null;
         SostoyanieMenyu.ToolsMenuOpen = false;
     }
 

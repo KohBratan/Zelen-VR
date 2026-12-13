@@ -14,13 +14,7 @@ public class PereklyuchatelRezhimov : MonoBehaviour
     public GameObject panelInventarya;
     public GameObject panelInstrumentov;
 
-    [Header("Весь asset с действиями")]
-    public InputActionAsset naborDeistvii;
-
-    [Header("Карта и действия кнопок режимов")]
-    public string imyaKarty = "XRI Right Interaction";
-    public string imyaDeistviyaInventarya = "ModeInventory";
-    public string imyaDeistviyaInstrumentov = "ModeTools";
+    [Header("Действия кнопок режимов")]
     [SerializeField] private InputActionReference modeInventoryRef;
     [SerializeField] private InputActionReference modeToolsRef;
 
@@ -47,9 +41,11 @@ public class PereklyuchatelRezhimov : MonoBehaviour
 
     const string TEG = "[VR-DIAG] ";
 
-    private InputAction deistvieInventarya;
-    private InputAction deistvieInstrumentov;
-    private GameObject posledniyPrefab;
+    private InputActionAsset AssetDeistvii => modeInventoryRef != null ? modeInventoryRef.asset : (modeToolsRef != null ? modeToolsRef.asset : null);
+    private InputAction deistvieInventarya => modeInventoryRef != null ? modeInventoryRef.action : null;
+    private InputAction deistvieInstrumentov => modeToolsRef != null ? modeToolsRef.action : null;
+    private System.IDisposable podpiskaInventarya;
+    private System.IDisposable podpiskaInstrumentov;
 
     private readonly List<InputAction> nablyudaemye = new List<InputAction>();
     private float taymerProverki;
@@ -102,37 +98,17 @@ public class PereklyuchatelRezhimov : MonoBehaviour
         if (panelInventarya != null) panelInventarya.SetActive(false);
         if (panelInstrumentov != null) panelInstrumentov.SetActive(false);
 
-        if (naborDeistvii == null)
+        if (AssetDeistvii == null)
         {
-            Debug.LogWarning(TEG + "naborDeistvii не назначен!", this);
+            Debug.LogWarning(TEG + "modeInventoryRef / modeToolsRef не назначены!", this);
             return;
         }
 
-        L($"asset='{naborDeistvii.name}' instanceID={naborDeistvii.GetEntityId()} карт={naborDeistvii.actionMaps.Count}");
-        L("КАРТЫ В АССЕТЕ: " + string.Join(" | ", naborDeistvii.actionMaps.Select(m => m.name + (m.enabled ? "(on)" : "(off)"))));
+        L($"asset='{AssetDeistvii.name}' instanceID={AssetDeistvii.GetEntityId()} карт={AssetDeistvii.actionMaps.Count}");
+        L("КАРТЫ В АССЕТЕ: " + string.Join(" | ", AssetDeistvii.actionMaps.Select(m => m.name + (m.enabled ? "(on)" : "(off)"))));
 
-        var karta = naborDeistvii.FindActionMap(imyaKarty);
-        if (karta == null)
-        {
-            Debug.LogError(TEG + $"Карта '{imyaKarty}' НЕ найдена! Сравни со списком карт выше (в XRI 3.x карты переименованы).", this);
-            foreach (var m in naborDeistvii.actionMaps)
-                L($"  карта '{m.name}': " + string.Join(", ", m.actions.Select(a => a.name)));
-            return;
-        }
-
-        L($"карта '{karta.name}' enabled={karta.enabled}, действий={karta.actions.Count}");
-        L($"ДЕЙСТВИЯ КАРТЫ: " + string.Join(", ", karta.actions.Select(a => a.name)));
-
-        deistvieInventarya = karta.FindAction(imyaDeistviyaInventarya);
-        deistvieInstrumentov = karta.FindAction(imyaDeistviyaInstrumentov);
-
-        if (deistvieInventarya == null)
-            Debug.LogError(TEG + $"Действие '{imyaDeistviyaInventarya}' не найдено в карте '{karta.name}'.", this);
-        if (deistvieInstrumentov == null)
-            Debug.LogError(TEG + $"Действие '{imyaDeistviyaInstrumentov}' не найдено в карте '{karta.name}'.", this);
-
-        OpisanieDeistviya(deistvieInventarya, imyaDeistviyaInventarya);
-        OpisanieDeistviya(deistvieInstrumentov, imyaDeistviyaInstrumentov);
+        OpisanieDeistviya(deistvieInventarya, modeInventoryRef != null ? modeInventoryRef.name : "modeInventoryRef");
+        OpisanieDeistviya(deistvieInstrumentov, modeToolsRef != null ? modeToolsRef.name : "modeToolsRef");
     }
 
     void OpisanieDeistviya(InputAction a, string metka)
@@ -162,23 +138,11 @@ public class PereklyuchatelRezhimov : MonoBehaviour
     // ==================== ENABLE / DISABLE ====================
     void OnEnable()
     {
-        if (deistvieInventarya != null)
-        {
-            deistvieInventarya.started += LogStarted;
-            deistvieInventarya.canceled += LogCanceled;
-            deistvieInventarya.performed += NazhatieInventarya;
-            deistvieInventarya.Enable();
-            L($"'{imyaDeistviyaInventarya}' подписан + Enable(): enabled={deistvieInventarya.enabled}, map.enabled={deistvieInventarya.actionMap.enabled}");
-        }
-
-        if (deistvieInstrumentov != null)
-        {
-            deistvieInstrumentov.started += LogStarted;
-            deistvieInstrumentov.canceled += LogCanceled;
-            deistvieInstrumentov.performed += NazhatieInstrumenty;
-            deistvieInstrumentov.Enable();
-            L($"'{imyaDeistviyaInstrumentov}' подписан + Enable(): enabled={deistvieInstrumentov.enabled}, map.enabled={deistvieInstrumentov.actionMap.enabled}");
-        }
+        podpiskaInventarya?.Dispose();
+        podpiskaInventarya = VrInputRouter.Instance.Subscribe(this, modeInventoryRef, "Переключение в режим инвентаря", NazhatieInventarya, LogCanceled, LogStarted);
+        podpiskaInstrumentov?.Dispose();
+        podpiskaInstrumentov = VrInputRouter.Instance.Subscribe(this, modeToolsRef, "Переключение в режим инструментов", NazhatieInstrumenty, LogCanceled, LogStarted);
+        ToolSelectionService.Instance.SelectionChanged += NaIzmenenieInstrumenta;
 
         if (logVseDeistviyaPrimarySecondary) PodpiskaNaVseKnopki();
 
@@ -195,18 +159,11 @@ public class PereklyuchatelRezhimov : MonoBehaviour
     {
         L("OnDisable — снимаю подписки");
 
-        if (deistvieInventarya != null)
-        {
-            deistvieInventarya.started -= LogStarted;
-            deistvieInventarya.canceled -= LogCanceled;
-            deistvieInventarya.performed -= NazhatieInventarya;
-        }
-        if (deistvieInstrumentov != null)
-        {
-            deistvieInstrumentov.started -= LogStarted;
-            deistvieInstrumentov.canceled -= LogCanceled;
-            deistvieInstrumentov.performed -= NazhatieInstrumenty;
-        }
+        podpiskaInventarya?.Dispose();
+        podpiskaInventarya = null;
+        podpiskaInstrumentov?.Dispose();
+        podpiskaInstrumentov = null;
+        ToolSelectionService.Instance.SelectionChanged -= NaIzmenenieInstrumenta;
 
         foreach (var a in nablyudaemye)
         {
@@ -223,9 +180,9 @@ public class PereklyuchatelRezhimov : MonoBehaviour
     // подписка на ЛЮБОЕ действие, связанное с primary/secondary
     void PodpiskaNaVseKnopki()
     {
-        if (naborDeistvii == null) return;
+        if (AssetDeistvii == null) return;
 
-        foreach (var map in naborDeistvii.actionMaps)
+        foreach (var map in AssetDeistvii.actionMaps)
             foreach (var act in map.actions)
             {
                 if (act == deistvieInventarya || act == deistvieInstrumentov) continue;
@@ -258,13 +215,13 @@ public class PereklyuchatelRezhimov : MonoBehaviour
 
     void ProverkaKlonovAsseta()
     {
-        if (naborDeistvii == null) return;
+        if (AssetDeistvii == null) return;
         foreach (var pi in FindObjectsByType<PlayerInput>(FindObjectsSortMode.None))
         {
             var ego = pi.actions;
             L($"PlayerInput на '{pi.gameObject.name}': asset='{(ego ? ego.name : "null")}' id={(ego ? ego.GetEntityId() : 0)} " +
-              $"(наш id={naborDeistvii.GetEntityId()})");
-            if (ego != null && ego.GetEntityId() != naborDeistvii.GetEntityId())
+              $"(наш id={AssetDeistvii.GetEntityId()})");
+            if (ego != null && ego.GetEntityId() != AssetDeistvii.GetEntityId())
                 Debug.LogWarning(TEG + "PlayerInput использует ДРУГОЙ экземпляр ассета (клон)! " +
                                        "Ты включаешь действия на оригинале, а работает копия — отсюда 'не регистрируется'.", this);
         }
@@ -324,8 +281,8 @@ public class PereklyuchatelRezhimov : MonoBehaviour
         if (change == InputDeviceChange.Added || change == InputDeviceChange.Reconnected)
         {
             SpisokUstroystv();
-            OpisanieDeistviya(deistvieInventarya, imyaDeistviyaInventarya + " (после подключения)");
-            OpisanieDeistviya(deistvieInstrumentov, imyaDeistviyaInstrumentov + " (после подключения)");
+            OpisanieDeistviya(deistvieInventarya, (deistvieInventarya != null ? deistvieInventarya.name : "ModeInventory") + " (после подключения)");
+            OpisanieDeistviya(deistvieInstrumentov, (deistvieInstrumentov != null ? deistvieInstrumentov.name : "ModeTools") + " (после подключения)");
         }
     }
 
@@ -354,7 +311,7 @@ public class PereklyuchatelRezhimov : MonoBehaviour
             bool e = deistvieInventarya.enabled;
             if (byloInvEnabled != e)
             {
-                L($"!!! {imyaDeistviyaInventarya}.enabled: {(byloInvEnabled.HasValue ? byloInvEnabled.ToString() : "?")} -> {e}");
+                L($"!!! {deistvieInventarya.name}.enabled: {(byloInvEnabled.HasValue ? byloInvEnabled.ToString() : "?")} -> {e}");
                 if (!e) Debug.LogWarning(TEG + "Действие ВЫКЛЮЧЕНО извне. Ищи .Disable() у InputActionManager (Starter Assets), " +
                                                "своих скриптов (InventarDeystviy) или компонент, который ты гасишь в komponentyZahvata.", this);
                 byloInvEnabled = e;
@@ -372,7 +329,7 @@ public class PereklyuchatelRezhimov : MonoBehaviour
             bool e = deistvieInstrumentov.enabled;
             if (byloToolsEnabled != e)
             {
-                L($"!!! {imyaDeistviyaInstrumentov}.enabled: {(byloToolsEnabled.HasValue ? byloToolsEnabled.ToString() : "?")} -> {e}");
+                L($"!!! {deistvieInstrumentov.name}.enabled: {(byloToolsEnabled.HasValue ? byloToolsEnabled.ToString() : "?")} -> {e}");
                 byloToolsEnabled = e;
             }
         }
@@ -381,10 +338,10 @@ public class PereklyuchatelRezhimov : MonoBehaviour
     [ContextMenu("Диагностика: дамп состояния")]
     void DampSostoyaniya()
     {
-        if (naborDeistvii != null)
-            L("КАРТЫ: " + string.Join(" | ", naborDeistvii.actionMaps.Select(m => m.name + (m.enabled ? "(on)" : "(off)"))));
-        OpisanieDeistviya(deistvieInventarya, imyaDeistviyaInventarya);
-        OpisanieDeistviya(deistvieInstrumentov, imyaDeistviyaInstrumentov);
+        if (AssetDeistvii != null)
+            L("КАРТЫ: " + string.Join(" | ", AssetDeistvii.actionMaps.Select(m => m.name + (m.enabled ? "(on)" : "(off)"))));
+        OpisanieDeistviya(deistvieInventarya, deistvieInventarya != null ? deistvieInventarya.name : "modeInventoryRef");
+        OpisanieDeistviya(deistvieInstrumentov, deistvieInstrumentov != null ? deistvieInstrumentov.name : "modeToolsRef");
         SpisokUstroystv();
     }
 
@@ -393,14 +350,12 @@ public class PereklyuchatelRezhimov : MonoBehaviour
     {
         if (logSyryeKnopkiUstroystv) LogSyryeKnopki();
         if (logSlezhenieZaEnabled) SleditZaEnabled();
+    }
 
+    private void NaIzmenenieInstrumenta(GameObject tekushiy)
+    {
         if (!zakryvatPriVyboreInstrumenta) return;
-
-        GameObject tekushiy = VyborInstrumenta.TekushiyPrefab;
-        if (tekushiy == posledniyPrefab) return;
-
         if (tekushiy != null && SostoyanieMenyu.AnyMenuOpen) ZakrytVsyo();
-        posledniyPrefab = tekushiy;
     }
 
     // ==================== ОБРАБОТКА РЕЖИМОВ ====================
@@ -444,6 +399,9 @@ public class PereklyuchatelRezhimov : MonoBehaviour
         if (panelInventarya != null) panelInventarya.SetActive(panelInventarya == nuzhnayaPanel);
         if (panelInstrumentov != null) panelInstrumentov.SetActive(panelInstrumentov == nuzhnayaPanel);
 
+        SostoyanieMenyu.InventoryOpen = panelInventarya != null && panelInventarya.activeInHierarchy;
+        SostoyanieMenyu.ToolsMenuOpen = panelInstrumentov != null && panelInstrumentov.activeInHierarchy;
+
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
     }
 
@@ -453,6 +411,10 @@ public class PereklyuchatelRezhimov : MonoBehaviour
         if (inventar != null) inventar.ZakonchitRezhimy();
         if (panelInventarya != null) panelInventarya.SetActive(false);
         if (panelInstrumentov != null) panelInstrumentov.SetActive(false);
+
+        SostoyanieMenyu.InventoryOpen = false;
+        SostoyanieMenyu.ToolsMenuOpen = false;
+
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
     }
 

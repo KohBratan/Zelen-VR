@@ -14,11 +14,8 @@ public class VyborNasazhdeniya : MonoBehaviour
     public Material materialPodsvetki;
     public Color tsvetNaNasazhdenii = Color.red;
     public Color tsvetPustoi = Color.white;
-    public InputActionAsset naborDeistvii;
-    public string imyaKarty = "XRI Right Interaction";
-    public string imyaDeistviya = "PickTool";
-    public string imyaKartyGrip = "XRI Right Interaction";
-    public string imyaDeistviyaGrip = "MoveTool";
+
+    [Header("Действия выбора (триггер) и перемещения/растягивания (Grip)")]
     [SerializeField] private InputActionReference pickToolRef;
     [SerializeField] private InputActionReference moveToolRef;
 
@@ -31,7 +28,7 @@ public class VyborNasazhdeniya : MonoBehaviour
 
     private LineRenderer luch;
     private Material materialLuchaKopiya;
-    private InputAction deistvieTriggera, deistvieGrip;
+    private System.IDisposable podpiskaTriggera, podpiskaGrip;
 
     private Nasazhdenie navedennoe, navedennayaChast, vybrannoe, peremeshchaemyi;
     private GazonTile rastyagivaemyiGazon;
@@ -55,10 +52,6 @@ public class VyborNasazhdeniya : MonoBehaviour
         else { Shader s = Shader.Find("Universal Render Pipeline/Unlit"); if (s != null) luch.material = new Material(s); }
         materialLuchaKopiya = luch.material;
 
-        if (naborDeistvii == null) return;
-        var k = naborDeistvii.FindActionMap(imyaKarty); if (k != null) deistvieTriggera = k.FindAction(imyaDeistviya);
-        var kg = naborDeistvii.FindActionMap(imyaKartyGrip); if (kg != null) deistvieGrip = kg.FindAction(imyaDeistviyaGrip);
-
         if (prefabIndikatoraLastika != null)
         {
             indikatorLastika = Instantiate(prefabIndikatoraLastika);
@@ -68,14 +61,18 @@ public class VyborNasazhdeniya : MonoBehaviour
 
     void OnEnable()
     {
-        if (deistvieTriggera != null) { deistvieTriggera.performed += NazhatieTriggera; deistvieTriggera.Enable(); }
-        if (deistvieGrip != null) { deistvieGrip.performed += NazhatieGrip; deistvieGrip.canceled += OtpuskanieGrip; deistvieGrip.Enable(); }
+        podpiskaTriggera?.Dispose();
+        podpiskaTriggera = VrInputRouter.Instance.Subscribe(this, pickToolRef, "Выбор насаждения в инвентаре (триггер)", NazhatieTriggera);
+        podpiskaGrip?.Dispose();
+        podpiskaGrip = VrInputRouter.Instance.Subscribe(this, moveToolRef, "Перемещение/растягивание насаждения (Grip)", NazhatieGrip, OtpuskanieGrip);
     }
 
     void OnDisable()
     {
-        if (deistvieTriggera != null) deistvieTriggera.performed -= NazhatieTriggera;
-        if (deistvieGrip != null) { deistvieGrip.performed -= NazhatieGrip; deistvieGrip.canceled -= OtpuskanieGrip; }
+        podpiskaTriggera?.Dispose();
+        podpiskaTriggera = null;
+        podpiskaGrip?.Dispose();
+        podpiskaGrip = null;
         luch.enabled = false;
         peremeshchaemyi = null; rastyagivaemyiGazon = null; rastyagivaemayaSekciya = null; rastyagivaemayaKlumba = null;
         VyklyuchitRezhimLastika();

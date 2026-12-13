@@ -10,11 +10,6 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
     public Selectable[] elementyMenu;
     public float shagSlaidera = 0.1f;
     public float porogNaklona = 0.5f;
-    public InputActionAsset naborDeistvii;
-    public string imyaKartyDzhoystika = "XRI Right Interaction";
-    public string imyaDeistviyaDzhoystika = "MenuJoystick";
-    public string imyaKartyKlika = "XRI Right Interaction";
-    public string imyaDeistviyaKlika = "MenuConfirm";
     [SerializeField] private InputActionReference menuJoystickRef;
     [SerializeField] private InputActionReference menuConfirmRef;
     public Behaviour komponentPovorota;
@@ -32,8 +27,8 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
     public Button knopkaZamenitVid;
     public InventarDeystviy inventar;
 
-    private InputAction deistvieDzhoystika;
-    private InputAction deistvieKlika;
+    private System.IDisposable podpiskaDzhoystika;
+    private System.IDisposable podpiskaKlika;
     private int tekushiyIndeks = 0;
     private bool zhdyomNeytral = false;
     private bool panelByloOtkrytoProshlyiKadr = false;
@@ -45,40 +40,18 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
 
     void OnEnable()
     {
-        if (deistvieDzhoystika != null)
-        {
-            deistvieDzhoystika.performed += SobytieDzhoystika;
-            deistvieDzhoystika.canceled += SobytieDzhoystikaSbros;
-            deistvieDzhoystika.Enable();
-        }
-        if (deistvieKlika != null)
-        {
-            deistvieKlika.performed += NazhatieKlika;
-            deistvieKlika.Enable();
-        }
+        podpiskaDzhoystika?.Dispose();
+        podpiskaDzhoystika = VrInputRouter.Instance.Subscribe(this, menuJoystickRef, "Навигация по инвентарю (стик)", SobytieDzhoystika, SobytieDzhoystikaSbros);
+        podpiskaKlika?.Dispose();
+        podpiskaKlika = VrInputRouter.Instance.Subscribe(this, menuConfirmRef, "Подтверждение выбора в инвентаре", NazhatieKlika);
     }
 
     void OnDisable()
     {
-        if (deistvieDzhoystika != null)
-        {
-            deistvieDzhoystika.performed -= SobytieDzhoystika;
-            deistvieDzhoystika.canceled -= SobytieDzhoystikaSbros;
-        }
-        if (deistvieKlika != null) deistvieKlika.performed -= NazhatieKlika;
-    }
-
-    void Awake()
-    {
-        if (naborDeistvii == null)
-        {
-            Debug.LogWarning("DzhoystikNavigatsiyaInventarya: naborDeistvii не назначен!");
-            return;
-        }
-        var kartaDzhoystika = naborDeistvii.FindActionMap(imyaKartyDzhoystika);
-        if (kartaDzhoystika != null) deistvieDzhoystika = kartaDzhoystika.FindAction(imyaDeistviyaDzhoystika);
-        var kartaKlika = naborDeistvii.FindActionMap(imyaKartyKlika);
-        if (kartaKlika != null) deistvieKlika = kartaKlika.FindAction(imyaDeistviyaKlika);
+        podpiskaDzhoystika?.Dispose();
+        podpiskaDzhoystika = null;
+        podpiskaKlika?.Dispose();
+        podpiskaKlika = null;
     }
 
     void Update()

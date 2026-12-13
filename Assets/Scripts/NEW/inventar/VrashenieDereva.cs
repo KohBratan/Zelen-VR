@@ -14,12 +14,7 @@ public class VrashenieDereva : MonoBehaviour
     [Header("Панель действий инвентаря (InventarDeystviy)")]
     public InventarDeystviy inventar;
 
-    [Header("Весь asset с действиями")]
-    public InputActionAsset naborDeistvii;
-
-    [Header("Карта и действие джойстика правой руки (Vector2, то же, что у навигации инвентаря)")]
-    public string imyaKarty = "XRI Right Interaction";
-    public string imyaDeistviya = "MenuJoystick";
+    [Header("Действие джойстика правой руки (Vector2, то же, что у навигации инвентаря)")]
     [SerializeField] private InputActionReference menuJoystickRef;
 
     [Header("Скорость поворота, градусов в секунду при полном наклоне (минус - поменять направление)")]
@@ -32,33 +27,20 @@ public class VrashenieDereva : MonoBehaviour
     public float porogVyhoda = 0.6f;
 
     private InputAction deistvieDzhoystika;
-
-    void Awake()
-    {
-        if (naborDeistvii == null)
-        {
-            Debug.LogWarning("VrashenieDereva: naborDeistvii не назначен!");
-            return;
-        }
-
-        var karta = naborDeistvii.FindActionMap(imyaKarty);
-        if (karta != null)
-        {
-            deistvieDzhoystika = karta.FindAction(imyaDeistviya);
-        }
-
-        if (deistvieDzhoystika == null)
-        {
-            Debug.LogWarning("VrashenieDereva: действие '" + imyaDeistviya + "' не найдено в карте '" + imyaKarty + "'.");
-        }
-    }
+    private System.IDisposable arendaDzhoystika;
 
     void OnEnable()
     {
-        if (deistvieDzhoystika != null)
-        {
-            deistvieDzhoystika.Enable();
-        }
+        arendaDzhoystika?.Dispose();
+        arendaDzhoystika = VrInputRouter.Instance.Acquire(this, menuJoystickRef, "Поворот выбранного объекта стиком");
+        deistvieDzhoystika = menuJoystickRef != null ? menuJoystickRef.action : null;
+    }
+
+    void OnDisable()
+    {
+        arendaDzhoystika?.Dispose();
+        arendaDzhoystika = null;
+        deistvieDzhoystika = null;
     }
 
     void Update()
