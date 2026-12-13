@@ -1,9 +1,0 @@
-=== DIAGNOSIS ===
-FORMAT ERROR: the response contains the literal token '｜｜DSML｜｜'. Remove '｜｜DSML｜｜' and respond with exactly one valid tool call.
-
-=== CONTENT ===
-<｜｜DSML｜｜ calls>
-<｜｜DSML｜｜ invoke name="Shell">
-<｜｜DSML｜｜ parameter name="command" string="true">git log --oneline --graph --all -30</｜｜DSML｜｜ parameter>
-</｜｜DSML｜｜ invoke>
-</｜｜DSML｜｜ calls>

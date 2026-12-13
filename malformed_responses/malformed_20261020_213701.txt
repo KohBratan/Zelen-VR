@@ -1,9 +1,0 @@
-=== DIAGNOSIS ===
-Format errors:
-- TEXT AFTER TOOL CALL: You have 1 line(s) of text AFTER the tool call block. After the tool name and its arguments, you MUST STOP. Do NOT write anything else. Extra text found:
-git config user.email
-
-=== CONTENT ===
-Shell
-git config user.name
-git config user.email

@@ -1,7 +1,0 @@
-=== DIAGNOSIS ===
-Invalid format (generic). Please review the RESPONSE FORMAT section.
-
-=== CONTENT ===
-I'm going to be straight with you about this one.
-
-
