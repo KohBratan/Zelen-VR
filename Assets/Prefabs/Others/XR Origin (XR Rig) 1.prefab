@@ -245,9 +245,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   panel: {fileID: 8770340994667027665}
-  naborDeistvii: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
-  imyaKarty: XRI Right Interaction
-  imyaDeistviya: OpenInventory
   togglePanelRef: {fileID: 656237491070812075, guid: c348712bda248c246b8c49b3db54643f, type: 3}
 --- !u!114 &5635019945367354426
 MonoBehaviour:
@@ -262,9 +259,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   menu: {fileID: 0}
-  naborDeistvii: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
-  imyaKarty: XRI Right Interaction
-  imyaDeistviya: CycleInventory
   cycleTabRef: {fileID: 1890972619890510255, guid: c348712bda248c246b8c49b3db54643f, type: 3}
 --- !u!114 &4979490870522447364
 MonoBehaviour:
@@ -289,11 +283,6 @@ MonoBehaviour:
   shagSlaidera: 0.1
   komponentPovorota: {fileID: 7125663213076795481}
   komponentPeredvizheniya: {fileID: 376392761998311315}
-  naborDeistvii: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
-  imyaKartyDzhoystika: XRI Right Interaction
-  imyaDeistviyaDzhoystika: MenuJoystick
-  imyaKartyKlika: XRI Right Interaction
-  imyaDeistviyaKlika: MenuConfirm
   menuJoystickRef: {fileID: 764306646718963923, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   menuConfirmRef: {fileID: -7473124844155209416, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   porogNaklona: 0.5
@@ -2054,9 +2043,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   panel: {fileID: 1933646221858026625}
-  naborDeistvii: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
-  imyaKarty: XRI Left Interaction
-  imyaDeistviya: OpenToolsMenu
   togglePanelRef: {fileID: 7931097144752153509, guid: c348712bda248c246b8c49b3db54643f, type: 3}
 --- !u!114 &5621456843417115125
 MonoBehaviour:
@@ -2077,11 +2063,6 @@ MonoBehaviour:
   - {fileID: 6442310749268524394}
   - {fileID: 6485504963348071148}
   - {fileID: 7554698477122832712}
-  naborDeistvii: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
-  imyaKartyDzhoystika: XRI Left Locomotion
-  imyaDeistviyaDzhoystika: Move
-  imyaKartyKlika: XRI Left Interaction
-  imyaDeistviyaKlika: MenuConfirm
   menuJoystickRef: {fileID: 6972639530819350904, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   menuConfirmRef: {fileID: 2764069037771144434, guid: c348712bda248c246b8c49b3db54643f, type: 3}
   porogNaklona: 0.5
