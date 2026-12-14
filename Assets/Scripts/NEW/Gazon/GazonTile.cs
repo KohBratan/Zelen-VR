@@ -85,6 +85,15 @@ public class GazonTile : MonoBehaviour
         boxCollider = GetComponent<BoxCollider>();
     }
 
+    void OnDestroy()
+    {
+        if (mesh != null)
+        {
+            if (Application.isPlaying) Destroy(mesh);
+            else DestroyImmediate(mesh);
+        }
+    }
+
     void Start()
     {
         Postroit();
@@ -121,18 +130,7 @@ public class GazonTile : MonoBehaviour
     // Пересечение луча с горизонтальной плоскостью газона на высоте transform.position.y.
     public Vector3 ProektirovatLuchNaPloskost(Vector3 nachalo, Vector3 napravlenie)
     {
-        if (Mathf.Abs(napravlenie.y) < 0.001f)
-        {
-            return nachalo;
-        }
-
-        float t = (transform.position.y - nachalo.y) / napravlenie.y;
-        if (t < 0f)
-        {
-            return nachalo;
-        }
-
-        return nachalo + t * napravlenie;
+        return RectStretchCalculator.ProektirovatLuchNaPloskost(transform.position.y, nachalo, napravlenie);
     }
 
     // ===== Растягивание =====
@@ -148,12 +146,7 @@ public class GazonTile : MonoBehaviour
         float doPeredney = mestnaya.z - (-dlina / 2f);
         float doZadney = dlina / 2f - mestnaya.z;
 
-        float minDist = doLevoy;
-        gran = GranRastyagivaniya.Levo;
-
-        if (doPravoy < minDist) { minDist = doPravoy; gran = GranRastyagivaniya.Pravo; }
-        if (doPeredney < minDist) { minDist = doPeredney; gran = GranRastyagivaniya.Pered; }
-        if (doZadney < minDist) { minDist = doZadney; gran = GranRastyagivaniya.Zad; }
+        gran = (GranRastyagivaniya)(int)RectStretchCalculator.VybratGran(doLevoy, doPravoy, doPeredney, doZadney);
 
         // Фиксируем позицию, rotation и размеры на момент старта.
         ishodnayaPozitsiya = transform.position;
@@ -163,24 +156,9 @@ public class GazonTile : MonoBehaviour
 
         // Якорь - координата НЕПОДВИЖНОЙ (противоположной) грани
         // в локальных осях газона на момент старта.
-        // Локальные оси: передняя = -dlinaSto/2, задняя = +dlinaSto/2,
-        // левая = -shirinaSto/2, правая = +shirinaSto/2.
-        if (gran == GranRastyagivaniya.Pravo)
-        {
-            yakorLokalnyyX = -shirinaSto / 2f; // неподвижна левая
-        }
-        else if (gran == GranRastyagivaniya.Levo)
-        {
-            yakorLokalnyyX = shirinaSto / 2f; // неподвижна правая
-        }
-        else if (gran == GranRastyagivaniya.Pered)
-        {
-            yakorLokalnyyZ = dlinaSto / 2f; // неподвижна задняя
-        }
-        else if (gran == GranRastyagivaniya.Zad)
-        {
-            yakorLokalnyyZ = -dlinaSto / 2f; // неподвижна передняя
-        }
+        RectStretchCalculator.VybratYakor((StretchEdge)(int)gran,
+            -shirinaSto / 2f, shirinaSto / 2f, -dlinaSto / 2f, dlinaSto / 2f,
+            out yakorLokalnyyX, out yakorLokalnyyZ);
 
         if (kontejnerTravinok != null)
         {
@@ -201,38 +179,16 @@ public class GazonTile : MonoBehaviour
         // Переводим в локальные оси газона ОТНОСИТЕЛЬНО исходной позиции
         // и исходного rotation. Это ключ: не зависим от поворотов и от
         // текущего transform.position (он будет смещаться по X/Z).
-        Vector3 smeshchenie = toMirovaya - ishodnayaPozitsiya;
-        Vector3 lokalnaya = Quaternion.Inverse(ishodnyyRotation) * smeshchenie;
+        Vector3 lokalnaya = RectStretchCalculator.LokalnayaTochka(toMirovaya, ishodnayaPozitsiya, ishodnyyRotation);
 
-        // Новый локальный центр газона (Y = 0, X/Z - по грани).
-        Vector3 novyyLokalnyyCentr = Vector3.zero;
-
-        switch (gran)
-        {
-            case GranRastyagivaniya.Pravo:
-                shirina = Mathf.Clamp(lokalnaya.x - yakorLokalnyyX, minRazmer, maxRazmer);
-                novyyLokalnyyCentr = new Vector3(yakorLokalnyyX + shirina / 2f, 0f, 0f);
-                break;
-
-            case GranRastyagivaniya.Levo:
-                shirina = Mathf.Clamp(yakorLokalnyyX - lokalnaya.x, minRazmer, maxRazmer);
-                novyyLokalnyyCentr = new Vector3(yakorLokalnyyX - shirina / 2f, 0f, 0f);
-                break;
-
-            case GranRastyagivaniya.Pered:
-                dlina = Mathf.Clamp(yakorLokalnyyZ - lokalnaya.z, minRazmer, maxRazmer);
-                novyyLokalnyyCentr = new Vector3(0f, 0f, yakorLokalnyyZ - dlina / 2f);
-                break;
-
-            case GranRastyagivaniya.Zad:
-                dlina = Mathf.Clamp(lokalnaya.z - yakorLokalnyyZ, minRazmer, maxRazmer);
-                novyyLokalnyyCentr = new Vector3(0f, 0f, yakorLokalnyyZ + dlina / 2f);
-                break;
-        }
+        RectStretchCalculator.RasschitatOdnomernoe((StretchEdge)(int)gran, lokalnaya,
+            yakorLokalnyyX, yakorLokalnyyZ, minRazmer, maxRazmer,
+            shirina, dlina,
+            out shirina, out dlina, out Vector3 novyyLokalnyyCentr);
 
         // Мировая позиция нового центра. Y фиксирован (исходный),
         // чтобы газон не "дышал" по высоте во время растягивания.
-        Vector3 novayaMirovayaPozitsiya = ishodnayaPozitsiya + ishodnyyRotation * novyyLokalnyyCentr;
+        Vector3 novayaMirovayaPozitsiya = RectStretchCalculator.MirovayaPozitsiya(ishodnayaPozitsiya, ishodnyyRotation, novyyLokalnyyCentr);
         novayaMirovayaPozitsiya.y = ishodnayaPozitsiya.y;
 
         transform.position = novayaMirovayaPozitsiya;

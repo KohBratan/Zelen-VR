@@ -260,11 +260,18 @@ public class SekciyaNasazhdeniy : MonoBehaviour
         }
     }
 
+    void OnDestroy()
+    {
+        if (mesh != null)
+        {
+            if (Application.isPlaying) Destroy(mesh);
+            else DestroyImmediate(mesh);
+        }
+    }
+
     public Vector3 ProektirovatLuchNaPloskost(Vector3 nachalo, Vector3 napravlenie)
     {
-        if (Mathf.Abs(napravlenie.y) < 0.001f) return nachalo;
-        float t = (transform.position.y - nachalo.y) / napravlenie.y;
-        return (t < 0f) ? nachalo : nachalo + t * napravlenie;
+        return RectStretchCalculator.ProektirovatLuchNaPloskost(transform.position.y, nachalo, napravlenie);
     }
 
     public bool NachatRastyagivanie(Vector3 tochkaMirovaya)
@@ -276,21 +283,15 @@ public class SekciyaNasazhdeniy : MonoBehaviour
         float doPeredney = mestnaya.z - (-dlinaKusty);
         float doZadney = dlinaDerevya - mestnaya.z;
 
-        float minDist = doLevoy;
-        gran = GranRastyagivaniya.Levo;
-
-        if (doPravoy < minDist) { minDist = doPravoy; gran = GranRastyagivaniya.Pravo; }
-        if (doPeredney < minDist) { minDist = doPeredney; gran = GranRastyagivaniya.Pered; }
-        if (doZadney < minDist) { minDist = doZadney; gran = GranRastyagivaniya.Zad; }
+        gran = (GranRastyagivaniya)(int)RectStretchCalculator.VybratGran(doLevoy, doPravoy, doPeredney, doZadney);
 
         ishodnayaPozitsiya = transform.position;
         ishodnyyRotation = transform.rotation;
 
-        // ИСПРАВЛЕНИЕ: Добавили инициализацию якорей для всех сторон
-        if (gran == GranRastyagivaniya.Pravo) yakorLokalnyyX = -shirina / 2f;
-        else if (gran == GranRastyagivaniya.Levo) yakorLokalnyyX = shirina / 2f;
-        else if (gran == GranRastyagivaniya.Pered) yakorLokalnyyZ = dlinaDerevya;
-        else if (gran == GranRastyagivaniya.Zad) yakorLokalnyyZ = -dlinaKusty;
+        // Якоря для двухзонной секции: передняя грань = -dlinaKusty, задняя = +dlinaDerevya.
+        RectStretchCalculator.VybratYakor((StretchEdge)(int)gran,
+            -shirina / 2f, shirina / 2f, -dlinaKusty, dlinaDerevya,
+            out yakorLokalnyyX, out yakorLokalnyyZ);
 
         rastyagivaem = true;
         return true;
@@ -301,8 +302,7 @@ public class SekciyaNasazhdeniy : MonoBehaviour
         if (!rastyagivaem) return;
 
         Vector3 toMirovaya = ProektirovatLuchNaPloskost(nachaloLucha, napravlenieLucha);
-        Vector3 smeshchenie = toMirovaya - ishodnayaPozitsiya;
-        Vector3 lokalnaya = Quaternion.Inverse(ishodnyyRotation) * smeshchenie;
+        Vector3 lokalnaya = RectStretchCalculator.LokalnayaTochka(toMirovaya, ishodnayaPozitsiya, ishodnyyRotation);
         Vector3 novyyLokalnyyCentr = Vector3.zero;
 
         float tmpShirina = shirina;

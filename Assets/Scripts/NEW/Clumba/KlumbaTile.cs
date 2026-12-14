@@ -302,11 +302,18 @@ public class KlumbaTile : MonoBehaviour
         if (podsvetka != null) podsvetka.ObnovitKesh(rends.ToArray(), noviyMat);
     }
 
+    void OnDestroy()
+    {
+        if (mesh != null)
+        {
+            if (Application.isPlaying) Destroy(mesh);
+            else DestroyImmediate(mesh);
+        }
+    }
+
     public Vector3 ProektirovatLuchNaPloskost(Vector3 nachalo, Vector3 napravlenie)
     {
-        if (Mathf.Abs(napravlenie.y) < 0.001f) return nachalo;
-        float t = (transform.position.y - nachalo.y) / napravlenie.y;
-        return (t < 0f) ? nachalo : nachalo + t * napravlenie;
+        return RectStretchCalculator.ProektirovatLuchNaPloskost(transform.position.y, nachalo, napravlenie);
     }
 
     public bool NachatRastyagivanie(Vector3 tochkaMirovaya)
@@ -317,18 +324,14 @@ public class KlumbaTile : MonoBehaviour
         float doPeredney = mestnaya.z - (-dlina / 2f);
         float doZadney = dlina / 2f - mestnaya.z;
 
-        float minDist = doLevoy; gran = GranRastyagivaniya.Levo;
-        if (doPravoy < minDist) { minDist = doPravoy; gran = GranRastyagivaniya.Pravo; }
-        if (doPeredney < minDist) { minDist = doPeredney; gran = GranRastyagivaniya.Pered; }
-        if (doZadney < minDist) { minDist = doZadney; gran = GranRastyagivaniya.Zad; }
+        gran = (GranRastyagivaniya)(int)RectStretchCalculator.VybratGran(doLevoy, doPravoy, doPeredney, doZadney);
 
         ishodnayaPozitsiya = transform.position;
         ishodnyyRotation = transform.rotation;
 
-        if (gran == GranRastyagivaniya.Pravo) yakorLokalnyyX = -shirina / 2f;
-        else if (gran == GranRastyagivaniya.Levo) yakorLokalnyyX = shirina / 2f;
-        else if (gran == GranRastyagivaniya.Pered) yakorLokalnyyZ = dlina / 2f;
-        else if (gran == GranRastyagivaniya.Zad) yakorLokalnyyZ = -dlina / 2f;
+        RectStretchCalculator.VybratYakor((StretchEdge)(int)gran,
+            -shirina / 2f, shirina / 2f, -dlina / 2f, dlina / 2f,
+            out yakorLokalnyyX, out yakorLokalnyyZ);
 
         rastyagivaem = true;
         return true;
@@ -339,36 +342,16 @@ public class KlumbaTile : MonoBehaviour
         if (!rastyagivaem) return;
 
         Vector3 toMirovaya = ProektirovatLuchNaPloskost(nachaloLucha, napravlenieLucha);
-        Vector3 smeshchenie = toMirovaya - ishodnayaPozitsiya;
-        Vector3 lokalnaya = Quaternion.Inverse(ishodnyyRotation) * smeshchenie;
-        Vector3 novyyLokalnyyCentr = Vector3.zero;
+        Vector3 lokalnaya = RectStretchCalculator.LokalnayaTochka(toMirovaya, ishodnayaPozitsiya, ishodnyyRotation);
 
         Vector3 starayaPozitsiya = transform.position;
 
-        float tmpShirina = shirina;
-        float tmpDlina = dlina;
+        RectStretchCalculator.RasschitatOdnomernoe((StretchEdge)(int)gran, lokalnaya,
+            yakorLokalnyyX, yakorLokalnyyZ, minRazmer, maxRazmer,
+            shirina, dlina,
+            out float tmpShirina, out float tmpDlina, out Vector3 novyyLokalnyyCentr);
 
-        switch (gran)
-        {
-            case GranRastyagivaniya.Pravo:
-                tmpShirina = Mathf.Clamp(lokalnaya.x - yakorLokalnyyX, minRazmer, maxRazmer);
-                novyyLokalnyyCentr = new Vector3(yakorLokalnyyX + tmpShirina / 2f, 0f, 0f);
-                break;
-            case GranRastyagivaniya.Levo:
-                tmpShirina = Mathf.Clamp(yakorLokalnyyX - lokalnaya.x, minRazmer, maxRazmer);
-                novyyLokalnyyCentr = new Vector3(yakorLokalnyyX - tmpShirina / 2f, 0f, 0f);
-                break;
-            case GranRastyagivaniya.Pered:
-                tmpDlina = Mathf.Clamp(yakorLokalnyyZ - lokalnaya.z, minRazmer, maxRazmer);
-                novyyLokalnyyCentr = new Vector3(0f, 0f, yakorLokalnyyZ - tmpDlina / 2f);
-                break;
-            case GranRastyagivaniya.Zad:
-                tmpDlina = Mathf.Clamp(lokalnaya.z - yakorLokalnyyZ, minRazmer, maxRazmer);
-                novyyLokalnyyCentr = new Vector3(0f, 0f, yakorLokalnyyZ + tmpDlina / 2f);
-                break;
-        }
-
-        Vector3 novayaMirovayaPozitsiya = ishodnayaPozitsiya + ishodnyyRotation * novyyLokalnyyCentr;
+        Vector3 novayaMirovayaPozitsiya = RectStretchCalculator.MirovayaPozitsiya(ishodnayaPozitsiya, ishodnyyRotation, novyyLokalnyyCentr);
         novayaMirovayaPozitsiya.y = PoluchitVisotuTerreina(novayaMirovayaPozitsiya);
 
         // ПРОВЕРКА НА ПУСТОТУ (СВИСАНИЕ С КРАЯ)
