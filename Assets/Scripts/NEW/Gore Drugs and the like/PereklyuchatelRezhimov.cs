@@ -32,11 +32,11 @@ public class PereklyuchatelRezhimov : MonoBehaviour
 
     // ==================== ДИАГНОСТИКА ====================
     [Header("ДИАГНОСТИКА (после починки выключить галочки)")]
-    public bool logDiagnostika = true;
-    public bool logVseDeistviyaPrimarySecondary = true;
-    public bool logSyryeKnopkiUstroystv = true;
+    public bool logDiagnostika = false;
+    public bool logVseDeistviyaPrimarySecondary = false;
+    public bool logSyryeKnopkiUstroystv = false;
     public bool logKnopkiVsehUstroystv = false;   // мышь/клавиатура/геймпад тоже
-    public bool logSlezhenieZaEnabled = true;
+    public bool logSlezhenieZaEnabled = false;
     public float intervalProverkiEnabled = 0.5f;
 
     const string TEG = "[VR-DIAG] ";

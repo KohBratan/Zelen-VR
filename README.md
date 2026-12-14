@@ -42,3 +42,37 @@
 * **Платформа:** VR (OpenXR / XR Interaction Toolkit)
 * **Язык программирования:** C#
 * **Система контроля версий:** Git (основная ветка разработки — `develop`)
+
+---
+
+## 🧱 Архитектура кода (после рефакторинга)
+
+* **Unity:** 6000.5.1f1. Основные пакеты: Input System, XR Interaction Toolkit, OpenXR, Universal RP.
+* **Исходники:** `Assets/Scripts` (активный код в подпапках `NEW/`, устаревшее — в `OLD/`). Кодировка C# — UTF-8, окончания строк LF (см. `.editorconfig` и `.gitattributes`).
+
+### Основные модули
+
+* **Ввод:** `VrInputRouter` — единая точка подписки на `InputActionReference` и владения `Enable()/Disable()` (подсчёт ссылок). Строкового поиска действий в активном коде нет.
+* **Состояние:** `ToolSelectionService` (выбор инструмента, фасад `VyborInstrumenta`) и `MenuStateService` (фасад `SostoyanieMenyu`).
+* **Навигация меню:** чистый `GridNavigation` (без Unity-зависимостей), настройки меню — `ToolsMenuSettings`.
+* **Посадка:** `PlantCategory` + конвертер legacy-строк, `TerrainSurfaceResolver` (поиск поверхности и земли), `PlacementValidator` (правила места с причиной отказа), `GhostPreviewHandle` (жизненный цикл preview-призрака).
+* **Растягивание:** чистый `RectStretchCalculator`; правила газона, клумбы и секций (`UniversalSekciya`, `SekciyaNasazhdeniy`) намеренно различаются и сохранены.
+* **Секции:** состав передаётся явно через `SectionComposition` (prefab-ы, плотность, воспроизводимый seed); fallback к глобальному `VyborSekcii` сохранён для старых сценариев.
+* **Инвентарь:** `InventoryObjectCommands` (операции над выбранным объектом), `SpeciesReplacementService` (замена вида).
+
+### Правила для новых скриптов
+
+* Новый код — с английскими именами без транслита; старые публичные API меняются только отдельной совместимой миграцией. Русские UI-строки сохраняются.
+* Диагностика — через `ZLog` (условная компиляция: редактор и development-сборки); флаги подробных логов в `PereklyuchatelRezhimov` по умолчанию выключены.
+* Preview-призраки не блокируют луч (коллайдеры отключены) и не изменяют материалы исходных ассетов.
+
+### Проверка и запуск
+
+* Запуск: открыть проект в Unity 6000.5.1f1, сцена `Assets/Scenes/MainMenu.unity`; проверка в редакторе — через XR Device Simulator.
+* Баг-репортер: `python testing/bugreporter.py`.
+
+### Известные нерешённые проблемы
+
+* Кнопка инструкции (`ToggleInstrukcii`): действие в `.inputactions` называется `ToggleHelp1`, а в сцене задано `ToggleHelp` — ссылка пустая, в консоли будет явная ошибка; в `Gamer v2.prefab` у компонента не назначена панель.
+* `PosadkaCvetov.cs` (Legacy) сохранён: на него ссылается serialized-поле `MenyuInstrumentov.posadkaCvetovStaraya`.
+* Введение `.asmdef` отложено: код проекта находится в предопределённой сборке `Assembly-CSharp`, разделение на сборки требует отдельной задачи с графом зависимостей.

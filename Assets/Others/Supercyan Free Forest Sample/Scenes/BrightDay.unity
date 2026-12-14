@@ -565,11 +565,11 @@ MonoBehaviour:
   komponentyZahvata: []
   zakryvatPoVtornomuNazhatiyu: 1
   zakryvatPriVyboreInstrumenta: 1
-  logDiagnostika: 1
+  logDiagnostika: 0
   logVseDeistviyaPrimarySecondary: 0
   logSyryeKnopkiUstroystv: 0
   logKnopkiVsehUstroystv: 0
-  logSlezhenieZaEnabled: 1
+  logSlezhenieZaEnabled: 0
   intervalProverkiEnabled: 0.5
 --- !u!4 &322833155 stripped
 Transform:
