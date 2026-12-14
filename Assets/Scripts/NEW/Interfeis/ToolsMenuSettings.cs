@@ -60,10 +60,12 @@ public static class SostavSekcii
         return true;
     }
 
-    // Список, соответствующий категории растения ("Кусты" -> кусты, иначе деревья).
+    // Список, соответствующий категории растения (куст -> кусты, иначе деревья).
     public static IList<GameObject> SpisokDlyaKategorii(string kategoriya)
     {
-        return kategoriya == "Кусты" ? (IList<GameObject>)VyborSekcii.Kusty : VyborSekcii.Derevya;
+        return PlantCategoryConverter.IzStroki(kategoriya) == PlantCategory.Bush
+            ? (IList<GameObject>)VyborSekcii.Kusty
+            : VyborSekcii.Derevya;
     }
 
     // Входит ли префаб в состав секции (в любой из списков).

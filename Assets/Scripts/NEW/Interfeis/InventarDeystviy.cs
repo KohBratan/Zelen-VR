@@ -67,9 +67,9 @@ public class InventarDeystviy : MonoBehaviour
                     slaiderRazmer.SetValueWithoutNotify(Mathf.Clamp01(0.5f + Mathf.Log(mnozhitel, maksimalnoeIzmenenieRazmera) / 2f));
             }
 
-            bool eto_gazon = (tekushiyObyekt.kategoriya == "Газон");
-            bool eto_klumba = (tekushiyObyekt.kategoriya == "Клумбы");
-            bool eto_sekciya = (tekushiyObyekt.kategoriya == "Секции");
+            bool eto_gazon = (tekushiyObyekt.KategoriyaTip == PlantCategory.Grass);
+            bool eto_klumba = (tekushiyObyekt.KategoriyaTip == PlantCategory.FlowerBed);
+            bool eto_sekciya = (tekushiyObyekt.KategoriyaTip == PlantCategory.Section);
 
             knopkaRastyanut.gameObject.SetActive(eto_gazon || eto_klumba || eto_sekciya);
             knopkaZamenitVid.gameObject.SetActive(!eto_gazon && !eto_klumba && !eto_sekciya);
@@ -161,7 +161,7 @@ public class InventarDeystviy : MonoBehaviour
     {
         if (tekushiyObyekt != null)
         {
-            if (tekushiyObyekt.kategoriya == "Цветы" && vybor != null)
+            if (tekushiyObyekt.KategoriyaTip == PlantCategory.Flower && vybor != null)
             {
                 vybor.VklyuchitRezhimLastika();
             }

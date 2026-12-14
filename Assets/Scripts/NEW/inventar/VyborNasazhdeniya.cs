@@ -192,7 +192,7 @@ public class VyborNasazhdeniya : MonoBehaviour
                     targetPos = itog;
                 }
                 // 2. Секция — запрещаем ставить её на клумбу.
-                else if (peremeshchaemyi.kategoriya == "Секции")
+                else if (peremeshchaemyi.KategoriyaTip == PlantCategory.Section)
                 {
                     UniversalSekciya sek = peremeshchaemyi.GetComponentInParent<UniversalSekciya>();
                     float shirinaSek = 1f;
@@ -283,7 +283,7 @@ public class VyborNasazhdeniya : MonoBehaviour
                 foreach (var col in cols)
                 {
                     Nasazhdenie nas = col.GetComponentInParent<Nasazhdenie>();
-                    if (nas != null && nas.kategoriya == "Цветы")
+                    if (nas != null && nas.KategoriyaTip == PlantCategory.Flower)
                     {
                         Destroy(nas.gameObject);
                         if (inventar != null && inventar.tekushiyObyekt == nas)
@@ -384,14 +384,14 @@ public class VyborNasazhdeniya : MonoBehaviour
         if (nas == null) return null;
 
         KlumbaTile klumba = nas.GetComponentInParent<KlumbaTile>();
-        if (klumba == null && nas.kategoriya == "Клумбы")
+        if (klumba == null && nas.KategoriyaTip == PlantCategory.FlowerBed)
             klumba = nas.GetComponentInChildren<KlumbaTile>();
 
         if (klumba != null) return klumba;
 
         // Старое растение могло быть посажено в клумбу, но не стать её ребёнком.
         // Ищем клумбу, на которой оно стоит.
-        if (nas.kategoriya != "Деревья" && nas.kategoriya != "Кусты" && nas.kategoriya != "Цветы") return null;
+        if (!PlantCategoryConverter.EtoRastenieDlyaKlumby(nas.KategoriyaTip)) return null;
         if (nas.GetComponentInParent<UniversalSekciya>() != null) return null;
 
         Collider[] kollajdery = Physics.OverlapSphere(

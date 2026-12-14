@@ -23,6 +23,9 @@ public class Nasazhdenie : MonoBehaviour
     [HideInInspector]
     public GameObject sourcePrefab;
 
+    // Типизированная категория (строка kategoriya остаётся serialized для префабов).
+    public PlantCategory KategoriyaTip => PlantCategoryConverter.IzStroki(kategoriya);
+
     void Awake()
     {
         ishodnyiRazmer = transform.localScale;

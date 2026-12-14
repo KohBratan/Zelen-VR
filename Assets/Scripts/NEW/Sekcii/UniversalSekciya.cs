@@ -72,8 +72,8 @@ public class UniversalSekciya : MonoBehaviour
         Nasazhdenie nas = obj.GetComponent<Nasazhdenie>();
         if (nas != null)
         {
-            if (nas.kategoriya == "Деревья") derevya.Add(obj);
-            else if (nas.kategoriya == "Кусты") kusty.Add(obj);
+            if (nas.KategoriyaTip == PlantCategory.Tree) derevya.Add(obj);
+            else if (nas.KategoriyaTip == PlantCategory.Bush) kusty.Add(obj);
 
             obj.transform.SetParent(transform);
         }

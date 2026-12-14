@@ -25,8 +25,7 @@ public class Cveti : MonoBehaviour
     private LineRenderer luch;
     private Material matLuchKopiya;
     private System.IDisposable podpiskaVvoda;
-    private GameObject prizrak;
-    private GameObject prefabPrizrak;
+    private GhostPreviewHandle prizrak;
     private KlumbaTile tekushayaKlumba;
     private Vector3 tochkaPopadaniya;
     private bool popalNaPoverhnost = false;
@@ -41,6 +40,7 @@ public class Cveti : MonoBehaviour
         if (materialLucha != null) luch.material = materialLucha;
         else { Shader s = Shader.Find("Universal Render Pipeline/Unlit"); if (s != null) luch.material = new Material(s); }
         matLuchKopiya = luch.material;
+        prizrak = new GhostPreviewHandle(materialPrizraka);
         if (prefabIndikatoraKisti != null)
         {
             indikatorKisti = Instantiate(prefabIndikatoraKisti);
@@ -59,8 +59,13 @@ public class Cveti : MonoBehaviour
         podpiskaVvoda?.Dispose();
         podpiskaVvoda = null;
         if (luch != null) luch.enabled = false;
-        SpryatatPrizrak();
+        prizrak.Skryt();
         if (indikatorKisti != null) indikatorKisti.SetActive(false);
+    }
+
+    void OnDestroy()
+    {
+        prizrak?.Osvobodit();
     }
 
     void LateUpdate()
@@ -68,14 +73,14 @@ public class Cveti : MonoBehaviour
         if (SostoyanieMenyu.AnyMenuOpen)
         {
             luch.enabled = false;
-            SpryatatPrizrak();
+            prizrak.Skryt();
             if (indikatorKisti != null) indikatorKisti.SetActive(false);
             return;
         }
         GameObject prefab = VyborInstrumenta.TekushiyPrefab;
-        if (prefab == null) { luch.enabled = false; SpryatatPrizrak(); indikatorKisti.SetActive(false); return; }
+        if (prefab == null) { luch.enabled = false; prizrak.Skryt(); indikatorKisti.SetActive(false); return; }
         Nasazhdenie nas = prefab.GetComponent<Nasazhdenie>();
-        if (nas == null || nas.kategoriya != "Цветы") { luch.enabled = false; SpryatatPrizrak(); indikatorKisti.SetActive(false); return; }
+        if (nas == null || nas.KategoriyaTip != PlantCategory.Flower) { luch.enabled = false; prizrak.Skryt(); indikatorKisti.SetActive(false); return; }
         if (!luch.enabled) luch.enabled = true;
 
         Transform start = tochkaStarta != null ? tochkaStarta : transform;
@@ -83,29 +88,17 @@ public class Cveti : MonoBehaviour
         popalNaPoverhnost = false;
         tekushayaKlumba = null;
 
-        RaycastHit[] hits = Physics.RaycastAll(nachalo, napravlenie, dlinaLucha, ~0, QueryTriggerInteraction.Ignore);
-        if (hits.Length > 0)
+        if (TerrainSurfaceResolver.PervoyePopadanie(nachalo, napravlenie, dlinaLucha, out RaycastHit hit))
         {
-            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
-            RaycastHit hit = hits[0];
-
             KlumbaTile klumba = hit.collider.GetComponentInParent<KlumbaTile>();
-            UniversalSekciya sek = hit.collider.GetComponentInParent<UniversalSekciya>();
-            GazonTile gazon = hit.collider.GetComponentInParent<GazonTile>();
-            Nasazhdenie hitNas = hit.collider.GetComponentInParent<Nasazhdenie>();
 
-            if (hitNas != null && (hitNas.kategoriya == "Деревья" || hitNas.kategoriya == "Кусты"))
+            if (TerrainSurfaceResolver.EtoDerevoIliKust(hit.collider))
             {
                 popalNaPoverhnost = false;
             }
             else if (klumba != null)
             {
-                Vector3 localHit = klumba.transform.InverseTransformPoint(hit.point);
-                float otstup = klumba.tolshinaZabora + 0.02f;
-                float maxX = (klumba.shirina / 2f) - otstup;
-                float maxZ = (klumba.dlina / 2f) - otstup;
-
-                if (Mathf.Abs(localHit.x) <= maxX && Mathf.Abs(localHit.z) <= maxZ)
+                if (PlacementValidator.TochkaVnutriKlumby(klumba, hit.point, 0.02f))
                 {
                     popalNaPoverhnost = true;
                     tekushayaKlumba = klumba;
@@ -123,26 +116,13 @@ public class Cveti : MonoBehaviour
             if (popalNaPoverhnost)
             {
                 // Ищем землю (игнорируем все подложки и растения)
-                RaycastHit[] groundHits = Physics.RaycastAll(hit.point + Vector3.up * 5f, Vector3.down, 10f, ~0, QueryTriggerInteraction.Ignore);
-                float minY = float.MaxValue;
-                bool foundGround = false;
-                foreach (var gh in groundHits)
+                if (TerrainSurfaceResolver.NaytiZemlyuPodTochkoy(hit.point, 5f, 10f, out Vector3 tochkaZemli))
                 {
-                    if (gh.collider.GetComponentInParent<Nasazhdenie>() != null) continue;
-                    if (gh.collider.GetComponentInParent<KlumbaTile>() != null) continue;
-                    if (gh.collider.GetComponentInParent<UniversalSekciya>() != null) continue;
-                    if (gh.collider.GetComponentInParent<GazonTile>() != null) continue;
-
-                    if (gh.point.y < minY) { minY = gh.point.y; foundGround = true; }
-                }
-
-                if (foundGround)
-                {
-                    tochkaPopadaniya = new Vector3(hit.point.x, minY, hit.point.z);
+                    tochkaPopadaniya = tochkaZemli;
                     konets = tochkaPopadaniya;
                 }
 
-                PokazatPrizrak(prefab, tochkaPopadaniya);
+                prizrak.Pokazat(prefab, tochkaPopadaniya);
                 if (indikatorKisti != null)
                 {
                     indikatorKisti.SetActive(true);
@@ -155,9 +135,9 @@ public class Cveti : MonoBehaviour
                     vremyaSleduyuscheyPosadki = Time.time + skorostPosadki;
                 }
             }
-            else { SpryatatPrizrak(); indikatorKisti.SetActive(false); }
+            else { prizrak.Skryt(); indikatorKisti.SetActive(false); }
         }
-        else { SpryatatPrizrak(); indikatorKisti.SetActive(false); }
+        else { prizrak.Skryt(); indikatorKisti.SetActive(false); }
 
         luch.SetPosition(0, nachalo);
         luch.SetPosition(1, konets);
@@ -171,7 +151,7 @@ public class Cveti : MonoBehaviour
         if (VyborInstrumenta.TekushiyPrefab != null && popalNaPoverhnost)
         {
             Nasazhdenie nas = VyborInstrumenta.TekushiyPrefab.GetComponent<Nasazhdenie>();
-            if (nas != null && nas.kategoriya == "Цветы") PosaditOdinochno(VyborInstrumenta.TekushiyPrefab, tochkaPopadaniya);
+            if (nas != null && nas.KategoriyaTip == PlantCategory.Flower) PosaditOdinochno(VyborInstrumenta.TekushiyPrefab, tochkaPopadaniya);
         }
     }
 
@@ -197,33 +177,18 @@ public class Cveti : MonoBehaviour
 
             if (tekushayaKlumba != null)
             {
-                Vector3 localPos = tekushayaKlumba.transform.InverseTransformPoint(mirovayaTochka);
-                float otstup = tekushayaKlumba.tolshinaZabora + 0.02f;
-                if (Mathf.Abs(localPos.x) > (tekushayaKlumba.shirina / 2f) - otstup || Mathf.Abs(localPos.z) > (tekushayaKlumba.dlina / 2f) - otstup) continue;
+                if (!PlacementValidator.TochkaVnutriKlumby(tekushayaKlumba, mirovayaTochka, 0.02f)) continue;
             }
 
-            RaycastHit[] hits = Physics.RaycastAll(mirovayaTochka + Vector3.up * 5f, Vector3.down, 10f, ~0, QueryTriggerInteraction.Ignore);
-            float minY = float.MaxValue;
-            bool nashelZemlyu = false;
-            foreach (var h in hits)
-            {
-                if (h.collider.GetComponentInParent<Nasazhdenie>() != null) continue;
-                if (h.collider.GetComponentInParent<KlumbaTile>() != null) continue;
-                if (h.collider.GetComponentInParent<UniversalSekciya>() != null) continue;
-                if (h.collider.GetComponentInParent<GazonTile>() != null) continue;
-
-                if (h.point.y < minY) { minY = h.point.y; nashelZemlyu = true; }
-            }
-
-            if (!nashelZemlyu) continue;
-            mirovayaTochka = new Vector3(mirovayaTochka.x, minY, mirovayaTochka.z);
+            if (!TerrainSurfaceResolver.NaytiZemlyuPodTochkoy(mirovayaTochka, 5f, 10f, out Vector3 tochkaZemli)) continue;
+            mirovayaTochka = tochkaZemli;
 
             bool mestoSvobodno = true;
             Collider[] overlapColliders = Physics.OverlapSphere(mirovayaTochka, minimalnoeRasstoyanie, ~0, QueryTriggerInteraction.Ignore);
             foreach (var col in overlapColliders)
             {
                 Nasazhdenie overlapNas = col.GetComponentInParent<Nasazhdenie>();
-                if (overlapNas != null && overlapNas.kategoriya == "Цветы") { mestoSvobodno = false; break; }
+                if (overlapNas != null && overlapNas.KategoriyaTip == PlantCategory.Flower) { mestoSvobodno = false; break; }
             }
 
             if (mestoSvobodno) { PosaditOdinochno(prefab, mirovayaTochka); break; }
@@ -236,29 +201,4 @@ public class Cveti : MonoBehaviour
         if (matLuchKopiya.HasProperty("_BaseColor")) matLuchKopiya.SetColor("_BaseColor", c);
         else if (matLuchKopiya.HasProperty("_Color")) matLuchKopiya.SetColor("_Color", c);
     }
-
-    private void PokazatPrizrak(GameObject prefab, Vector3 pos)
-    {
-        if (prefabPrizrak != prefab) { UnichtozhitPrizrak(); SozdatPrizrak(prefab); }
-        if (prizrak != null) { prizrak.SetActive(true); prizrak.transform.position = pos; }
-    }
-    private void SpryatatPrizrak() { if (prizrak != null) prizrak.SetActive(false); }
-    private void SozdatPrizrak(GameObject prefab)
-    {
-        prefabPrizrak = prefab;
-        prizrak = Instantiate(prefab);
-        Collider[] cols = prizrak.GetComponentsInChildren<Collider>(true);
-        foreach (var c in cols) c.enabled = false;
-        if (materialPrizraka != null)
-        {
-            Renderer[] rends = prizrak.GetComponentsInChildren<Renderer>(true);
-            foreach (var r in rends)
-            {
-                Material[] mats = new Material[r.sharedMaterials.Length];
-                for (int i = 0; i < mats.Length; i++) mats[i] = materialPrizraka;
-                r.sharedMaterials = mats;
-            }
-        }
-    }
-    private void UnichtozhitPrizrak() { if (prizrak != null) Destroy(prizrak); prizrak = null; prefabPrizrak = null; }
 }

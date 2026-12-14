@@ -92,7 +92,7 @@ public class KlumbaTile : MonoBehaviour
 
                 // ИСПРАВЛЕНИЕ: Удаляем только секции (если вдруг попали) или объекты без паспорта.
                 // Деревья и кусты (категория != "Цветы") больше не удаляются.
-                if (nas == null || nas.kategoriya == "Секции")
+                if (nas == null || nas.KategoriyaTip == PlantCategory.Section)
                 {
                     Debug.LogError($"[KlumbaTile] Турникет удалил посторонний объект: {child.name}");
                     Destroy(child.gameObject);
@@ -159,7 +159,7 @@ public class KlumbaTile : MonoBehaviour
             if (nas == null) continue;
             if (nas.transform == transform || nas.transform.IsChildOf(kontejnerCvetov)) continue;
 
-            if (nas.kategoriya != "Деревья" && nas.kategoriya != "Кусты" && nas.kategoriya != "Цветы") continue;
+            if (!PlantCategoryConverter.EtoRastenieDlyaKlumby(nas.KategoriyaTip)) continue;
 
             // Проверяем, что основание растения действительно внутри клумбы.
             Vector3 lokalnaya = transform.InverseTransformPoint(nas.transform.position);
@@ -268,7 +268,7 @@ public class KlumbaTile : MonoBehaviour
             // Деревья и кусты могли попасть в контейнер при перетаскивании.
             // Их не удаляем, иначе клумба потеряет растение при изменении размера.
             Nasazhdenie nas = child.GetComponent<Nasazhdenie>();
-            if (nas != null && nas.kategoriya != "Цветы") continue;
+            if (nas != null && nas.KategoriyaTip != PlantCategory.Flower) continue;
 
             Vector3 localPos = child.localPosition;
             if (Mathf.Abs(localPos.x) > halfX || Mathf.Abs(localPos.z) > halfZ) udalit.Add(child.gameObject);
