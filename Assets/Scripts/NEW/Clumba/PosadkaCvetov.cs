@@ -22,14 +22,12 @@ public class PosadkaCvetov : MonoBehaviour
     public GameObject prefabIndikatoraKisti; // Cylinder / Quad с прозрачным материалом
     private GameObject indikatorKisti;
 
-    [Header("Ввод")]
-    public InputActionAsset naborDeistvii;
-    public string imyaKarty = "XRI Left Interaction";
-    public string imyaDeistviya = "PlaceFlower";
+    [Header("Ввод: посадка цветов (триггер)")]
+    [SerializeField] private InputActionReference placeFlowerRef;
 
     private LineRenderer luch;
     private Material matLuchKopiya;
-    private InputAction deistvie;
+    private System.IDisposable podpiskaVvoda;
     private GameObject prizrak;
     private GameObject prefabPrizrak;
     private KlumbaTile tekushayaKlumba;
@@ -48,15 +46,6 @@ public class PosadkaCvetov : MonoBehaviour
         else { Shader s = Shader.Find("Universal Render Pipeline/Unlit"); if (s != null) luch.material = new Material(s); }
         matLuchKopiya = luch.material;
 
-        if (naborDeistvii != null)
-        {
-            var k = naborDeistvii.FindActionMap(imyaKarty);
-            if (k != null)
-            {
-                deistvie = k.FindAction(imyaDeistviya);
-            }
-        }
-
         // Создаём индикатор кисти, если он задан
         if (prefabIndikatoraKisti != null)
         {
@@ -67,21 +56,14 @@ public class PosadkaCvetov : MonoBehaviour
 
     void OnEnable()
     {
-        if (deistvie != null)
-        {
-            deistvie.performed += NachatPosadku;
-            deistvie.canceled += ZakonchitPosadku;
-            deistvie.Enable();
-        }
+        podpiskaVvoda?.Dispose();
+        podpiskaVvoda = VrInputRouter.Instance.Subscribe(this, placeFlowerRef, "Посадка насаждений кистью (legacy)", NachatPosadku, ZakonchitPosadku);
     }
 
     void OnDisable()
     {
-        if (deistvie != null)
-        {
-            deistvie.performed -= NachatPosadku;
-            deistvie.canceled -= ZakonchitPosadku;
-        }
+        podpiskaVvoda?.Dispose();
+        podpiskaVvoda = null;
         if (luch != null) luch.enabled = false;
         SpryatatPrizrak();
         if (indikatorKisti != null) indikatorKisti.SetActive(false);

@@ -15,13 +15,12 @@ public class PosadkaSekcii : MonoBehaviour
 
     public XRInteractorLineVisual[] standartnyeLuchi;
 
-    public InputActionAsset naborDeistvii;
-    public string imyaKarty = "XRI Left Interaction";
-    public string imyaDeistviya = "PlaceTool";
+    [Header("Р”РµР№СЃС‚РІРёРµ СѓСЃС‚Р°РЅРѕРІРєРё СЃРµРєС†РёРё (С‚СЂРёРіРіРµСЂ)")]
+    [SerializeField] private InputActionReference placeToolRef;
 
     private LineRenderer luch;
-    private InputAction deistvie;
-    private GameObject prizrak;
+    private System.IDisposable podpiskaVvoda;
+    private GhostPreviewHandle prizrak;
     private Vector3 tochkaPopadaniya;
     private GameObject prefabSekcii;
     private bool mozhnoPostavit = false;
@@ -35,15 +34,22 @@ public class PosadkaSekcii : MonoBehaviour
         if (materialLucha != null) luch.material = materialLucha;
         else { Shader s = Shader.Find("Universal Render Pipeline/Unlit"); if (s != null) luch.material = new Material(s); }
 
-        if (naborDeistvii != null)
-        {
-            var k = naborDeistvii.FindActionMap(imyaKarty);
-            if (k != null) deistvie = k.FindAction(imyaDeistviya);
-        }
+        prizrak = new GhostPreviewHandle(materialPrizraka, cherezSvoyMaterial: true, pometchatSekciyuPrizrakom: true);
     }
 
-    void OnEnable() { if (deistvie != null) { deistvie.performed += Postavit; deistvie.Enable(); } }
-    void OnDisable() { if (deistvie != null) deistvie.performed -= Postavit; if (luch != null) luch.enabled = false; UnichtozhitPrizrak(); }
+    void OnEnable()
+    {
+        podpiskaVvoda?.Dispose();
+        podpiskaVvoda = VrInputRouter.Instance.Subscribe(this, placeToolRef, "РЈСЃС‚Р°РЅРѕРІРєР° СЃРµРєС†РёРё РЅР°СЃР°Р¶РґРµРЅРёР№", Postavit);
+    }
+
+    void OnDisable()
+    {
+        podpiskaVvoda?.Dispose();
+        podpiskaVvoda = null;
+        if (luch != null) luch.enabled = false;
+        prizrak.Osvobodit();
+    }
 
     void LateUpdate()
     {
@@ -53,7 +59,7 @@ public class PosadkaSekcii : MonoBehaviour
         if (!etoSekciya || SostoyanieMenyu.AnyMenuOpen)
         {
             luch.enabled = false;
-            UnichtozhitPrizrak();
+            prizrak.Osvobodit();
             VklyuchitStandartnyeLuchi(true);
             return;
         }
@@ -65,11 +71,11 @@ public class PosadkaSekcii : MonoBehaviour
 
         if (maskaTerreina == 0) { luch.enabled = true; luch.SetPosition(0, nachalo); luch.SetPosition(1, nachalo + napravlenie * dlinaLucha); UstanovitTsvet(luch.material, Color.red); return; }
 
-        // Стреляем в землю
+        // РЎС‚СЂРµР»СЏРµРј РІ Р·РµРјР»СЋ
         if (Physics.Raycast(nachalo, napravlenie, out RaycastHit hit, dlinaLucha, maskaTerreina, QueryTriggerInteraction.Ignore))
         {
             tochkaPopadaniya = hit.point;
-            mozhnoPostavit = ProveritMesto(tochkaPopadaniya, prefabSekcii.GetComponent<UniversalSekciya>());
+            mozhnoPostavit = PlacementValidator.ProveritMestoSekcii(tochkaPopadaniya, prefabSekcii.GetComponent<UniversalSekciya>(), maskaTerreina).Razresheno;
 
             luch.enabled = true;
             luch.SetPosition(0, nachalo);
@@ -83,42 +89,17 @@ public class PosadkaSekcii : MonoBehaviour
             {
                 UstanovitTsvet(luch.material, Color.red);
             }
-            PokazatPrizrak(prefabSekcii, tochkaPopadaniya); // Показываем призрак в любом случае, но он будет красным
+            prizrak.Pokazat(prefabSekcii, tochkaPopadaniya); // РџРѕРєР°Р·С‹РІР°РµРј РїСЂРёР·СЂР°Рє РІ Р»СЋР±РѕРј СЃР»СѓС‡Р°Рµ, РЅРѕ РѕРЅ Р±СѓРґРµС‚ РєСЂР°СЃРЅС‹Рј
         }
         else
         {
             mozhnoPostavit = false;
             luch.enabled = true; luch.SetPosition(0, nachalo); luch.SetPosition(1, nachalo + napravlenie * dlinaLucha); UstanovitTsvet(luch.material, Color.red);
-            UnichtozhitPrizrak();
+            prizrak.Osvobodit();
         }
     }
 
-    private bool ProveritMesto(Vector3 centr, UniversalSekciya sek)
-    {
-        // 1. Проверка на пустоту (свисание с края) - 4 луча по углам
-        Vector3 halfSize = new Vector3(sek.shirina / 2f - 0.5f, 1f, sek.dlina / 2f - 0.5f);
-        Vector3[] corners = {
-            centr + new Vector3(halfSize.x, 0, halfSize.z), centr + new Vector3(-halfSize.x, 0, halfSize.z),
-            centr + new Vector3(halfSize.x, 0, -halfSize.z), centr + new Vector3(-halfSize.x, 0, -halfSize.z)
-        };
-        foreach (var corner in corners)
-        {
-            if (!Physics.Raycast(corner + Vector3.up * 10f, Vector3.down, out _, 20f, maskaTerreina))
-                return false; // Угол висит в воздухе
-        }
-
-        // 2. Проверка на пересечение с другими секциями/клумбами
-        Collider[] hits = Physics.OverlapBox(centr + Vector3.up * 1f, new Vector3(sek.shirina / 2f - 0.5f, 1f, sek.dlina / 2f - 0.5f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
-        foreach (var h in hits)
-        {
-            if (h.GetComponentInParent<UniversalSekciya>() != null || h.GetComponentInParent<KlumbaTile>() != null)
-                return false;
-        }
-
-        return true;
-    }
-
-    [Header("Сбрасывать инструмент после успешной установки?")]
+    [Header("РЎР±СЂР°СЃС‹РІР°С‚СЊ РёРЅСЃС‚СЂСѓРјРµРЅС‚ РїРѕСЃР»Рµ СѓСЃРїРµС€РЅРѕР№ СѓСЃС‚Р°РЅРѕРІРєРё?")]
     public bool sbrositPoslePostavki = false;
 
     private void Postavit(InputAction.CallbackContext ctx)
@@ -126,34 +107,20 @@ public class PosadkaSekcii : MonoBehaviour
         if (SostoyanieMenyu.AnyMenuOpen) return;
         if (prefabSekcii == null || prefabSekcii.GetComponent<UniversalSekciya>() == null) return;
 
-        if (luch.enabled && prizrak != null && mozhnoPostavit)
+        if (luch.enabled && prizrak.Tekushiy != null && mozhnoPostavit)
         {
             GameObject novaya = Instantiate(prefabSekcii, tochkaPopadaniya, Quaternion.identity);
             novaya.name = "Universalnaya_Sekciya";
+
+            // РЎРѕСЃС‚Р°РІ РїРµСЂРµРґР°С‘С‚СЃСЏ СЏРІРЅРѕ: Unity СЃРµСЂРёР°Р»РёР·СѓРµС‚ РїСѓСЃС‚РѕР№ СЌРєР·РµРјРїР»СЏСЂ
+            // SectionComposition РІРјРµСЃС‚Рѕ null, Рё Р±РµР· СЌС‚РѕРіРѕ СЃРµРєС†РёСЏ РѕСЃС‚Р°С‘С‚СЃСЏ РїСѓСЃС‚РѕР№.
+            UniversalSekciya sek = novaya.GetComponent<UniversalSekciya>();
+            if (sek != null) sek.sostav = SectionComposition.IzVyboraSekcii();
+
             if (sbrositPoslePostavki) VyborInstrumenta.TekushiyPrefab = null;
         }
     }
 
-    private void PokazatPrizrak(GameObject prefab, Vector3 pos)
-    {
-        if (prizrak == null)
-        {
-            prizrak = Instantiate(prefab);
-            prizrak.name = "Prizrak_Sekcii";
-            UniversalSekciya sek = prizrak.GetComponent<UniversalSekciya>();
-            if (sek != null) sek.etoPrizrak = true;
-
-            // ОТКЛЮЧАЕМ КОЛЛАЙДЕРЫ ПРИЗРАКА (Чтобы он сам себя не блокировал)
-            Collider[] cols = prizrak.GetComponentsInChildren<Collider>(true);
-            foreach (var c in cols) c.enabled = false;
-
-            foreach (var r in prizrak.GetComponentsInChildren<Renderer>()) r.material = materialPrizraka;
-        }
-        prizrak.SetActive(true);
-        prizrak.transform.position = pos;
-    }
-
-    private void UnichtozhitPrizrak() { if (prizrak != null) { Destroy(prizrak); prizrak = null; } }
     private void UstanovitTsvet(Material mat, Color c) { if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", c); }
     private void VklyuchitStandartnyeLuchi(bool vklyuchit) { if (standartnyeLuchi != null) foreach (var line in standartnyeLuchi) if (line != null) line.enabled = vklyuchit; }
 }

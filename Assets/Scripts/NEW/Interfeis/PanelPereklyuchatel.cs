@@ -1,53 +1,21 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Открывает/закрывает панель UI по нажатию кнопки на контроллере.
-// ВАЖНО: вешать этот скрипт нужно на отдельный объект, который сам
-// никогда не выключается (например, ToolsMenuManager или InventoryManager),
-// а не на саму панель — иначе скрипт перестанет слышать нажатия кнопки,
-// когда панель скрыта.
+// РћС‚РєСЂС‹РІР°РµС‚/Р·Р°РєСЂС‹РІР°РµС‚ РїР°РЅРµР»СЊ UI РїРѕ РЅР°Р¶Р°С‚РёСЋ РєРЅРѕРїРєРё РЅР° РєРѕРЅС‚СЂРѕР»Р»РµСЂРµ.
+// Р’РђР–РќРћ: РІРµС€Р°С‚СЊ СЌС‚РѕС‚ СЃРєСЂРёРїС‚ РЅСѓР¶РЅРѕ РЅР° РѕС‚РґРµР»СЊРЅС‹Р№ РѕР±СЉРµРєС‚, РєРѕС‚РѕСЂС‹Р№ СЃР°Рј
+// РЅРёРєРѕРіРґР° РЅРµ РІС‹РєР»СЋС‡Р°РµС‚СЃСЏ (РЅР°РїСЂРёРјРµСЂ, ToolsMenuManager РёР»Рё InventoryManager),
+// Р° РЅРµ РЅР° СЃР°РјСѓ РїР°РЅРµР»СЊ вЂ” РёРЅР°С‡Рµ СЃРєСЂРёРїС‚ РїРµСЂРµСЃС‚Р°РЅРµС‚ СЃР»С‹С€Р°С‚СЊ РЅР°Р¶Р°С‚РёСЏ РєРЅРѕРїРєРё,
+// РєРѕРіРґР° РїР°РЅРµР»СЊ СЃРєСЂС‹С‚Р°.
 public class PanelPereklyuchatel : MonoBehaviour
 {
-    [Header("Панель, которую нужно показывать/прятать")]
+    [Header("РџР°РЅРµР»СЊ, РєРѕС‚РѕСЂСѓСЋ РЅСѓР¶РЅРѕ РїРѕРєР°Р·С‹РІР°С‚СЊ/РїСЂСЏС‚Р°С‚СЊ")]
     public GameObject panel;
 
-    [Header("Весь asset с действиями (например, XRI Default Input Actions)")]
-    public InputActionAsset naborDeistvii;
+    [Header("Р”РµР№СЃС‚РІРёРµ РѕС‚РєСЂС‹С‚РёСЏ/Р·Р°РєСЂС‹С‚РёСЏ РїР°РЅРµР»Рё")]
+    [SerializeField] private InputActionReference togglePanelRef;
 
-    [Header("Имя карты действий, как оно написано в asset'е")]
-    public string imyaKarty = "XRI LeftHand Interaction";
-
-    [Header("Имя самого действия, как оно написано в asset'е")]
-    public string imyaDeistviya = "OpenToolsMenu";
-
-    private InputAction deistvieOtkrytiya;
+    private System.IDisposable podpiskaVvoda;
     private bool panelOtkryta = false;
-
-    void Awake()
-    {
-        if (naborDeistvii == null)
-        {
-            Debug.LogWarning("PanelPereklyuchatel: naborDeistvii не назначен в инспекторе!");
-            return;
-        }
-
-        var karta = naborDeistvii.FindActionMap(imyaKarty);
-        if (karta == null)
-        {
-            Debug.LogWarning("PanelPereklyuchatel: карта действий с именем '" + imyaKarty + "' не найдена. Проверь точное написание в asset'е.");
-            return;
-        }
-
-        deistvieOtkrytiya = karta.FindAction(imyaDeistviya);
-        if (deistvieOtkrytiya == null)
-        {
-            Debug.LogWarning("PanelPereklyuchatel: действие с именем '" + imyaDeistviya + "' не найдено в карте '" + imyaKarty + "'. Проверь точное написание.");
-        }
-        else
-        {
-            Debug.Log("PanelPereklyuchatel: действие '" + imyaDeistviya + "' найдено успешно.");
-        }
-    }
 
     void Start()
     {
@@ -60,24 +28,19 @@ public class PanelPereklyuchatel : MonoBehaviour
 
     void OnEnable()
     {
-        if (deistvieOtkrytiya != null)
-        {
-            deistvieOtkrytiya.performed += NazhatieKnopki;
-            deistvieOtkrytiya.Enable();
-        }
+        podpiskaVvoda?.Dispose();
+        podpiskaVvoda = VrInputRouter.Instance.Subscribe(this, togglePanelRef, "РћС‚РєСЂС‹С‚РёРµ/Р·Р°РєСЂС‹С‚РёРµ РїР°РЅРµР»Рё РјРµРЅСЋ", NazhatieKnopki);
     }
 
     void OnDisable()
     {
-        if (deistvieOtkrytiya != null)
-        {
-            deistvieOtkrytiya.performed -= NazhatieKnopki;
-        }
+        podpiskaVvoda?.Dispose();
+        podpiskaVvoda = null;
     }
 
     private void NazhatieKnopki(InputAction.CallbackContext context)
     {
-        Debug.Log("PanelPereklyuchatel: нажатие кнопки '" + imyaDeistviya + "' сработало!");
+        Debug.Log("PanelPereklyuchatel: РЅР°Р¶Р°С‚РёРµ РєРЅРѕРїРєРё '" + context.action.name + "' СЃСЂР°Р±РѕС‚Р°Р»Рѕ!");
         panelOtkryta = !panelOtkryta;
         if (panel != null)
         {

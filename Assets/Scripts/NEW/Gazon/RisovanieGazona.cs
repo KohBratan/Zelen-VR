@@ -5,46 +5,42 @@ using System.Collections.Generic;
 [RequireComponent(typeof(LineRenderer))]
 public class RisovanieGazona : MonoBehaviour
 {
-    [Header("Откуда идёт луч (если пусто - сам объект)")]
+    [Header("РћС‚РєСѓРґР° РёРґС‘С‚ Р»СѓС‡ (РµСЃР»Рё РїСѓСЃС‚Рѕ - СЃР°Рј РѕР±СЉРµРєС‚)")]
     public Transform tochkaStarta;
 
-    [Header("Слой террейна")]
+    [Header("РЎР»РѕР№ С‚РµСЂСЂРµР№РЅР°")]
     public LayerMask maskaTerreina;
 
-    [Header("Длина луча")]
+    [Header("Р”Р»РёРЅР° Р»СѓС‡Р°")]
     public float dlinaLucha = 30f;
 
-    [Header("Размер ячейки сетки (метры)")]
+    [Header("Р Р°Р·РјРµСЂ СЏС‡РµР№РєРё СЃРµС‚РєРё (РјРµС‚СЂС‹)")]
     public float razmerYacheyki = 1f;
 
-    [Header("Контейнер для газонов (необязательно)")]
+    [Header("РљРѕРЅС‚РµР№РЅРµСЂ РґР»СЏ РіР°Р·РѕРЅРѕРІ (РЅРµРѕР±СЏР·Р°С‚РµР»СЊРЅРѕ)")]
     public Transform kontejnerGazonov;
 
-    [Header("Материал луча и материал призрака")]
+    [Header("РњР°С‚РµСЂРёР°Р» Р»СѓС‡Р° Рё РјР°С‚РµСЂРёР°Р» РїСЂРёР·СЂР°РєР°")]
     public Material materialLucha;
     public Material materialPrizraka;
 
-    [Header("Отдельный префаб-призрак (если пусто - создаётся Quad 1x1)")]
+    [Header("РћС‚РґРµР»СЊРЅС‹Р№ РїСЂРµС„Р°Р±-РїСЂРёР·СЂР°Рє (РµСЃР»Рё РїСѓСЃС‚Рѕ - СЃРѕР·РґР°С‘С‚СЃСЏ Quad 1x1)")]
     public GameObject prefabPrizraka;
 
-    [Header("Цвет луча: попал на свободную ячейку / не попал или ячейка занята")]
+    [Header("Р¦РІРµС‚ Р»СѓС‡Р°: РїРѕРїР°Р» РЅР° СЃРІРѕР±РѕРґРЅСѓСЋ СЏС‡РµР№РєСѓ / РЅРµ РїРѕРїР°Р» РёР»Рё СЏС‡РµР№РєР° Р·Р°РЅСЏС‚Р°")]
     public Color tsvetPopal = Color.green;
     public Color tsvetNePopal = Color.red;
 
-    [Header("Весь asset с действиями")]
-    public InputActionAsset naborDeistvii;
+    [Header("Р”РµР№СЃС‚РІРёРµ СЂРёСЃРѕРІР°РЅРёСЏ РіР°Р·РѕРЅР° (С‚СЂРёРіРіРµСЂ)")]
+    [SerializeField] private InputActionReference paintGazonRef;
 
-    [Header("Карта и имя действия триггера (Button)")]
-    public string imyaKarty = "XRI Left Interaction";
-    public string imyaDeistviya = "PaintGazon";
-
-    private InputAction deistvieRisovaniya;
+    private System.IDisposable podpiskaRisovaniya;
     private bool risuem = false;
     private LineRenderer luch;
     private Material materialLuchaKopiya;
     private Dictionary<Vector2Int, GameObject> yacheyki = new Dictionary<Vector2Int, GameObject>();
 
-    private GameObject prizrak;
+    private GhostPreviewHandle prizrak;
 
     void Awake()
     {
@@ -61,44 +57,35 @@ public class RisovanieGazona : MonoBehaviour
         else { Shader shader = Shader.Find("Universal Render Pipeline/Unlit"); if (shader != null) luch.material = new Material(shader); }
         materialLuchaKopiya = luch.material;
 
-        if (naborDeistvii == null) return;
-        var karta = naborDeistvii.FindActionMap(imyaKarty);
-        if (karta != null) deistvieRisovaniya = karta.FindAction(imyaDeistviya);
+        prizrak = new GhostPreviewHandle(materialPrizraka, kastomnoeSozdanie: SozdatKvadrat);
     }
 
     void OnEnable()
     {
-        if (deistvieRisovaniya != null)
-        {
-            deistvieRisovaniya.performed += NachatRisovanie;
-            deistvieRisovaniya.canceled += ZakonchitRisovanie;
-            deistvieRisovaniya.Enable();
-        }
+        podpiskaRisovaniya?.Dispose();
+        podpiskaRisovaniya = VrInputRouter.Instance.Subscribe(this, paintGazonRef, "Р РёСЃРѕРІР°РЅРёРµ РіР°Р·РѕРЅР°", NachatRisovanie, ZakonchitRisovanie);
     }
 
     void OnDisable()
     {
-        if (deistvieRisovaniya != null)
-        {
-            deistvieRisovaniya.performed -= NachatRisovanie;
-            deistvieRisovaniya.canceled -= ZakonchitRisovanie;
-        }
+        podpiskaRisovaniya?.Dispose();
+        podpiskaRisovaniya = null;
         if (luch != null) luch.enabled = false;
-        SpryatatPrizrak();
+        prizrak.Skryt();
     }
 
-    void OnDestroy() { UnichtozhitPrizrak(); }
+    void OnDestroy() { prizrak?.Osvobodit(); }
 
     void LateUpdate()
     {
-        if (SostoyanieMenyu.AnyMenuOpen) { luch.enabled = false; SpryatatPrizrak(); return; }
+        if (SostoyanieMenyu.AnyMenuOpen) { luch.enabled = false; prizrak.Skryt(); return; }
         GameObject prefab = VyborInstrumenta.TekushiyPrefab;
         bool etoGazon = prefab != null && prefab.GetComponent<GazonTile>() != null;
 
         if (!etoGazon)
         {
             luch.enabled = false;
-            SpryatatPrizrak();
+            prizrak.Skryt();
             return;
         }
 
@@ -123,31 +110,10 @@ public class RisovanieGazona : MonoBehaviour
 
             bool mozhnoStavit = yacheykaSvobodna;
 
-            // ПРОВЕРКА: Если навелись на клумбу, проверяем, влезает ли квадрат газона целиком
+            // РџР РћР’Р•Р РљРђ: Р•СЃР»Рё РЅР°РІРµР»РёСЃСЊ РЅР° РєР»СѓРјР±Сѓ, РїСЂРѕРІРµСЂСЏРµРј, РІР»РµР·Р°РµС‚ Р»Рё РєРІР°РґСЂР°С‚ РіР°Р·РѕРЅР° С†РµР»РёРєРѕРј
             KlumbaTile klumba = hit.collider.GetComponentInParent<KlumbaTile>();
-            if (klumba != null)
-            {
-                float half = razmerYacheyki / 2f;
-                Vector3[] corners = {
-                    tsentr + new Vector3(half, 0, half), tsentr + new Vector3(-half, 0, half),
-                    tsentr + new Vector3(half, 0, -half), tsentr + new Vector3(-half, 0, -half)
-                };
-
-                // ИСПРАВЛЕНИЕ: Увеличили отступ до 20 см (0.2f), чтобы газон не залезал на забор
-                float otstup = klumba.tolshinaZabora + 0.2f;
-                float maxX = (klumba.shirina / 2f) - otstup;
-                float maxZ = (klumba.dlina / 2f) - otstup;
-
-                foreach (var c in corners)
-                {
-                    Vector3 localPos = klumba.transform.InverseTransformPoint(c);
-                    if (Mathf.Abs(localPos.x) > maxX || Mathf.Abs(localPos.z) > maxZ)
-                    {
-                        mozhnoStavit = false; // Газон вылезает за забор - запрещаем!
-                        break;
-                    }
-                }
-            }
+            if (klumba != null && !PlacementValidator.KvadratGazonaVnutriKlumby(klumba, tsentr, razmerYacheyki))
+                mozhnoStavit = false; // Р“Р°Р·РѕРЅ РІС‹Р»РµР·Р°РµС‚ Р·Р° Р·Р°Р±РѕСЂ - Р·Р°РїСЂРµС‰Р°РµРј!
 
             if (mozhnoStavit)
             {
@@ -156,7 +122,7 @@ public class RisovanieGazona : MonoBehaviour
             }
             else
             {
-                SpryatatPrizrak();
+                prizrak.Skryt();
                 UstanovitTsvetLucha(tsvetNePopal);
             }
 
@@ -167,7 +133,7 @@ public class RisovanieGazona : MonoBehaviour
         }
         else
         {
-            SpryatatPrizrak();
+            prizrak.Skryt();
             UstanovitTsvetLucha(tsvetNePopal);
         }
 
@@ -211,54 +177,25 @@ public class RisovanieGazona : MonoBehaviour
 
     private void PokazatPrizrak(Vector3 pozitsiya)
     {
-        if (prizrak == null) SozdatPrizrak();
-        if (prizrak != null) { prizrak.SetActive(true); prizrak.transform.position = pozitsiya + Vector3.up * 0.01f; }
-    }
-
-    private void SpryatatPrizrak() { if (prizrak != null) prizrak.SetActive(false); }
-
-    private void SozdatPrizrak()
-    {
         if (prefabPrizraka != null)
-        {
-            prizrak = Instantiate(prefabPrizraka);
-            prizrak.name = prefabPrizraka.name + " (prizrak)";
-            prizrak.transform.localScale = new Vector3(razmerYacheyki, 1f, razmerYacheyki);
-
-            Collider[] kollajdery = prizrak.GetComponentsInChildren<Collider>(true);
-            for (int i = 0; i < kollajdery.Length; i++) kollajdery[i].enabled = false;
-
-            if (materialPrizraka != null)
-            {
-                Renderer[] otrisovshiki = prizrak.GetComponentsInChildren<Renderer>(true);
-                for (int i = 0; i < otrisovshiki.Length; i++)
-                {
-                    Material[] novyeMaterialy = new Material[otrisovshiki[i].sharedMaterials.Length];
-                    for (int j = 0; j < novyeMaterialy.Length; j++) novyeMaterialy[j] = materialPrizraka;
-                    otrisovshiki[i].sharedMaterials = novyeMaterialy;
-                }
-            }
-        }
+            prizrak.Pokazat(prefabPrizraka, pozitsiya, 0.01f, new Vector3(razmerYacheyki, 1f, razmerYacheyki));
         else
-        {
-            prizrak = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            prizrak.name = "GazonPrizrak (Quad)";
-
-            Collider col = prizrak.GetComponent<Collider>();
-            if (col != null) Destroy(col);
-
-            prizrak.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-            prizrak.transform.localScale = new Vector3(razmerYacheyki, razmerYacheyki, 1f);
-
-            if (materialPrizraka != null)
-            {
-                Renderer r = prizrak.GetComponent<Renderer>();
-                if (r != null) r.material = materialPrizraka;
-            }
-        }
+            prizrak.Pokazat(null, pozitsiya, 0.01f); // Quad-С„Р°Р±СЂРёРєР°
     }
 
-    private void UnichtozhitPrizrak() { if (prizrak != null) Destroy(prizrak); prizrak = null; }
+    // Lightweight preview Р±РµР· РїСЂРµС„Р°Р±Р°: РїР»РѕСЃРєРёР№ Quad СЃ РјР°С‚РµСЂРёР°Р»РѕРј РїСЂРёР·СЂР°РєР°.
+    private GameObject SozdatKvadrat()
+    {
+        GameObject kvadrat = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        kvadrat.name = "GazonPrizrak (Quad)";
+
+        Collider col = kvadrat.GetComponent<Collider>();
+        if (col != null) Destroy(col);
+
+        kvadrat.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+        kvadrat.transform.localScale = new Vector3(razmerYacheyki, razmerYacheyki, 1f);
+        return kvadrat;
+    }
 
     private void UstanovitTsvetLucha(Color tsvet)
     {

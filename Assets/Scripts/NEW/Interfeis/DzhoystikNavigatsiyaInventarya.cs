@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -10,11 +10,8 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
     public Selectable[] elementyMenu;
     public float shagSlaidera = 0.1f;
     public float porogNaklona = 0.5f;
-    public InputActionAsset naborDeistvii;
-    public string imyaKartyDzhoystika = "XRI Right Interaction";
-    public string imyaDeistviyaDzhoystika = "MenuJoystick";
-    public string imyaKartyKlika = "XRI Right Interaction";
-    public string imyaDeistviyaKlika = "MenuConfirm";
+    [SerializeField] private InputActionReference menuJoystickRef;
+    [SerializeField] private InputActionReference menuConfirmRef;
     public Behaviour komponentPovorota;
     public Behaviour komponentPeredvizheniya;
     public bool pokazyvatSyrieZnacheniya = false;
@@ -30,8 +27,10 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
     public Button knopkaZamenitVid;
     public InventarDeystviy inventar;
 
-    private InputAction deistvieDzhoystika;
-    private InputAction deistvieKlika;
+    private System.IDisposable podpiskaDzhoystika;
+    private System.IDisposable podpiskaKlika;
+    private readonly GridNavigation navigatsiyaSpiska = new GridNavigation();
+    private readonly GridNavigation navigatsiyaZameny = new GridNavigation();
     private int tekushiyIndeks = 0;
     private bool zhdyomNeytral = false;
     private bool panelByloOtkrytoProshlyiKadr = false;
@@ -43,40 +42,18 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
 
     void OnEnable()
     {
-        if (deistvieDzhoystika != null)
-        {
-            deistvieDzhoystika.performed += SobytieDzhoystika;
-            deistvieDzhoystika.canceled += SobytieDzhoystikaSbros;
-            deistvieDzhoystika.Enable();
-        }
-        if (deistvieKlika != null)
-        {
-            deistvieKlika.performed += NazhatieKlika;
-            deistvieKlika.Enable();
-        }
+        podpiskaDzhoystika?.Dispose();
+        podpiskaDzhoystika = VrInputRouter.Instance.Subscribe(this, menuJoystickRef, "Навигация по инвентарю (стик)", SobytieDzhoystika, SobytieDzhoystikaSbros);
+        podpiskaKlika?.Dispose();
+        podpiskaKlika = VrInputRouter.Instance.Subscribe(this, menuConfirmRef, "Подтверждение выбора в инвентаре", NazhatieKlika);
     }
 
     void OnDisable()
     {
-        if (deistvieDzhoystika != null)
-        {
-            deistvieDzhoystika.performed -= SobytieDzhoystika;
-            deistvieDzhoystika.canceled -= SobytieDzhoystikaSbros;
-        }
-        if (deistvieKlika != null) deistvieKlika.performed -= NazhatieKlika;
-    }
-
-    void Awake()
-    {
-        if (naborDeistvii == null)
-        {
-            Debug.LogWarning("DzhoystikNavigatsiyaInventarya: naborDeistvii не назначен!");
-            return;
-        }
-        var kartaDzhoystika = naborDeistvii.FindActionMap(imyaKartyDzhoystika);
-        if (kartaDzhoystika != null) deistvieDzhoystika = kartaDzhoystika.FindAction(imyaDeistviyaDzhoystika);
-        var kartaKlika = naborDeistvii.FindActionMap(imyaKartyKlika);
-        if (kartaKlika != null) deistvieKlika = kartaKlika.FindAction(imyaDeistviyaKlika);
+        podpiskaDzhoystika?.Dispose();
+        podpiskaDzhoystika = null;
+        podpiskaKlika?.Dispose();
+        podpiskaKlika = null;
     }
 
     void Update()
@@ -160,50 +137,38 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
     {
         if (elementyMenu == null || elementyMenu.Length == 0) return;
         if (inventar != null) inventar.ZakonchitRezhimy();
-        int noviyIndeks = tekushiyIndeks;
-        for (int popytka = 0; popytka < elementyMenu.Length; popytka++)
-        {
-            noviyIndeks = (noviyIndeks + napravlenie + elementyMenu.Length) % elementyMenu.Length;
-            if (ElementDostupen(noviyIndeks)) { VybratElementPoIndeksu(noviyIndeks); return; }
-        }
+        // Вертикальный список: одна колонка, шаги по кругу с пропуском недоступных.
+        navigatsiyaSpiska.NastroitPoKolichestvuKolonok(elementyMenu.Length, 1, ElementDostupen);
+        navigatsiyaSpiska.UstanovitIndeks(tekushiyIndeks);
+        if (navigatsiyaSpiska.ShagVertikalnoTsiklicheski(napravlenie))
+            VybratElementPoIndeksu(navigatsiyaSpiska.TekushiyIndeks);
     }
 
     private void PereklyuchitElementZameny(int napravlenie)
     {
         if (tekushieKnopkiZameny == null || tekushieKnopkiZameny.Length == 0) return;
-        int noviy = (tekushiyIndeksZameny + napravlenie + tekushieKnopkiZameny.Length) % tekushieKnopkiZameny.Length;
-        VybratElementZameny(noviy);
+        navigatsiyaZameny.NastroitPoKolichestvuKolonok(tekushieKnopkiZameny.Length, 1);
+        navigatsiyaZameny.UstanovitIndeks(tekushiyIndeksZameny);
+        if (navigatsiyaZameny.ShagVertikalnoTsiklicheski(napravlenie))
+            VybratElementZameny(navigatsiyaZameny.TekushiyIndeks);
     }
 
     private void ShagPoKolonkeZameny(int napravlenie)
     {
-        int vsego = tekushieKnopkiZameny.Length;
-        if (vsego == 0) return;
-        int kolonka = tekushiyIndeksZameny % tekushieKolonkiZameny;
-        int stroka = tekushiyIndeksZameny / tekushieKolonkiZameny;
-        int strokVsego = (vsego + tekushieKolonkiZameny - 1) / tekushieKolonkiZameny;
-        int noviy = tekushiyIndeksZameny;
-        for (int popytka = 0; popytka < strokVsego; popytka++)
-        {
-            stroka = (stroka + napravlenie + strokVsego) % strokVsego;
-            int kandidat = stroka * tekushieKolonkiZameny + kolonka;
-            if (kandidat < vsego) { noviy = kandidat; break; }
-        }
-        VybratElementZameny(noviy);
+        if (tekushieKnopkiZameny == null || tekushieKnopkiZameny.Length == 0) return;
+        navigatsiyaZameny.NastroitPoKolichestvuKolonok(tekushieKnopkiZameny.Length, tekushieKolonkiZameny);
+        navigatsiyaZameny.UstanovitIndeks(tekushiyIndeksZameny);
+        if (navigatsiyaZameny.ShagVertikalnoTsiklicheski(napravlenie))
+            VybratElementZameny(navigatsiyaZameny.TekushiyIndeks);
     }
 
     private bool ShagPoRyaduZameny(int napravlenie)
     {
-        int vsego = tekushieKnopkiZameny.Length;
-        if (vsego == 0) return false;
-        int kolonka = tekushiyIndeksZameny % tekushieKolonkiZameny;
-        int kandidat = tekushiyIndeksZameny + napravlenie;
-        if (kandidat < 0 || kandidat >= vsego) return false;
-        int kandidatKolonka = kandidat % tekushieKolonkiZameny;
-        if (kandidatKolonka == 0 && napravlenie > 0) return false;
-        if (kandidatKolonka == tekushieKolonkiZameny - 1 && napravlenie < 0) return false;
-        if (Mathf.Abs(kandidatKolonka - kolonka) != 1) return false;
-        VybratElementZameny(kandidat);
+        if (tekushieKnopkiZameny == null || tekushieKnopkiZameny.Length == 0) return false;
+        navigatsiyaZameny.NastroitPoKolichestvuKolonok(tekushieKnopkiZameny.Length, tekushieKolonkiZameny);
+        navigatsiyaZameny.UstanovitIndeks(tekushiyIndeksZameny);
+        if (!navigatsiyaZameny.ShagGorizontalno(napravlenie)) return false;
+        VybratElementZameny(navigatsiyaZameny.TekushiyIndeks);
         return true;
     }
 
@@ -222,9 +187,10 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
 
     private int NaytiPervyiDostupniyIndeks()
     {
-        for (int i = 0; i < elementyMenu.Length; i++)
-            if (ElementDostupen(i)) return i;
-        return 0;
+        if (elementyMenu == null) return 0;
+        navigatsiyaSpiska.NastroitPoKolichestvuKolonok(elementyMenu.Length, 1, ElementDostupen);
+        int perviy = navigatsiyaSpiska.PervyDostupny();
+        return perviy >= 0 ? perviy : 0;
     }
 
     private void VybratElementPoIndeksu(int indeks)
@@ -343,24 +309,9 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
         if (prefabNovogoVida == null) return;
         if (zamenyaemyiObyekt != null)
         {
-            Transform t = zamenyaemyiObyekt.transform;
-            Vector3 pos = t.position;
-            Quaternion rot = t.rotation;
-            Vector3 scale = t.localScale;
-            bool zafiks = zamenyaemyiObyekt.zafiksirovano;
-            Transform parent = t.parent;
-
-            GameObject novoe = Instantiate(prefabNovogoVida, pos, rot, parent);
-            novoe.transform.localScale = scale;
-            Nasazhdenie nas = novoe.GetComponent<Nasazhdenie>();
-            if (nas != null)
-            {
-                nas.sourcePrefab = prefabNovogoVida;
-                nas.zafiksirovano = zafiks;
-            }
-            Destroy(zamenyaemyiObyekt.gameObject);
+            Nasazhdenie nas = SpeciesReplacementService.Zamenit(zamenyaemyiObyekt, prefabNovogoVida);
             if (inventar != null && nas != null) inventar.UstanovitTekushiyObyekt(nas);
-            Debug.Log("Заменено на вид: " + (nas != null ? nas.vidNasazhdeniya : novoe.name));
+            Debug.Log("Заменено на вид: " + (nas != null ? nas.vidNasazhdeniya : prefabNovogoVida.name));
         }
         ZakrytPanelZameny();
     }
@@ -383,50 +334,5 @@ public class DzhoystikNavigatsiyaInventarya : MonoBehaviour
             return Mathf.Max(1, Mathf.CeilToInt(kolichestvo / (float)Mathf.Max(1, setka.constraintCount)));
         float shirina = konteyner.rect.width - setka.padding.horizontal;
         return Mathf.Max(1, Mathf.FloorToInt((shirina + setka.spacing.x) / (setka.cellSize.x + setka.spacing.x)));
-    }
-}
-
-public static class SostoyanieMenyu
-{
-    // Вызывается в момент перехода: все меню закрыты -> любое меню открылось
-    public static event System.Action MenyuOtkrylos;
-
-    private static bool inventoryOpen;
-    private static bool toolsMenuOpen;
-
-    public static bool InventoryOpen
-    {
-        get { return inventoryOpen; }
-        set { Ustanovit(ref inventoryOpen, value); }
-    }
-
-    public static bool ToolsMenuOpen
-    {
-        get { return toolsMenuOpen; }
-        set { Ustanovit(ref toolsMenuOpen, value); }
-    }
-
-    public static bool AnyMenuOpen
-    {
-        get { return inventoryOpen || toolsMenuOpen; }
-    }
-
-    private static void Ustanovit(ref bool pole, bool znachenie)
-    {
-        if (pole == znachenie) return;
-
-        bool byloOtkryto = AnyMenuOpen;
-        pole = znachenie;
-
-        if (!byloOtkryto && AnyMenuOpen && MenyuOtkrylos != null)
-            MenyuOtkrylos();
-    }
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void Sbrosit()
-    {
-        inventoryOpen = false;
-        toolsMenuOpen = false;
-        MenyuOtkrylos = null;
     }
 }

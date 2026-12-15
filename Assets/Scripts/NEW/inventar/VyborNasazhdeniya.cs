@@ -14,13 +14,12 @@ public class VyborNasazhdeniya : MonoBehaviour
     public Material materialPodsvetki;
     public Color tsvetNaNasazhdenii = Color.red;
     public Color tsvetPustoi = Color.white;
-    public InputActionAsset naborDeistvii;
-    public string imyaKarty = "XRI Right Interaction";
-    public string imyaDeistviya = "PickTool";
-    public string imyaKartyGrip = "XRI Right Interaction";
-    public string imyaDeistviyaGrip = "MoveTool";
 
-    [Header("=== Ластик для цветов ===")]
+    [Header("Р”РµР№СЃС‚РІРёСЏ РІС‹Р±РѕСЂР° (С‚СЂРёРіРіРµСЂ) Рё РїРµСЂРµРјРµС‰РµРЅРёСЏ/СЂР°СЃС‚СЏРіРёРІР°РЅРёСЏ (Grip)")]
+    [SerializeField] private InputActionReference pickToolRef;
+    [SerializeField] private InputActionReference moveToolRef;
+
+    [Header("=== Р›Р°СЃС‚РёРє РґР»СЏ С†РІРµС‚РѕРІ ===")]
     public Cveti skriptPosadkiCvetov;
     public GameObject prefabIndikatoraLastika;
     private GameObject indikatorLastika;
@@ -29,7 +28,7 @@ public class VyborNasazhdeniya : MonoBehaviour
 
     private LineRenderer luch;
     private Material materialLuchaKopiya;
-    private InputAction deistvieTriggera, deistvieGrip;
+    private System.IDisposable podpiskaTriggera, podpiskaGrip;
 
     private Nasazhdenie navedennoe, navedennayaChast, vybrannoe, peremeshchaemyi;
     private GazonTile rastyagivaemyiGazon;
@@ -53,10 +52,6 @@ public class VyborNasazhdeniya : MonoBehaviour
         else { Shader s = Shader.Find("Universal Render Pipeline/Unlit"); if (s != null) luch.material = new Material(s); }
         materialLuchaKopiya = luch.material;
 
-        if (naborDeistvii == null) return;
-        var k = naborDeistvii.FindActionMap(imyaKarty); if (k != null) deistvieTriggera = k.FindAction(imyaDeistviya);
-        var kg = naborDeistvii.FindActionMap(imyaKartyGrip); if (kg != null) deistvieGrip = kg.FindAction(imyaDeistviyaGrip);
-
         if (prefabIndikatoraLastika != null)
         {
             indikatorLastika = Instantiate(prefabIndikatoraLastika);
@@ -66,14 +61,18 @@ public class VyborNasazhdeniya : MonoBehaviour
 
     void OnEnable()
     {
-        if (deistvieTriggera != null) { deistvieTriggera.performed += NazhatieTriggera; deistvieTriggera.Enable(); }
-        if (deistvieGrip != null) { deistvieGrip.performed += NazhatieGrip; deistvieGrip.canceled += OtpuskanieGrip; deistvieGrip.Enable(); }
+        podpiskaTriggera?.Dispose();
+        podpiskaTriggera = VrInputRouter.Instance.Subscribe(this, pickToolRef, "Р’С‹Р±РѕСЂ РЅР°СЃР°Р¶РґРµРЅРёСЏ РІ РёРЅРІРµРЅС‚Р°СЂРµ (С‚СЂРёРіРіРµСЂ)", NazhatieTriggera);
+        podpiskaGrip?.Dispose();
+        podpiskaGrip = VrInputRouter.Instance.Subscribe(this, moveToolRef, "РџРµСЂРµРјРµС‰РµРЅРёРµ/СЂР°СЃС‚СЏРіРёРІР°РЅРёРµ РЅР°СЃР°Р¶РґРµРЅРёСЏ (Grip)", NazhatieGrip, OtpuskanieGrip);
     }
 
     void OnDisable()
     {
-        if (deistvieTriggera != null) deistvieTriggera.performed -= NazhatieTriggera;
-        if (deistvieGrip != null) { deistvieGrip.performed -= NazhatieGrip; deistvieGrip.canceled -= OtpuskanieGrip; }
+        podpiskaTriggera?.Dispose();
+        podpiskaTriggera = null;
+        podpiskaGrip?.Dispose();
+        podpiskaGrip = null;
         luch.enabled = false;
         peremeshchaemyi = null; rastyagivaemyiGazon = null; rastyagivaemayaSekciya = null; rastyagivaemayaKlumba = null;
         VyklyuchitRezhimLastika();
@@ -146,8 +145,8 @@ public class VyborNasazhdeniya : MonoBehaviour
                 Vector3 targetPos = hitT.point;
                 bool pozitsiyaUzheZadana = false;
 
-                // 1. Клумба или растение внутри неё: двигаем корень клумбы целиком.
-                //    Тогда все насаждения, лежащие в клумбе, перетаскиваются вместе с ней.
+                // 1. РљР»СѓРјР±Р° РёР»Рё СЂР°СЃС‚РµРЅРёРµ РІРЅСѓС‚СЂРё РЅРµС‘: РґРІРёРіР°РµРј РєРѕСЂРµРЅСЊ РєР»СѓРјР±С‹ С†РµР»РёРєРѕРј.
+                //    РўРѕРіРґР° РІСЃРµ РЅР°СЃР°Р¶РґРµРЅРёСЏ, Р»РµР¶Р°С‰РёРµ РІ РєР»СѓРјР±Рµ, РїРµСЂРµС‚Р°СЃРєРёРІР°СЋС‚СЃСЏ РІРјРµСЃС‚Рµ СЃ РЅРµР№.
                 KlumbaTile rodKlumba = NaytiKlumbu(peremeshchaemyi);
                 if (rodKlumba != null)
                 {
@@ -172,7 +171,7 @@ public class VyborNasazhdeniya : MonoBehaviour
                         itog = kandidat;
                     }
 
-                    // Ставим клумбу на землю. Меш перестроится после отпускания грипсы.
+                    // РЎС‚Р°РІРёРј РєР»СѓРјР±Сѓ РЅР° Р·РµРјР»СЋ. РњРµС€ РїРµСЂРµСЃС‚СЂРѕРёС‚СЃСЏ РїРѕСЃР»Рµ РѕС‚РїСѓСЃРєР°РЅРёСЏ РіСЂРёРїСЃС‹.
                     itog = rodKlumba.PoluchitPozitsiyuNaTerreine(itog);
 
                     Vector3 sdvig = itog - startPos;
@@ -181,7 +180,7 @@ public class VyborNasazhdeniya : MonoBehaviour
                     if ((itog - startPos).sqrMagnitude > 0.000001f)
                         rodKlumba.transform.position = itog;
 
-                    // Газон, лежащий под клумбой, едет вместе с ней.
+                    // Р“Р°Р·РѕРЅ, Р»РµР¶Р°С‰РёР№ РїРѕРґ РєР»СѓРјР±РѕР№, РµРґРµС‚ РІРјРµСЃС‚Рµ СЃ РЅРµР№.
                     if (sdvig.sqrMagnitude > 0.000001f)
                     {
                         foreach (GazonTile gazon in gazonPodKlumboy)
@@ -192,8 +191,8 @@ public class VyborNasazhdeniya : MonoBehaviour
 
                     targetPos = itog;
                 }
-                // 2. Секция — запрещаем ставить её на клумбу.
-                else if (peremeshchaemyi.kategoriya == "Секции")
+                // 2. РЎРµРєС†РёСЏ вЂ” Р·Р°РїСЂРµС‰Р°РµРј СЃС‚Р°РІРёС‚СЊ РµС‘ РЅР° РєР»СѓРјР±Сѓ.
+                else if (peremeshchaemyi.KategoriyaTip == PlantCategory.Section)
                 {
                     UniversalSekciya sek = peremeshchaemyi.GetComponentInParent<UniversalSekciya>();
                     float shirinaSek = 1f;
@@ -284,7 +283,7 @@ public class VyborNasazhdeniya : MonoBehaviour
                 foreach (var col in cols)
                 {
                     Nasazhdenie nas = col.GetComponentInParent<Nasazhdenie>();
-                    if (nas != null && nas.kategoriya == "Цветы")
+                    if (nas != null && nas.KategoriyaTip == PlantCategory.Flower)
                     {
                         Destroy(nas.gameObject);
                         if (inventar != null && inventar.tekushiyObyekt == nas)
@@ -315,12 +314,12 @@ public class VyborNasazhdeniya : MonoBehaviour
         smeshchenieZahvataKlumby = Vector3.zero;
 
         gazonDvigalsya = false;
-        // Если под курсором клумба (или растение внутри неё) — подбираем растения,
-        // которые ещё не являются детьми клумбы, чтобы они двигались вместе с ней.
+        // Р•СЃР»Рё РїРѕРґ РєСѓСЂСЃРѕСЂРѕРј РєР»СѓРјР±Р° (РёР»Рё СЂР°СЃС‚РµРЅРёРµ РІРЅСѓС‚СЂРё РЅРµС‘) вЂ” РїРѕРґР±РёСЂР°РµРј СЂР°СЃС‚РµРЅРёСЏ,
+        // РєРѕС‚РѕСЂС‹Рµ РµС‰С‘ РЅРµ СЏРІР»СЏСЋС‚СЃСЏ РґРµС‚СЊРјРё РєР»СѓРјР±С‹, С‡С‚РѕР±С‹ РѕРЅРё РґРІРёРіР°Р»РёСЃСЊ РІРјРµСЃС‚Рµ СЃ РЅРµР№.
         KlumbaTile klumbaPodKursorom = NaytiKlumbu(navedennoe);
         if (klumbaPodKursorom != null)
         {
-            // Растение могли посадить до появления привязки к клумбе — привязываем его.
+            // Р Р°СЃС‚РµРЅРёРµ РјРѕРіР»Рё РїРѕСЃР°РґРёС‚СЊ РґРѕ РїРѕСЏРІР»РµРЅРёСЏ РїСЂРёРІСЏР·РєРё Рє РєР»СѓРјР±Рµ вЂ” РїСЂРёРІСЏР·С‹РІР°РµРј РµРіРѕ.
             if (navedennoe.transform != klumbaPodKursorom.transform &&
                 navedennoe.GetComponent<KlumbaTile>() == null &&
                 navedennoe.GetComponent<UniversalSekciya>() == null &&
@@ -359,13 +358,13 @@ public class VyborNasazhdeniya : MonoBehaviour
         {
             if (peremeshchaemyi.TryGetComponent<GazonTile>(out var gt)) gt.Postroit();
 
-            // После перетаскивания клумбы перестраиваем её меш под рельеф.
+            // РџРѕСЃР»Рµ РїРµСЂРµС‚Р°СЃРєРёРІР°РЅРёСЏ РєР»СѓРјР±С‹ РїРµСЂРµСЃС‚СЂР°РёРІР°РµРј РµС‘ РјРµС€ РїРѕРґ СЂРµР»СЊРµС„.
             KlumbaTile klumba = peremeshchaemyi.GetComponentInParent<KlumbaTile>();
             if (klumba != null)
             {
                 klumba.Postroit();
 
-                // И возвращаем перетащенные газоны на землю.
+                // Р РІРѕР·РІСЂР°С‰Р°РµРј РїРµСЂРµС‚Р°С‰РµРЅРЅС‹Рµ РіР°Р·РѕРЅС‹ РЅР° Р·РµРјР»СЋ.
                 if (gazonDvigalsya)
                 {
                     foreach (GazonTile gazon in gazonPodKlumboy)
@@ -385,14 +384,14 @@ public class VyborNasazhdeniya : MonoBehaviour
         if (nas == null) return null;
 
         KlumbaTile klumba = nas.GetComponentInParent<KlumbaTile>();
-        if (klumba == null && nas.kategoriya == "Клумбы")
+        if (klumba == null && nas.KategoriyaTip == PlantCategory.FlowerBed)
             klumba = nas.GetComponentInChildren<KlumbaTile>();
 
         if (klumba != null) return klumba;
 
-        // Старое растение могло быть посажено в клумбу, но не стать её ребёнком.
-        // Ищем клумбу, на которой оно стоит.
-        if (nas.kategoriya != "Деревья" && nas.kategoriya != "Кусты" && nas.kategoriya != "Цветы") return null;
+        // РЎС‚Р°СЂРѕРµ СЂР°СЃС‚РµРЅРёРµ РјРѕРіР»Рѕ Р±С‹С‚СЊ РїРѕСЃР°Р¶РµРЅРѕ РІ РєР»СѓРјР±Сѓ, РЅРѕ РЅРµ СЃС‚Р°С‚СЊ РµС‘ СЂРµР±С‘РЅРєРѕРј.
+        // РС‰РµРј РєР»СѓРјР±Сѓ, РЅР° РєРѕС‚РѕСЂРѕР№ РѕРЅРѕ СЃС‚РѕРёС‚.
+        if (!PlantCategoryConverter.EtoRastenieDlyaKlumby(nas.KategoriyaTip)) return null;
         if (nas.GetComponentInParent<UniversalSekciya>() != null) return null;
 
         Collider[] kollajdery = Physics.OverlapSphere(
@@ -451,8 +450,8 @@ public class VyborNasazhdeniya : MonoBehaviour
             if (c == null) continue;
             if (c.transform == klumba.transform || c.transform.IsChildOf(klumba.transform)) continue;
 
-            // Запоминаем только те клумбы и секции, которые уже пересекаются
-            // с нашей клумбой. Остальные будут блокировать движение.
+            // Р—Р°РїРѕРјРёРЅР°РµРј С‚РѕР»СЊРєРѕ С‚Рµ РєР»СѓРјР±С‹ Рё СЃРµРєС†РёРё, РєРѕС‚РѕСЂС‹Рµ СѓР¶Рµ РїРµСЂРµСЃРµРєР°СЋС‚СЃСЏ
+            // СЃ РЅР°С€РµР№ РєР»СѓРјР±РѕР№. РћСЃС‚Р°Р»СЊРЅС‹Рµ Р±СѓРґСѓС‚ Р±Р»РѕРєРёСЂРѕРІР°С‚СЊ РґРІРёР¶РµРЅРёРµ.
             KlumbaTile drugaya = c.GetComponentInParent<KlumbaTile>();
             if (drugaya != null && drugaya != klumba && c.transform == drugaya.transform)
                 razreshennyeKlumby.Add(drugaya);
@@ -463,7 +462,7 @@ public class VyborNasazhdeniya : MonoBehaviour
         }
     }
 
-    // Запомнить газоны, лежащие под клумбой, чтобы они ехали вместе с ней.
+    // Р—Р°РїРѕРјРЅРёС‚СЊ РіР°Р·РѕРЅС‹, Р»РµР¶Р°С‰РёРµ РїРѕРґ РєР»СѓРјР±РѕР№, С‡С‚РѕР±С‹ РѕРЅРё РµС…Р°Р»Рё РІРјРµСЃС‚Рµ СЃ РЅРµР№.
     private void ZapomnitGazonPodKlumboy(KlumbaTile klumba)
     {
         gazonPodKlumboy.Clear();

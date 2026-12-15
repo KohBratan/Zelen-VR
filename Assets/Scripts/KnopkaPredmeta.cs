@@ -5,13 +5,13 @@ public class KnopkaPredmeta : MonoBehaviour
 {
     public enum TipKnopki { Predmet, Cikl, Deystvie }
 
-    [Header("Ссылки на элементы внутри префаба")]
+    [Header("РЎСЃС‹Р»РєРё РЅР° СЌР»РµРјРµРЅС‚С‹ РІРЅСѓС‚СЂРё РїСЂРµС„Р°Р±Р°")]
     public Button knopka;
     public Image ikonka;
     public Text nazvanie;
-    [Tooltip("Подпись значения для кнопок-циклов (малый/средний/большой и т.п.)")]
+    [Tooltip("РџРѕРґРїРёСЃСЊ Р·РЅР°С‡РµРЅРёСЏ РґР»СЏ РєРЅРѕРїРѕРє-С†РёРєР»РѕРІ (РјР°Р»С‹Р№/СЃСЂРµРґРЅРёР№/Р±РѕР»СЊС€РѕР№ Рё С‚.Рї.)")]
     public Text znachenie;
-    [Tooltip("Зелёная галочка-стрелка 'выбрано'")]
+    [Tooltip("Р—РµР»С‘РЅР°СЏ РіР°Р»РѕС‡РєР°-СЃС‚СЂРµР»РєР° 'РІС‹Р±СЂР°РЅРѕ'")]
     public GameObject metkaVybrano;
 
     [HideInInspector] public TipKnopki tip;
@@ -59,7 +59,7 @@ public class KnopkaPredmeta : MonoBehaviour
         {
             knopka.onClick.RemoveAllListeners();
             knopka.interactable = true;
-            // Навигацией управляет наш скрипт, встроенную навигацию EventSystem глушим
+            // РќР°РІРёРіР°С†РёРµР№ СѓРїСЂР°РІР»СЏРµС‚ РЅР°С€ СЃРєСЂРёРїС‚, РІСЃС‚СЂРѕРµРЅРЅСѓСЋ РЅР°РІРёРіР°С†РёСЋ EventSystem РіР»СѓС€РёРј
             knopka.navigation = new Navigation { mode = Navigation.Mode.None };
         }
     }
@@ -70,7 +70,7 @@ public class KnopkaPredmeta : MonoBehaviour
             metkaVybrano.SetActive(vklyuchit);
     }
 
-    // Динамическая смена иконки (у кнопок-циклов своя картинка на каждый уровень)
+    // Р”РёРЅР°РјРёС‡РµСЃРєР°СЏ СЃРјРµРЅР° РёРєРѕРЅРєРё (Сѓ РєРЅРѕРїРѕРє-С†РёРєР»РѕРІ СЃРІРѕСЏ РєР°СЂС‚РёРЅРєР° РЅР° РєР°Р¶РґС‹Р№ СѓСЂРѕРІРµРЅСЊ)
     public void UstanovitIkonku(Sprite sprIkonki)
     {
         if (ikonka == null) return;

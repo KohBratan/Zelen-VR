@@ -6,28 +6,28 @@ public class KlumbaTile : MonoBehaviour
 {
     public enum GranRastyagivaniya { Net, Pered, Zad, Levo, Pravo }
 
-    [Header("Размеры клумбы")]
+    [Header("Р Р°Р·РјРµСЂС‹ РєР»СѓРјР±С‹")]
     public float shirina = 1f;
     public float dlina = 1f;
     public float minRazmer = 0.5f;
     public float maxRazmer = 10f;
 
-    [Header("Настройки забора")]
+    [Header("РќР°СЃС‚СЂРѕР№РєРё Р·Р°Р±РѕСЂР°")]
     public GameObject prefabKub;
     public float vysotaZabora = 0.3f;
     public float tolshinaZabora = 0.05f;
 
-    [Header("Материалы для смены цвета")]
+    [Header("РњР°С‚РµСЂРёР°Р»С‹ РґР»СЏ СЃРјРµРЅС‹ С†РІРµС‚Р°")]
     public Material[] materialyZabora;
     private int tekushiyTsvetIndex = 0;
 
-    [Header("Контейнер для цветов (создаётся сам)")]
+    [Header("РљРѕРЅС‚РµР№РЅРµСЂ РґР»СЏ С†РІРµС‚РѕРІ (СЃРѕР·РґР°С‘С‚СЃСЏ СЃР°Рј)")]
     public Transform kontejnerCvetov;
 
-    [Header("Слой террейна")]
+    [Header("РЎР»РѕР№ С‚РµСЂСЂРµР№РЅР°")]
     public LayerMask maskaTerreina;
 
-    [Header("Настройки меша")]
+    [Header("РќР°СЃС‚СЂРѕР№РєРё РјРµС€Р°")]
     public int podrazbienie = 4;
     public float vysotaKollaydera = 0.1f;
 
@@ -90,11 +90,11 @@ public class KlumbaTile : MonoBehaviour
                 Transform child = kontejnerCvetov.GetChild(i);
                 Nasazhdenie nas = child.GetComponent<Nasazhdenie>();
 
-                // ИСПРАВЛЕНИЕ: Удаляем только секции (если вдруг попали) или объекты без паспорта.
-                // Деревья и кусты (категория != "Цветы") больше не удаляются.
-                if (nas == null || nas.kategoriya == "Секции")
+                // РРЎРџР РђР’Р›Р•РќРР•: РЈРґР°Р»СЏРµРј С‚РѕР»СЊРєРѕ СЃРµРєС†РёРё (РµСЃР»Рё РІРґСЂСѓРі РїРѕРїР°Р»Рё) РёР»Рё РѕР±СЉРµРєС‚С‹ Р±РµР· РїР°СЃРїРѕСЂС‚Р°.
+                // Р”РµСЂРµРІСЊСЏ Рё РєСѓСЃС‚С‹ (РєР°С‚РµРіРѕСЂРёСЏ != "Р¦РІРµС‚С‹") Р±РѕР»СЊС€Рµ РЅРµ СѓРґР°Р»СЏСЋС‚СЃСЏ.
+                if (nas == null || nas.KategoriyaTip == PlantCategory.Section)
                 {
-                    Debug.LogError($"[KlumbaTile] Турникет удалил посторонний объект: {child.name}");
+                    Debug.LogError($"[KlumbaTile] РўСѓСЂРЅРёРєРµС‚ СѓРґР°Р»РёР» РїРѕСЃС‚РѕСЂРѕРЅРЅРёР№ РѕР±СЉРµРєС‚: {child.name}");
                     Destroy(child.gameObject);
                 }
             }
@@ -108,7 +108,7 @@ public class KlumbaTile : MonoBehaviour
         ObnovitZabor();
     }
 
-    // Принять растение в клумбу. После этого оно двигается вместе с клумбой.
+    // РџСЂРёРЅСЏС‚СЊ СЂР°СЃС‚РµРЅРёРµ РІ РєР»СѓРјР±Сѓ. РџРѕСЃР»Рµ СЌС‚РѕРіРѕ РѕРЅРѕ РґРІРёРіР°РµС‚СЃСЏ РІРјРµСЃС‚Рµ СЃ РєР»СѓРјР±РѕР№.
     public void DobavitRastenie(GameObject obj)
     {
         if (obj == null) return;
@@ -123,8 +123,8 @@ public class KlumbaTile : MonoBehaviour
         obj.transform.SetParent(kontejnerCvetov, true);
     }
 
-    // Подобрать растения, уже стоящие внутри клумбы, но пока не являющиеся её детьми.
-    // Нужно для старых посадок и для случаев, когда растение положили другим скриптом.
+    // РџРѕРґРѕР±СЂР°С‚СЊ СЂР°СЃС‚РµРЅРёСЏ, СѓР¶Рµ СЃС‚РѕСЏС‰РёРµ РІРЅСѓС‚СЂРё РєР»СѓРјР±С‹, РЅРѕ РїРѕРєР° РЅРµ СЏРІР»СЏСЋС‰РёРµСЃСЏ РµС‘ РґРµС‚СЊРјРё.
+    // РќСѓР¶РЅРѕ РґР»СЏ СЃС‚Р°СЂС‹С… РїРѕСЃР°РґРѕРє Рё РґР»СЏ СЃР»СѓС‡Р°РµРІ, РєРѕРіРґР° СЂР°СЃС‚РµРЅРёРµ РїРѕР»РѕР¶РёР»Рё РґСЂСѓРіРёРј СЃРєСЂРёРїС‚РѕРј.
     public void PodobratRasteniya()
     {
         if (kontejnerCvetov == null)
@@ -151,7 +151,7 @@ public class KlumbaTile : MonoBehaviour
             if (c == null) continue;
             if (c.transform == transform || c.transform.IsChildOf(transform)) continue;
 
-            // Чужие клумбы и секции не трогаем.
+            // Р§СѓР¶РёРµ РєР»СѓРјР±С‹ Рё СЃРµРєС†РёРё РЅРµ С‚СЂРѕРіР°РµРј.
             if (c.GetComponentInParent<KlumbaTile>() != null) continue;
             if (c.GetComponentInParent<UniversalSekciya>() != null) continue;
 
@@ -159,9 +159,9 @@ public class KlumbaTile : MonoBehaviour
             if (nas == null) continue;
             if (nas.transform == transform || nas.transform.IsChildOf(kontejnerCvetov)) continue;
 
-            if (nas.kategoriya != "Деревья" && nas.kategoriya != "Кусты" && nas.kategoriya != "Цветы") continue;
+            if (!PlantCategoryConverter.EtoRastenieDlyaKlumby(nas.KategoriyaTip)) continue;
 
-            // Проверяем, что основание растения действительно внутри клумбы.
+            // РџСЂРѕРІРµСЂСЏРµРј, С‡С‚Рѕ РѕСЃРЅРѕРІР°РЅРёРµ СЂР°СЃС‚РµРЅРёСЏ РґРµР№СЃС‚РІРёС‚РµР»СЊРЅРѕ РІРЅСѓС‚СЂРё РєР»СѓРјР±С‹.
             Vector3 lokalnaya = transform.InverseTransformPoint(nas.transform.position);
             float zapas = 0.15f;
             if (Mathf.Abs(lokalnaya.x) > shirina / 2f + zapas || Mathf.Abs(lokalnaya.z) > dlina / 2f + zapas) continue;
@@ -170,7 +170,7 @@ public class KlumbaTile : MonoBehaviour
         }
     }
 
-    // Вернуть позицию с высотой рельефа под ней.
+    // Р’РµСЂРЅСѓС‚СЊ РїРѕР·РёС†РёСЋ СЃ РІС‹СЃРѕС‚РѕР№ СЂРµР»СЊРµС„Р° РїРѕРґ РЅРµР№.
     public Vector3 PoluchitPozitsiyuNaTerreine(Vector3 pozitsiya)
     {
         pozitsiya.y = PoluchitVisotuTerreina(pozitsiya);
@@ -265,10 +265,10 @@ public class KlumbaTile : MonoBehaviour
 
         foreach (Transform child in kontejnerCvetov)
         {
-            // Деревья и кусты могли попасть в контейнер при перетаскивании.
-            // Их не удаляем, иначе клумба потеряет растение при изменении размера.
+            // Р”РµСЂРµРІСЊСЏ Рё РєСѓСЃС‚С‹ РјРѕРіР»Рё РїРѕРїР°СЃС‚СЊ РІ РєРѕРЅС‚РµР№РЅРµСЂ РїСЂРё РїРµСЂРµС‚Р°СЃРєРёРІР°РЅРёРё.
+            // РС… РЅРµ СѓРґР°Р»СЏРµРј, РёРЅР°С‡Рµ РєР»СѓРјР±Р° РїРѕС‚РµСЂСЏРµС‚ СЂР°СЃС‚РµРЅРёРµ РїСЂРё РёР·РјРµРЅРµРЅРёРё СЂР°Р·РјРµСЂР°.
             Nasazhdenie nas = child.GetComponent<Nasazhdenie>();
-            if (nas != null && nas.kategoriya != "Цветы") continue;
+            if (nas != null && nas.KategoriyaTip != PlantCategory.Flower) continue;
 
             Vector3 localPos = child.localPosition;
             if (Mathf.Abs(localPos.x) > halfX || Mathf.Abs(localPos.z) > halfZ) udalit.Add(child.gameObject);
@@ -302,11 +302,18 @@ public class KlumbaTile : MonoBehaviour
         if (podsvetka != null) podsvetka.ObnovitKesh(rends.ToArray(), noviyMat);
     }
 
+    void OnDestroy()
+    {
+        if (mesh != null)
+        {
+            if (Application.isPlaying) Destroy(mesh);
+            else DestroyImmediate(mesh);
+        }
+    }
+
     public Vector3 ProektirovatLuchNaPloskost(Vector3 nachalo, Vector3 napravlenie)
     {
-        if (Mathf.Abs(napravlenie.y) < 0.001f) return nachalo;
-        float t = (transform.position.y - nachalo.y) / napravlenie.y;
-        return (t < 0f) ? nachalo : nachalo + t * napravlenie;
+        return RectStretchCalculator.ProektirovatLuchNaPloskost(transform.position.y, nachalo, napravlenie);
     }
 
     public bool NachatRastyagivanie(Vector3 tochkaMirovaya)
@@ -317,18 +324,14 @@ public class KlumbaTile : MonoBehaviour
         float doPeredney = mestnaya.z - (-dlina / 2f);
         float doZadney = dlina / 2f - mestnaya.z;
 
-        float minDist = doLevoy; gran = GranRastyagivaniya.Levo;
-        if (doPravoy < minDist) { minDist = doPravoy; gran = GranRastyagivaniya.Pravo; }
-        if (doPeredney < minDist) { minDist = doPeredney; gran = GranRastyagivaniya.Pered; }
-        if (doZadney < minDist) { minDist = doZadney; gran = GranRastyagivaniya.Zad; }
+        gran = (GranRastyagivaniya)(int)RectStretchCalculator.VybratGran(doLevoy, doPravoy, doPeredney, doZadney);
 
         ishodnayaPozitsiya = transform.position;
         ishodnyyRotation = transform.rotation;
 
-        if (gran == GranRastyagivaniya.Pravo) yakorLokalnyyX = -shirina / 2f;
-        else if (gran == GranRastyagivaniya.Levo) yakorLokalnyyX = shirina / 2f;
-        else if (gran == GranRastyagivaniya.Pered) yakorLokalnyyZ = dlina / 2f;
-        else if (gran == GranRastyagivaniya.Zad) yakorLokalnyyZ = -dlina / 2f;
+        RectStretchCalculator.VybratYakor((StretchEdge)(int)gran,
+            -shirina / 2f, shirina / 2f, -dlina / 2f, dlina / 2f,
+            out yakorLokalnyyX, out yakorLokalnyyZ);
 
         rastyagivaem = true;
         return true;
@@ -339,39 +342,19 @@ public class KlumbaTile : MonoBehaviour
         if (!rastyagivaem) return;
 
         Vector3 toMirovaya = ProektirovatLuchNaPloskost(nachaloLucha, napravlenieLucha);
-        Vector3 smeshchenie = toMirovaya - ishodnayaPozitsiya;
-        Vector3 lokalnaya = Quaternion.Inverse(ishodnyyRotation) * smeshchenie;
-        Vector3 novyyLokalnyyCentr = Vector3.zero;
+        Vector3 lokalnaya = RectStretchCalculator.LokalnayaTochka(toMirovaya, ishodnayaPozitsiya, ishodnyyRotation);
 
         Vector3 starayaPozitsiya = transform.position;
 
-        float tmpShirina = shirina;
-        float tmpDlina = dlina;
+        RectStretchCalculator.RasschitatOdnomernoe((StretchEdge)(int)gran, lokalnaya,
+            yakorLokalnyyX, yakorLokalnyyZ, minRazmer, maxRazmer,
+            shirina, dlina,
+            out float tmpShirina, out float tmpDlina, out Vector3 novyyLokalnyyCentr);
 
-        switch (gran)
-        {
-            case GranRastyagivaniya.Pravo:
-                tmpShirina = Mathf.Clamp(lokalnaya.x - yakorLokalnyyX, minRazmer, maxRazmer);
-                novyyLokalnyyCentr = new Vector3(yakorLokalnyyX + tmpShirina / 2f, 0f, 0f);
-                break;
-            case GranRastyagivaniya.Levo:
-                tmpShirina = Mathf.Clamp(yakorLokalnyyX - lokalnaya.x, minRazmer, maxRazmer);
-                novyyLokalnyyCentr = new Vector3(yakorLokalnyyX - tmpShirina / 2f, 0f, 0f);
-                break;
-            case GranRastyagivaniya.Pered:
-                tmpDlina = Mathf.Clamp(yakorLokalnyyZ - lokalnaya.z, minRazmer, maxRazmer);
-                novyyLokalnyyCentr = new Vector3(0f, 0f, yakorLokalnyyZ - tmpDlina / 2f);
-                break;
-            case GranRastyagivaniya.Zad:
-                tmpDlina = Mathf.Clamp(lokalnaya.z - yakorLokalnyyZ, minRazmer, maxRazmer);
-                novyyLokalnyyCentr = new Vector3(0f, 0f, yakorLokalnyyZ + tmpDlina / 2f);
-                break;
-        }
-
-        Vector3 novayaMirovayaPozitsiya = ishodnayaPozitsiya + ishodnyyRotation * novyyLokalnyyCentr;
+        Vector3 novayaMirovayaPozitsiya = RectStretchCalculator.MirovayaPozitsiya(ishodnayaPozitsiya, ishodnyyRotation, novyyLokalnyyCentr);
         novayaMirovayaPozitsiya.y = PoluchitVisotuTerreina(novayaMirovayaPozitsiya);
 
-        // ПРОВЕРКА НА ПУСТОТУ (СВИСАНИЕ С КРАЯ)
+        // РџР РћР’Р•Р РљРђ РќРђ РџРЈРЎРўРћРўРЈ (РЎР’РРЎРђРќРР• РЎ РљР РђРЇ)
         if (tmpShirina > shirina || tmpDlina > dlina)
         {
             Vector3 halfSize = new Vector3(tmpShirina / 2f - 0.1f, 1f, tmpDlina / 2f - 0.1f);
@@ -384,10 +367,10 @@ public class KlumbaTile : MonoBehaviour
             foreach (var corner in corners)
             {
                 if (!Physics.Raycast(corner + Vector3.up * 10f, Vector3.down, out _, 20f, maskaTerreina))
-                    return; // Блокируем, если угол в воздухе
+                    return; // Р‘Р»РѕРєРёСЂСѓРµРј, РµСЃР»Рё СѓРіРѕР» РІ РІРѕР·РґСѓС…Рµ
             }
 
-            // ПРОВЕРКА НА ПЕРЕСЕЧЕНИЕ С ДРУГИМИ ОБЪЕКТАМИ
+            // РџР РћР’Р•Р РљРђ РќРђ РџР•Р Р•РЎР•Р§Р•РќРР• РЎ Р”Р РЈР“РРњР РћР‘РЄР•РљРўРђРњР
             Collider[] hits = Physics.OverlapBox(novayaMirovayaPozitsiya + Vector3.up * 0.5f, new Vector3(tmpShirina / 2f, 0.5f, tmpDlina / 2f), ishodnyyRotation, ~0, QueryTriggerInteraction.Ignore);
             foreach (var hit in hits)
             {
@@ -428,6 +411,6 @@ public class KlumbaTile : MonoBehaviour
         Postroit();
     }
 
-    // Опечатка в имени исправлена на всякий случай, если где-то используется
+    // РћРїРµС‡Р°С‚РєР° РІ РёРјРµРЅРё РёСЃРїСЂР°РІР»РµРЅР° РЅР° РІСЃСЏРєРёР№ СЃР»СѓС‡Р°Р№, РµСЃР»Рё РіРґРµ-С‚Рѕ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ
     private float PoluchitVisutuTerreina(Vector3 mirovaya) => PoluchitVisotuTerreina(mirovaya);
 }

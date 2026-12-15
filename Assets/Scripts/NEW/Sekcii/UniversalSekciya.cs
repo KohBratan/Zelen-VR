@@ -6,17 +6,17 @@ public class UniversalSekciya : MonoBehaviour
 {
     public enum GranRastyagivaniya { Net, Pered, Zad, Levo, Pravo }
 
-    [Header("������� ������")]
+    [Header("Размеры секции")]
     public float shirina = 20f;
     public float dlina = 20f;
     public float minRazmer = 5f;
     public float maxRazmer = 100f;
 
-    [Header("����������� ���������� ����� ����������")]
+    [Header("Минимальное расстояние между растениями")]
     public float shagDerevya = 3f;
     public float shagKusty = 1f;
 
-    [Header("���� ��������")]
+    [Header("Слой террейна")]
     public LayerMask maskaTerreina;
 
     public bool etoPrizrak = false;
@@ -28,11 +28,15 @@ public class UniversalSekciya : MonoBehaviour
     private List<GameObject> kusty = new List<GameObject>();
 
     // === КЭШИРОВАНИЕ СОСТОЯНИЯ ===
-    // Локальные копии настроек, взятые из меню в момент создания секции.
+    // Явный состав секции. Если не задан извне, в Start копируется
+    // из глобального VyborSekcii (fallback для старых префабов и сцен).
     // После этого секция игнорирует изменения в меню (ползунки плотности и ассортимента).
+    public SectionComposition sostav;
+
     private List<GameObject> lokalnyeDerevya = new List<GameObject>();
     private List<GameObject> lokalnyeKusty = new List<GameObject>();
     private float lokalnayaPlotnost = 0.5f;
+    private int lokalnyySeed;
 
     private bool rastyagivaem = false;
     private GranRastyagivaniya gran = GranRastyagivaniya.Net;
@@ -56,24 +60,31 @@ public class UniversalSekciya : MonoBehaviour
 
         if (!etoPrizrak)
         {
-            // Копируем настройки из меню в локальные переменные.
-            // Теперь, если игрок потом покрутит ползунок в меню, на этой секции это не отразится.
-            lokalnyeDerevya = new List<GameObject>(VyborSekcii.Derevya);
-            lokalnyeKusty = new List<GameObject>(VyborSekcii.Kusty);
-            lokalnayaPlotnost = VyborSekcii.Plotnost;
+            // Fallback: состав не задан извне — копируем настройки из меню.
+            // Unity не оставляет public [Serializable] поля null: у префаба
+            // без сохранённого состава создаётся пустой экземпляр, поэтому
+            // проверяем не только null, но и пустоту списков.
+            if (sostav == null || sostav.Pustoy) sostav = SectionComposition.IzVyboraSekcii();
+            else sostav = sostav.Kopia();
+
+            sostav.ObespechitSeed();
+            lokalnyeDerevya = new List<GameObject>(sostav.derevya);
+            lokalnyeKusty = new List<GameObject>(sostav.kusty);
+            lokalnayaPlotnost = sostav.plotnost;
+            lokalnyySeed = sostav.seed;
 
             ZapolnitPustotu();
         }
     }
 
-    // ����� �����: ���������� ��������, ����������� �������
+    // НОВЫЙ МЕТОД: Добавление растения, посаженного вручную
     public void DobavitRastenie(GameObject obj)
     {
         Nasazhdenie nas = obj.GetComponent<Nasazhdenie>();
         if (nas != null)
         {
-            if (nas.kategoriya == "�������") derevya.Add(obj);
-            else if (nas.kategoriya == "�����") kusty.Add(obj);
+            if (nas.KategoriyaTip == PlantCategory.Tree) derevya.Add(obj);
+            else if (nas.KategoriyaTip == PlantCategory.Bush) kusty.Add(obj);
 
             obj.transform.SetParent(transform);
         }
@@ -106,7 +117,9 @@ public class UniversalSekciya : MonoBehaviour
                 float lz = Mathf.Lerp(-dlina / 2f, dlina / 2f, tz);
                 Vector3 mestnaya = new Vector3(lx, 0, lz);
                 Vector3 mirovaya = transform.TransformPoint(mestnaya);
-                mirovaya.y = PoluchitVisotuTerreina(mirovaya);
+                // Небольшой подъём над террейном: иначе подложка лежит
+                // в одной плоскости с землёй и мерцает (z-fighting).
+                mirovaya.y = PoluchitVisotuTerreina(mirovaya) + 0.02f;
                 verts[iz * vershinX + ix] = transform.InverseTransformPoint(mirovaya);
             }
         }
@@ -128,6 +141,7 @@ public class UniversalSekciya : MonoBehaviour
         mesh.vertices = verts;
         mesh.triangles = triangles;
         mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
     }
 
     private void ObnovitKollayder()
@@ -148,6 +162,10 @@ public class UniversalSekciya : MonoBehaviour
         int targetTrees = Mathf.RoundToInt(maxTreesSlots * lokalnayaPlotnost);
         int targetBushes = Mathf.RoundToInt(maxBushesSlots * lokalnayaPlotnost);
 
+        // Воспроизводимая генерация: один и тот же состав и seed дают
+        // одинаковую последовательность координат.
+        System.Random rnd = new System.Random(lokalnyySeed);
+
         if (lokalnyeDerevya.Count > 0)
         {
             int treesToAdd = targetTrees - derevya.Count;
@@ -155,8 +173,8 @@ public class UniversalSekciya : MonoBehaviour
             while (treesToAdd > 0 && attempts < maxTreesSlots * 30)
             {
                 attempts++;
-                float lx = Random.Range(-shirina / 2f, shirina / 2f);
-                float lz = Random.Range(-dlina / 2f, dlina / 2f);
+                float lx = (float)(rnd.NextDouble() * shirina) - shirina / 2f;
+                float lz = (float)(rnd.NextDouble() * dlina) - dlina / 2f;
                 Vector3 pos = transform.TransformPoint(new Vector3(lx, 0, lz));
                 pos.y = PoluchitVisotuTerreina(pos);
 
@@ -168,10 +186,10 @@ public class UniversalSekciya : MonoBehaviour
 
                 if (!tooClose)
                 {
-                    GameObject prefab = lokalnyeDerevya[Random.Range(0, lokalnyeDerevya.Count)];
+                    GameObject prefab = lokalnyeDerevya[rnd.Next(lokalnyeDerevya.Count)];
                     if (prefab != null)
                     {
-                        GameObject obj = Instantiate(prefab, pos, Quaternion.Euler(0, Random.Range(0f, 360f), 0), transform);
+                        GameObject obj = Instantiate(prefab, pos, Quaternion.Euler(0, (float)(rnd.NextDouble() * 360.0), 0), transform);
                         derevya.Add(obj);
                         treesToAdd--;
                     }
@@ -186,8 +204,8 @@ public class UniversalSekciya : MonoBehaviour
             while (bushesToAdd > 0 && attempts < maxBushesSlots * 30)
             {
                 attempts++;
-                float lx = Random.Range(-shirina / 2f, shirina / 2f);
-                float lz = Random.Range(-dlina / 2f, dlina / 2f);
+                float lx = (float)(rnd.NextDouble() * shirina) - shirina / 2f;
+                float lz = (float)(rnd.NextDouble() * dlina) - dlina / 2f;
                 Vector3 pos = transform.TransformPoint(new Vector3(lx, 0, lz));
                 pos.y = PoluchitVisotuTerreina(pos);
 
@@ -207,10 +225,10 @@ public class UniversalSekciya : MonoBehaviour
 
                 if (!tooClose)
                 {
-                    GameObject prefab = lokalnyeKusty[Random.Range(0, lokalnyeKusty.Count)];
+                    GameObject prefab = lokalnyeKusty[rnd.Next(lokalnyeKusty.Count)];
                     if (prefab != null)
                     {
-                        GameObject obj = Instantiate(prefab, pos, Quaternion.Euler(0, Random.Range(0f, 360f), 0), transform);
+                        GameObject obj = Instantiate(prefab, pos, Quaternion.Euler(0, (float)(rnd.NextDouble() * 360.0), 0), transform);
                         kusty.Add(obj);
                         bushesToAdd--;
                     }
@@ -239,11 +257,18 @@ public class UniversalSekciya : MonoBehaviour
         }
     }
 
+    void OnDestroy()
+    {
+        if (mesh != null)
+        {
+            if (Application.isPlaying) Destroy(mesh);
+            else DestroyImmediate(mesh);
+        }
+    }
+
     public Vector3 ProektirovatLuchNaPloskost(Vector3 nachalo, Vector3 napravlenie)
     {
-        if (Mathf.Abs(napravlenie.y) < 0.001f) return nachalo;
-        float t = (transform.position.y - nachalo.y) / napravlenie.y;
-        return (t < 0f) ? nachalo : nachalo + t * napravlenie;
+        return RectStretchCalculator.ProektirovatLuchNaPloskost(transform.position.y, nachalo, napravlenie);
     }
 
     public bool NachatRastyagivanie(Vector3 tochkaMirovaya)
@@ -254,18 +279,14 @@ public class UniversalSekciya : MonoBehaviour
         float doPeredney = mestnaya.z - (-dlina / 2f);
         float doZadney = dlina / 2f - mestnaya.z;
 
-        float minDist = doLevoy; gran = GranRastyagivaniya.Levo;
-        if (doPravoy < minDist) { minDist = doPravoy; gran = GranRastyagivaniya.Pravo; }
-        if (doPeredney < minDist) { minDist = doPeredney; gran = GranRastyagivaniya.Pered; }
-        if (doZadney < minDist) { minDist = doZadney; gran = GranRastyagivaniya.Zad; }
+        gran = (GranRastyagivaniya)(int)RectStretchCalculator.VybratGran(doLevoy, doPravoy, doPeredney, doZadney);
 
         ishodnayaPozitsiya = transform.position;
         ishodnyyRotation = transform.rotation;
 
-        if (gran == GranRastyagivaniya.Pravo) yakorLokalnyyX = -shirina / 2f;
-        else if (gran == GranRastyagivaniya.Levo) yakorLokalnyyX = shirina / 2f;
-        else if (gran == GranRastyagivaniya.Pered) yakorLokalnyyZ = dlina / 2f;
-        else if (gran == GranRastyagivaniya.Zad) yakorLokalnyyZ = -dlina / 2f;
+        RectStretchCalculator.VybratYakor((StretchEdge)(int)gran,
+            -shirina / 2f, shirina / 2f, -dlina / 2f, dlina / 2f,
+            out yakorLokalnyyX, out yakorLokalnyyZ);
 
         rastyagivaem = true;
         return true;
@@ -276,40 +297,20 @@ public class UniversalSekciya : MonoBehaviour
         if (!rastyagivaem) return;
 
         Vector3 toMirovaya = ProektirovatLuchNaPloskost(nachaloLucha, napravlenieLucha);
-        Vector3 smeshchenie = toMirovaya - ishodnayaPozitsiya;
-        Vector3 lokalnaya = Quaternion.Inverse(ishodnyyRotation) * smeshchenie;
-        Vector3 novyyLokalnyyCentr = Vector3.zero;
+        Vector3 lokalnaya = RectStretchCalculator.LokalnayaTochka(toMirovaya, ishodnayaPozitsiya, ishodnyyRotation);
 
         Vector3 starayaPozitsiya = transform.position;
 
-        float tmpShirina = shirina;
-        float tmpDlina = dlina;
+        RectStretchCalculator.RasschitatOdnomernoe((StretchEdge)(int)gran, lokalnaya,
+            yakorLokalnyyX, yakorLokalnyyZ, minRazmer, maxRazmer,
+            shirina, dlina,
+            out float tmpShirina, out float tmpDlina, out Vector3 novyyLokalnyyCentr);
 
-        switch (gran)
-        {
-            case GranRastyagivaniya.Pravo:
-                tmpShirina = Mathf.Clamp(lokalnaya.x - yakorLokalnyyX, minRazmer, maxRazmer);
-                novyyLokalnyyCentr = new Vector3(yakorLokalnyyX + tmpShirina / 2f, 0f, 0f);
-                break;
-            case GranRastyagivaniya.Levo:
-                tmpShirina = Mathf.Clamp(yakorLokalnyyX - lokalnaya.x, minRazmer, maxRazmer);
-                novyyLokalnyyCentr = new Vector3(yakorLokalnyyX - tmpShirina / 2f, 0f, 0f);
-                break;
-            case GranRastyagivaniya.Pered:
-                tmpDlina = Mathf.Clamp(yakorLokalnyyZ - lokalnaya.z, minRazmer, maxRazmer);
-                novyyLokalnyyCentr = new Vector3(0f, 0f, yakorLokalnyyZ - tmpDlina / 2f);
-                break;
-            case GranRastyagivaniya.Zad:
-                tmpDlina = Mathf.Clamp(lokalnaya.z - yakorLokalnyyZ, minRazmer, maxRazmer);
-                novyyLokalnyyCentr = new Vector3(0f, 0f, yakorLokalnyyZ + tmpDlina / 2f);
-                break;
-        }
-
-        Vector3 novayaMirovayaPozitsiya = ishodnayaPozitsiya + ishodnyyRotation * novyyLokalnyyCentr;
+        Vector3 novayaMirovayaPozitsiya = RectStretchCalculator.MirovayaPozitsiya(ishodnayaPozitsiya, ishodnyyRotation, novyyLokalnyyCentr);
         // Keep Y fixed during stretching so the section does not slide on sloped terrain.
         novayaMirovayaPozitsiya.y = ishodnayaPozitsiya.y;
 
-        // �������� �� ������� � ��������
+        // ПРОВЕРКА НА ПУСТОТУ И КОЛЛИЗИИ
         if (tmpShirina > shirina || tmpDlina > dlina)
         {
             Vector3 halfSize = new Vector3(tmpShirina / 2f - 0.5f, 1f, tmpDlina / 2f - 0.5f);
@@ -350,10 +351,10 @@ public class UniversalSekciya : MonoBehaviour
         ZapolnitPustotu();
     }
 
-    // ��������� ��� ������� � ����� ������ � ����������� �����.
-    // ����� ����� ��������������� ������ ��������� �������: ��� ����������
-    // �������� ��������� ���������� �������� ����������, � ��� ��������
-    // ������ � �������.
+    // Прижимает все деревья и кусты секции к поверхности земли.
+    // Нужно после масштабирования секции слайдером размера: при увеличении
+    // масштаба локальные координаты растений умножаются, и они начинают
+    // висеть в воздухе.
     public void PrizhatRasteniyaKZemle()
     {
         PrizhatSpisokKZemle(derevya);
@@ -371,8 +372,8 @@ public class UniversalSekciya : MonoBehaviour
         }
     }
 
-    // ������ ����� ��� ������: ��� ����, ��������� ����� ����������
-    // (����� �� ������ �� ����� ������, ����� ������ ��� �������� ������)
+    // Высота земли под точкой: луч вниз, игнорируя любые насаждения
+    // (чтобы не встать на крону дерева, забор клумбы или подложку секции)
     private float PoluchitVisotuZemli(Vector3 mirovaya)
     {
         RaycastHit[] hits = Physics.RaycastAll(mirovaya + Vector3.up * 100f, Vector3.down, 200f, ~0, QueryTriggerInteraction.Ignore);

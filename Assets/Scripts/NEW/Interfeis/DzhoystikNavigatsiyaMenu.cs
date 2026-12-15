@@ -2,129 +2,71 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
 
-// Пока меню открыто, левый джойстик перестаёт двигать персонажа
-// и начинает управлять списком категорий и списком видов внутри категории.
+// РџРѕРєР° РјРµРЅСЋ РѕС‚РєСЂС‹С‚Рѕ, Р»РµРІС‹Р№ РґР¶РѕР№СЃС‚РёРє РїРµСЂРµСЃС‚Р°С‘С‚ РґРІРёРіР°С‚СЊ РїРµСЂСЃРѕРЅР°Р¶Р°
+// Рё РЅР°С‡РёРЅР°РµС‚ СѓРїСЂР°РІР»СЏС‚СЊ СЃРїРёСЃРєРѕРј РєР°С‚РµРіРѕСЂРёР№ Рё СЃРїРёСЃРєРѕРј РІРёРґРѕРІ РІРЅСѓС‚СЂРё РєР°С‚РµРіРѕСЂРёРё.
 //
-// Вверх/вниз - листание текущего списка (в сетке - по колонке)
-// Вправо     - зайти внутрь выбранной категории (в сетке внутри категории - шаг вправо по ряду)
-// Влево      - в сетке шаг влево по ряду; из левой колонки (или из обычного списка) - выйти к списку категорий
-// Клик стика - подтвердить выбранный вид
+// Р’РІРµСЂС…/РІРЅРёР· - Р»РёСЃС‚Р°РЅРёРµ С‚РµРєСѓС‰РµРіРѕ СЃРїРёСЃРєР° (РІ СЃРµС‚РєРµ - РїРѕ РєРѕР»РѕРЅРєРµ)
+// Р’РїСЂР°РІРѕ     - Р·Р°Р№С‚Рё РІРЅСѓС‚СЂСЊ РІС‹Р±СЂР°РЅРЅРѕР№ РєР°С‚РµРіРѕСЂРёРё (РІ СЃРµС‚РєРµ РІРЅСѓС‚СЂРё РєР°С‚РµРіРѕСЂРёРё - С€Р°Рі РІРїСЂР°РІРѕ РїРѕ СЂСЏРґСѓ)
+// Р’Р»РµРІРѕ      - РІ СЃРµС‚РєРµ С€Р°Рі РІР»РµРІРѕ РїРѕ СЂСЏРґСѓ; РёР· Р»РµРІРѕР№ РєРѕР»РѕРЅРєРё (РёР»Рё РёР· РѕР±С‹С‡РЅРѕРіРѕ СЃРїРёСЃРєР°) - РІС‹Р№С‚Рё Рє СЃРїРёСЃРєСѓ РєР°С‚РµРіРѕСЂРёР№
+// РљР»РёРє СЃС‚РёРєР° - РїРѕРґС‚РІРµСЂРґРёС‚СЊ РІС‹Р±СЂР°РЅРЅС‹Р№ РІРёРґ
 //
-// ВАЖНО: этот скрипт НЕ трогает enabled компонентов локомоции напрямую -
-// он только сообщает своё состояние в SostoyanieMenyu. Переключением
-// занимается DzhoystikNavigatsiyaInventarya (в LateUpdate).
+// Р’РђР–РќРћ: СЌС‚РѕС‚ СЃРєСЂРёРїС‚ РќР• С‚СЂРѕРіР°РµС‚ enabled РєРѕРјРїРѕРЅРµРЅС‚РѕРІ Р»РѕРєРѕРјРѕС†РёРё РЅР°РїСЂСЏРјСѓСЋ -
+// РѕРЅ С‚РѕР»СЊРєРѕ СЃРѕРѕР±С‰Р°РµС‚ СЃРІРѕС‘ СЃРѕСЃС‚РѕСЏРЅРёРµ РІ SostoyanieMenyu. РџРµСЂРµРєР»СЋС‡РµРЅРёРµРј
+// Р·Р°РЅРёРјР°РµС‚СЃСЏ DzhoystikNavigatsiyaInventarya (РІ LateUpdate).
 public class DzhoystikNavigatsiyaMenu : MonoBehaviour
 {
-    [Header("Панель меню целиком (используется, чтобы понять, открыто ли меню)")]
+    [Header("РџР°РЅРµР»СЊ РјРµРЅСЋ С†РµР»РёРєРѕРј (РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ, С‡С‚РѕР±С‹ РїРѕРЅСЏС‚СЊ, РѕС‚РєСЂС‹С‚Рѕ Р»Рё РјРµРЅСЋ)")]
     public GameObject panelMenu;
 
-    [Header("Меню верхнего уровня — список категорий")]
+    [Header("РњРµРЅСЋ РІРµСЂС…РЅРµРіРѕ СѓСЂРѕРІРЅСЏ вЂ” СЃРїРёСЃРѕРє РєР°С‚РµРіРѕСЂРёР№")]
     public MenuVkladki menuKategoriy;
 
-    [Header("Меню видов внутри каждой категории (тот же порядок, что и категории)")]
+    [Header("РњРµРЅСЋ РІРёРґРѕРІ РІРЅСѓС‚СЂРё РєР°Р¶РґРѕР№ РєР°С‚РµРіРѕСЂРёРё (С‚РѕС‚ Р¶Рµ РїРѕСЂСЏРґРѕРє, С‡С‚Рѕ Рё РєР°С‚РµРіРѕСЂРёРё)")]
     public MenuVkladki[] menuVidovPoKategoriyam;
 
-    [Header("Весь asset с действиями")]
-    public InputActionAsset naborDeistvii;
+    [Header("Р”РµР№СЃС‚РІРёРµ РґР»СЏ СЃР°РјРѕРіРѕ РґР¶РѕР№СЃС‚РёРєР° (Vector2, Р±РµР· РїРѕСЃС‚РѕСЂРѕРЅРЅРёС… Interactions)")]
+    [SerializeField] private InputActionReference menuJoystickRef;
 
-    [Header("Карта и имя действия для самого джойстика (Vector2, без посторонних Interactions)")]
-    public string imyaKartyDzhoystika = "XRI Left Interaction";
-    public string imyaDeistviyaDzhoystika = "MenuJoystick";
+    [Header("Р”РµР№СЃС‚РІРёРµ РґР»СЏ РєР»РёРєР° СЃС‚РёРєРѕРј (РєРЅРѕРїРєР°)")]
+    [SerializeField] private InputActionReference menuConfirmRef;
 
-    [Header("Карта и имя действия для клика стиком (кнопка)")]
-    public string imyaKartyKlika = "XRI Left Interaction";
-    public string imyaDeistviyaKlika = "MenuConfirm";
-
-    [Header("Порог наклона, после которого засчитывается шаг")]
+    [Header("РџРѕСЂРѕРі РЅР°РєР»РѕРЅР°, РїРѕСЃР»Рµ РєРѕС‚РѕСЂРѕРіРѕ Р·Р°СЃС‡РёС‚С‹РІР°РµС‚СЃСЏ С€Р°Рі")]
     public float porogNaklona = 0.5f;
 
-    [Header("Диагностика: показывать сырые значения джойстика в консоли")]
+    [Header("Р”РёР°РіРЅРѕСЃС‚РёРєР°: РїРѕРєР°Р·С‹РІР°С‚СЊ СЃС‹СЂС‹Рµ Р·РЅР°С‡РµРЅРёСЏ РґР¶РѕР№СЃС‚РёРєР° РІ РєРѕРЅСЃРѕР»Рё")]
     public bool pokazyvatSyrieZnacheniya = false;
 
-    [Header("Шаг изменения слайдера за один наклон влево/вправо")]
+    [Header("РЁР°Рі РёР·РјРµРЅРµРЅРёСЏ СЃР»Р°Р№РґРµСЂР° Р·Р° РѕРґРёРЅ РЅР°РєР»РѕРЅ РІР»РµРІРѕ/РІРїСЂР°РІРѕ")]
     public float shagSlaidera = 0.1f;
 
-    private InputAction deistvieDzhoystika;
-    private InputAction deistvieKlika;
+    private System.IDisposable podpiskaDzhoystika;
+    private System.IDisposable podpiskaKlika;
 
     private bool vnutriKategorii = false;
     private bool zhdyomNeytral = false;
 
-    void Awake()
-    {
-        if (naborDeistvii == null)
-        {
-            Debug.LogWarning("DzhoystikNavigatsiyaMenu: naborDeistvii не назначен!");
-            return;
-        }
-
-        var kartaDzhoystika = naborDeistvii.FindActionMap(imyaKartyDzhoystika);
-        if (kartaDzhoystika != null)
-        {
-            deistvieDzhoystika = kartaDzhoystika.FindAction(imyaDeistviyaDzhoystika);
-        }
-
-        var kartaKlika = naborDeistvii.FindActionMap(imyaKartyKlika);
-        if (kartaKlika != null)
-        {
-            deistvieKlika = kartaKlika.FindAction(imyaDeistviyaKlika);
-        }
-
-        if (deistvieDzhoystika == null)
-        {
-            Debug.LogWarning("DzhoystikNavigatsiyaMenu: действие '" + imyaDeistviyaDzhoystika + "' не найдено в карте '" + imyaKartyDzhoystika + "'.");
-        }
-        else
-        {
-            Debug.Log("DzhoystikNavigatsiyaMenu: действие джойстика '" + imyaDeistviyaDzhoystika + "' найдено успешно.");
-        }
-
-        if (deistvieKlika == null)
-        {
-            Debug.LogWarning("DzhoystikNavigatsiyaMenu: действие '" + imyaDeistviyaKlika + "' не найдено в карте '" + imyaKartyKlika + "'.");
-        }
-        else
-        {
-            Debug.Log("DzhoystikNavigatsiyaMenu: действие клика '" + imyaDeistviyaKlika + "' найдено успешно.");
-        }
-    }
-
     void OnEnable()
     {
-        if (deistvieDzhoystika != null)
-        {
-            deistvieDzhoystika.performed += SobytieDzhoystika;
-            deistvieDzhoystika.canceled += SobytieDzhoystikaSbros;
-            deistvieDzhoystika.Enable();
-        }
-
-        if (deistvieKlika != null)
-        {
-            deistvieKlika.performed += NazhatieKlika;
-            deistvieKlika.Enable();
-        }
+        podpiskaDzhoystika?.Dispose();
+        podpiskaDzhoystika = VrInputRouter.Instance.Subscribe(this, menuJoystickRef, "РќР°РІРёРіР°С†РёСЏ РїРѕ РјРµРЅСЋ РёРЅСЃС‚СЂСѓРјРµРЅС‚РѕРІ (СЃС‚РёРє)", SobytieDzhoystika, SobytieDzhoystikaSbros);
+        podpiskaKlika?.Dispose();
+        podpiskaKlika = VrInputRouter.Instance.Subscribe(this, menuConfirmRef, "РџРѕРґС‚РІРµСЂР¶РґРµРЅРёРµ РІС‹Р±РѕСЂР° РІ РјРµРЅСЋ РёРЅСЃС‚СЂСѓРјРµРЅС‚РѕРІ", NazhatieKlika);
     }
 
     void OnDisable()
     {
-        if (deistvieDzhoystika != null)
-        {
-            deistvieDzhoystika.performed -= SobytieDzhoystika;
-            deistvieDzhoystika.canceled -= SobytieDzhoystikaSbros;
-        }
-
-        if (deistvieKlika != null)
-        {
-            deistvieKlika.performed -= NazhatieKlika;
-        }
+        podpiskaDzhoystika?.Dispose();
+        podpiskaDzhoystika = null;
+        podpiskaKlika?.Dispose();
+        podpiskaKlika = null;
     }
 
     void Update()
     {
         bool menyuOtkryto = panelMenu != null && panelMenu.activeInHierarchy;
 
-        // Сообщаем своё состояние. Реальное переключение локомоции делает
-        // DzhoystikNavigatsiyaInventarya в своём LateUpdate.
+        // РЎРѕРѕР±С‰Р°РµРј СЃРІРѕС‘ СЃРѕСЃС‚РѕСЏРЅРёРµ. Р РµР°Р»СЊРЅРѕРµ РїРµСЂРµРєР»СЋС‡РµРЅРёРµ Р»РѕРєРѕРјРѕС†РёРё РґРµР»Р°РµС‚
+        // DzhoystikNavigatsiyaInventarya РІ СЃРІРѕС‘Рј LateUpdate.
         SostoyanieMenyu.ToolsMenuOpen = menyuOtkryto;
 
         if (!menyuOtkryto)
@@ -133,7 +75,7 @@ public class DzhoystikNavigatsiyaMenu : MonoBehaviour
             return;
         }
 
-        // Если выделение сбросилось само по себе - восстанавливаем подсветку
+        // Р•СЃР»Рё РІС‹РґРµР»РµРЅРёРµ СЃР±СЂРѕСЃРёР»РѕСЃСЊ СЃР°РјРѕ РїРѕ СЃРµР±Рµ - РІРѕСЃСЃС‚Р°РЅР°РІР»РёРІР°РµРј РїРѕРґСЃРІРµС‚РєСѓ
         if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null)
         {
             VosstanovitPodsvetku();
@@ -164,7 +106,7 @@ public class DzhoystikNavigatsiyaMenu : MonoBehaviour
 
         if (pokazyvatSyrieZnacheniya)
         {
-            Debug.Log("ToolsMenu: событие джойстика, значение = " + znachenie + " (меню открыто: " + menyuOtkryto + ")");
+            Debug.Log("ToolsMenu: СЃРѕР±С‹С‚РёРµ РґР¶РѕР№СЃС‚РёРєР°, Р·РЅР°С‡РµРЅРёРµ = " + znachenie + " (РјРµРЅСЋ РѕС‚РєСЂС‹С‚Рѕ: " + menyuOtkryto + ")");
         }
 
         if (!menyuOtkryto)
@@ -188,7 +130,7 @@ public class DzhoystikNavigatsiyaMenu : MonoBehaviour
 
     private void ObrabotatNaklon(Vector2 napravlenie)
     {
-        // Определяем, куда сильнее наклонен стик
+        // РћРїСЂРµРґРµР»СЏРµРј, РєСѓРґР° СЃРёР»СЊРЅРµРµ РЅР°РєР»РѕРЅРµРЅ СЃС‚РёРє
         bool eto_gorizontalniy_naklon = Mathf.Abs(napravlenie.x) > Mathf.Abs(napravlenie.y);
 
         if (vnutriKategorii)
@@ -198,7 +140,7 @@ public class DzhoystikNavigatsiyaMenu : MonoBehaviour
             {
                 if (tekushieVidy.etoVertikalnyySlaider)
                 {
-                    // Если вертикальный слайдер - меняем значение ТОЛЬКО при вертикальном наклоне
+                    // Р•СЃР»Рё РІРµСЂС‚РёРєР°Р»СЊРЅС‹Р№ СЃР»Р°Р№РґРµСЂ - РјРµРЅСЏРµРј Р·РЅР°С‡РµРЅРёРµ РўРћР›Р¬РљРћ РїСЂРё РІРµСЂС‚РёРєР°Р»СЊРЅРѕРј РЅР°РєР»РѕРЅРµ
                     if (!eto_gorizontalniy_naklon && Mathf.Abs(napravlenie.y) > 0.3f)
                     {
                         tekushieVidy.IzmenitSlaiderEsliVybran(napravlenie.y > 0 ? shagSlaidera : -shagSlaidera);
@@ -207,7 +149,7 @@ public class DzhoystikNavigatsiyaMenu : MonoBehaviour
                 }
                 else
                 {
-                    // Обычный слайдер - меняем значение ТОЛЬКО при горизонтальном наклоне
+                    // РћР±С‹С‡РЅС‹Р№ СЃР»Р°Р№РґРµСЂ - РјРµРЅСЏРµРј Р·РЅР°С‡РµРЅРёРµ РўРћР›Р¬РљРћ РїСЂРё РіРѕСЂРёР·РѕРЅС‚Р°Р»СЊРЅРѕРј РЅР°РєР»РѕРЅРµ
                     if (eto_gorizontalniy_naklon && Mathf.Abs(napravlenie.x) > 0.3f)
                     {
                         tekushieVidy.IzmenitSlaiderEsliVybran(napravlenie.x > 0 ? shagSlaidera : -shagSlaidera);
@@ -217,7 +159,7 @@ public class DzhoystikNavigatsiyaMenu : MonoBehaviour
             }
         }
 
-        // Стандартная навигация (если не попали в условия слайдера)
+        // РЎС‚Р°РЅРґР°СЂС‚РЅР°СЏ РЅР°РІРёРіР°С†РёСЏ (РµСЃР»Рё РЅРµ РїРѕРїР°Р»Рё РІ СѓСЃР»РѕРІРёСЏ СЃР»Р°Р№РґРµСЂР°)
         if (eto_gorizontalniy_naklon)
         {
             ObrabotatGorizontalniyNaklon(napravlenie.x > 0);
@@ -229,7 +171,7 @@ public class DzhoystikNavigatsiyaMenu : MonoBehaviour
         }
     }
 
-    // Что делает наклон влево/вправо - зависит от того, где мы сейчас
+    // Р§С‚Рѕ РґРµР»Р°РµС‚ РЅР°РєР»РѕРЅ РІР»РµРІРѕ/РІРїСЂР°РІРѕ - Р·Р°РІРёСЃРёС‚ РѕС‚ С‚РѕРіРѕ, РіРґРµ РјС‹ СЃРµР№С‡Р°СЃ
     private void ObrabotatGorizontalniyNaklon(bool vpravo)
     {
         if (vnutriKategorii)
@@ -238,23 +180,23 @@ public class DzhoystikNavigatsiyaMenu : MonoBehaviour
 
             if (tekushieVidy != null)
             {
-                // 1. Если выбран ОБЫЧНЫЙ (горизонтальный) слайдер - двигаем его значение
-                // Добавлено условие !etoVertikalnyySlaider, чтобы вертикальный слайдер не перехватывал влево-вправо
+                // 1. Р•СЃР»Рё РІС‹Р±СЂР°РЅ РћР‘Р«Р§РќР«Р™ (РіРѕСЂРёР·РѕРЅС‚Р°Р»СЊРЅС‹Р№) СЃР»Р°Р№РґРµСЂ - РґРІРёРіР°РµРј РµРіРѕ Р·РЅР°С‡РµРЅРёРµ
+                // Р”РѕР±Р°РІР»РµРЅРѕ СѓСЃР»РѕРІРёРµ !etoVertikalnyySlaider, С‡С‚РѕР±С‹ РІРµСЂС‚РёРєР°Р»СЊРЅС‹Р№ СЃР»Р°Р№РґРµСЂ РЅРµ РїРµСЂРµС…РІР°С‚С‹РІР°Р» РІР»РµРІРѕ-РІРїСЂР°РІРѕ
                 if (tekushieVidy.TekushiyElementEstSlider() && !tekushieVidy.etoVertikalnyySlaider)
                 {
                     tekushieVidy.IzmenitSlaiderEsliVybran(vpravo ? shagSlaidera : -shagSlaidera);
                     return;
                 }
 
-                // 2. Вправо внутри категории: в сетке - шаг вправо, в списке - ничего
+                // 2. Р’РїСЂР°РІРѕ РІРЅСѓС‚СЂРё РєР°С‚РµРіРѕСЂРёРё: РІ СЃРµС‚РєРµ - С€Р°Рі РІРїСЂР°РІРѕ, РІ СЃРїРёСЃРєРµ - РЅРёС‡РµРіРѕ
                 if (vpravo)
                 {
                     tekushieVidy.ShagVpravo();
                     return;
                 }
 
-                // 3. Влево: в сетке - шаг влево; если сдвинуться некуда (левая колонка
-                //    или обычный список) - выходим из категории
+                // 3. Р’Р»РµРІРѕ: РІ СЃРµС‚РєРµ - С€Р°Рі РІР»РµРІРѕ; РµСЃР»Рё СЃРґРІРёРЅСѓС‚СЊСЃСЏ РЅРµРєСѓРґР° (Р»РµРІР°СЏ РєРѕР»РѕРЅРєР°
+                //    РёР»Рё РѕР±С‹С‡РЅС‹Р№ СЃРїРёСЃРѕРє) - РІС‹С…РѕРґРёРј РёР· РєР°С‚РµРіРѕСЂРёРё
                 bool sdvinulis = tekushieVidy.ShagVlevo();
                 if (!sdvinulis)
                 {

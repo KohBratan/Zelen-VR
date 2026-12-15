@@ -1,6 +1,0 @@
-=== DIAGNOSIS ===
-Invalid format (generic). Please review the RESPONSE FORMAT section.
-
-=== CONTENT ===
-<｜｜DSML｜｜ calls>
-

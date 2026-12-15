@@ -3,53 +3,37 @@ using UnityEngine.InputSystem;
 
 public class ToggleInstrukcii : MonoBehaviour
 {
-    [Header("Сама панель инструкции (Canvas)")]
+    [Header("РЎР°РјР° РїР°РЅРµР»СЊ РёРЅСЃС‚СЂСѓРєС†РёРё (Canvas)")]
     public InstrukciyaPanel panel;
 
-    [Header("Весь asset с действиями")]
-    public InputActionAsset naborDeistvii;
+    [Header("Р”РµР№СЃС‚РІРёРµ РґР»СЏ РєРЅРѕРїРєРё 'РњРµРЅСЋ' (Button)")]
+    [SerializeField] private InputActionReference toggleHelpRef;
 
-    [Header("Карта и действие для кнопки 'Меню' (Button)")]
-    public string imyaKarty = "XRI Left Interaction";
-    public string imyaDeistviya = "ToggleHelp";
-
-    private InputAction deistvie;
-
-    void Awake()
-    {
-        if (naborDeistvii == null) return;
-        var karta = naborDeistvii.FindActionMap(imyaKarty);
-        if (karta != null) deistvie = karta.FindAction(imyaDeistviya);
-    }
+    private System.IDisposable podpiskaVvoda;
 
     void OnEnable()
     {
-        if (deistvie != null)
-        {
-            deistvie.performed += Nazhatie;
-            deistvie.Enable();
-        }
+        podpiskaVvoda?.Dispose();
+        podpiskaVvoda = VrInputRouter.Instance.Subscribe(this, toggleHelpRef, "РћС‚РєСЂС‹С‚РёРµ/Р·Р°РєСЂС‹С‚РёРµ РїР°РЅРµР»Рё РёРЅСЃС‚СЂСѓРєС†РёРё", Nazhatie);
     }
 
     void OnDisable()
     {
-        if (deistvie != null)
-        {
-            deistvie.performed -= Nazhatie;
-        }
+        podpiskaVvoda?.Dispose();
+        podpiskaVvoda = null;
     }
 
     private void Nazhatie(InputAction.CallbackContext context)
     {
         if (panel == null) return;
 
-        // Если панель выключена - включаем и ставим перед игроком
+        // Р•СЃР»Рё РїР°РЅРµР»СЊ РІС‹РєР»СЋС‡РµРЅР° - РІРєР»СЋС‡Р°РµРј Рё СЃС‚Р°РІРёРј РїРµСЂРµРґ РёРіСЂРѕРєРѕРј
         if (!panel.gameObject.activeSelf)
         {
             panel.gameObject.SetActive(true);
             panel.PostavitPeredIgrokom();
         }
-        // Если включена - просто выключаем
+        // Р•СЃР»Рё РІРєР»СЋС‡РµРЅР° - РїСЂРѕСЃС‚Рѕ РІС‹РєР»СЋС‡Р°РµРј
         else
         {
             panel.gameObject.SetActive(false);

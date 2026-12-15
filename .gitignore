@@ -22,3 +22,17 @@ Thumbs.db
 
 .vs/
 .vsconfig
+
+# Служебные логи и дампы AI-агентов
+agent_debug.log
+network_debug.log
+chats/
+malformed_responses/
+
+# Временные объединённые дампы скриптов
+/Assets/Scripts/combined.txt
+/Assets/Scripts/_combined_scripts2.txt
+/Assets/Scripts/temp.py
+
+# Скомпилированный баг-репортер (собирается из testing/bugreporter.py)
+testing/BugReporterPro.exe

@@ -1,61 +1,28 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// По нажатию кнопки на контроллере (Y слева или A справа) переключает
-// вкладку/слот в указанном MenuVkladki на следующий по кругу.
+// РџРѕ РЅР°Р¶Р°С‚РёСЋ РєРЅРѕРїРєРё РЅР° РєРѕРЅС‚СЂРѕР»Р»РµСЂРµ (Y СЃР»РµРІР° РёР»Рё A СЃРїСЂР°РІР°) РїРµСЂРµРєР»СЋС‡Р°РµС‚
+// РІРєР»Р°РґРєСѓ/СЃР»РѕС‚ РІ СѓРєР°Р·Р°РЅРЅРѕРј MenuVkladki РЅР° СЃР»РµРґСѓСЋС‰РёР№ РїРѕ РєСЂСѓРіСѓ.
 public class PereklyuchenieKnopkoy : MonoBehaviour
 {
-    [Header("Меню, вкладки которого переключаем")]
+    [Header("РњРµРЅСЋ, РІРєР»Р°РґРєРё РєРѕС‚РѕСЂРѕРіРѕ РїРµСЂРµРєР»СЋС‡Р°РµРј")]
     public MenuVkladki menu;
 
-    [Header("Весь asset с действиями (например, XRI Default Input Actions)")]
-    public InputActionAsset naborDeistvii;
+    [Header("Р”РµР№СЃС‚РІРёРµ РїРµСЂРµРєР»СЋС‡РµРЅРёСЏ РІРєР»Р°РґРєРё")]
+    [SerializeField] private InputActionReference cycleTabRef;
 
-    [Header("Имя карты действий, как оно написано в asset'е")]
-    public string imyaKarty = "XRI Left Interaction";
-
-    [Header("Имя действия переключения, как оно написано в asset'е")]
-    public string imyaDeistviya = "CycleToolsMenu";
-
-    private InputAction deistviePereklyucheniya;
-
-    void Awake()
-    {
-        if (naborDeistvii == null)
-        {
-            Debug.LogWarning("PereklyuchenieKnopkoy: naborDeistvii не назначен в инспекторе!");
-            return;
-        }
-
-        var karta = naborDeistvii.FindActionMap(imyaKarty);
-        if (karta == null)
-        {
-            Debug.LogWarning("PereklyuchenieKnopkoy: карта действий с именем '" + imyaKarty + "' не найдена.");
-            return;
-        }
-
-        deistviePereklyucheniya = karta.FindAction(imyaDeistviya);
-        if (deistviePereklyucheniya == null)
-        {
-            Debug.LogWarning("PereklyuchenieKnopkoy: действие с именем '" + imyaDeistviya + "' не найдено в карте '" + imyaKarty + "'.");
-        }
-    }
+    private System.IDisposable podpiskaVvoda;
 
     void OnEnable()
     {
-        if (deistviePereklyucheniya != null)
-        {
-            deistviePereklyucheniya.performed += NazhatieKnopki;
-            deistviePereklyucheniya.Enable();
-        }
+        podpiskaVvoda?.Dispose();
+        podpiskaVvoda = VrInputRouter.Instance.Subscribe(this, cycleTabRef, "РџРµСЂРµРєР»СЋС‡РµРЅРёРµ РІРєР»Р°РґРєРё РјРµРЅСЋ РєРЅРѕРїРєРѕР№", NazhatieKnopki);
     }
 
     void OnDisable()
     {
-        if (deistviePereklyucheniya != null)
-        {
-            deistviePereklyucheniya.performed -= NazhatieKnopki;
-        }
+        podpiskaVvoda?.Dispose();
+        podpiskaVvoda = null;
     }
 
     private void NazhatieKnopki(InputAction.CallbackContext context)
