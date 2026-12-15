@@ -61,7 +61,10 @@ public class UniversalSekciya : MonoBehaviour
         if (!etoPrizrak)
         {
             // Fallback: состав не задан извне — копируем настройки из меню.
-            if (sostav == null) sostav = SectionComposition.IzVyboraSekcii();
+            // Unity не оставляет public [Serializable] поля null: у префаба
+            // без сохранённого состава создаётся пустой экземпляр, поэтому
+            // проверяем не только null, но и пустоту списков.
+            if (sostav == null || sostav.Pustoy) sostav = SectionComposition.IzVyboraSekcii();
             else sostav = sostav.Kopia();
 
             sostav.ObespechitSeed();
@@ -114,7 +117,9 @@ public class UniversalSekciya : MonoBehaviour
                 float lz = Mathf.Lerp(-dlina / 2f, dlina / 2f, tz);
                 Vector3 mestnaya = new Vector3(lx, 0, lz);
                 Vector3 mirovaya = transform.TransformPoint(mestnaya);
-                mirovaya.y = PoluchitVisotuTerreina(mirovaya);
+                // Небольшой подъём над террейном: иначе подложка лежит
+                // в одной плоскости с землёй и мерцает (z-fighting).
+                mirovaya.y = PoluchitVisotuTerreina(mirovaya) + 0.02f;
                 verts[iz * vershinX + ix] = transform.InverseTransformPoint(mirovaya);
             }
         }
@@ -136,6 +141,7 @@ public class UniversalSekciya : MonoBehaviour
         mesh.vertices = verts;
         mesh.triangles = triangles;
         mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
     }
 
     private void ObnovitKollayder()

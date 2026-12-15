@@ -18,7 +18,11 @@ public class SectionComposition
 
     public bool Pustoy
     {
-        get { return derevya.Count == 0 && kusty.Count == 0; }
+        get
+        {
+            return (derevya == null || derevya.Count == 0)
+                && (kusty == null || kusty.Count == 0);
+        }
     }
 
     // Глубокая копия списков (ссылки на prefab-ы разделяются, это ассеты).
@@ -26,8 +30,8 @@ public class SectionComposition
     {
         return new SectionComposition
         {
-            derevya = new List<GameObject>(derevya),
-            kusty = new List<GameObject>(kusty),
+            derevya = derevya != null ? new List<GameObject>(derevya) : new List<GameObject>(),
+            kusty = kusty != null ? new List<GameObject>(kusty) : new List<GameObject>(),
             plotnost = plotnost,
             seed = seed
         };

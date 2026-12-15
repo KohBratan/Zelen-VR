@@ -111,6 +111,12 @@ public class PosadkaSekcii : MonoBehaviour
         {
             GameObject novaya = Instantiate(prefabSekcii, tochkaPopadaniya, Quaternion.identity);
             novaya.name = "Universalnaya_Sekciya";
+
+            // Состав передаётся явно: Unity сериализует пустой экземпляр
+            // SectionComposition вместо null, и без этого секция остаётся пустой.
+            UniversalSekciya sek = novaya.GetComponent<UniversalSekciya>();
+            if (sek != null) sek.sostav = SectionComposition.IzVyboraSekcii();
+
             if (sbrositPoslePostavki) VyborInstrumenta.TekushiyPrefab = null;
         }
     }
